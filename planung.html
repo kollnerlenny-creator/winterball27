@@ -7,12 +7,25 @@
 <title>Winter Ball 2027 — Planungshub</title>
 <meta property="og:title" content="Winter Ball 2027 — Planungshub">
 <meta property="og:description" content="Interner Dienstplan- und Aufgaben-Planungshub für das Gymnasium Wilsdruff.">
-<meta property="og:image" content="/winterball_insta_story.jpg">
+<meta property="og:url" content="https://winterball27.de/planung.html">
+<meta property="og:image" content="https://winterball27.de/winterball_insta_story.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Winter Ball 2027 — Planungshub">
 <meta name="twitter:description" content="Interner Dienstplan- und Aufgaben-Planungshub für das Gymnasium Wilsdruff.">
-<meta name="twitter:image" content="/winterball_insta_story.jpg">
+<meta name="twitter:image" content="https://winterball27.de/winterball_insta_story.jpg">
+<script>
+  try {
+    const origin = window.location.origin;
+    const imgUrl = origin + '/winterball_insta_story.jpg';
+    const ogImg = document.querySelector('meta[property="og:image"]');
+    const twImg = document.querySelector('meta[name="twitter:image"]');
+    const ogUrl = document.querySelector('meta[property="og:url"]');
+    if (ogImg) ogImg.content = imgUrl;
+    if (twImg) twImg.content = imgUrl;
+    if (ogUrl) ogUrl.content = window.location.href;
+  } catch(e) {}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -2448,15 +2461,16 @@
                     (activeMe.id && s.memberId && s.memberId === activeMe.id) ||
                     s.name.toLowerCase() === meName.toLowerCase()
                   );
+                  const canRemoveTag = state.isAdmin || isMeTag;
                   return `<span class="assignee-tag ${isMeTag ? 'me' : ''}">
                     <span>${escapeHtml(s.name)}</span>
-                    <button type="button" class="assignee-remove" title="Aus diesem Dienst entfernen"
+                    ${canRemoveTag ? `<button type="button" class="assignee-remove" title="Aus diesem Dienst entfernen"
                       data-shift-leave="1"
                       data-list-id="${escapeHtml(list.id)}"
                       data-section-id="${escapeHtml(sec.id)}"
                       data-row-id="${escapeHtml(row.id)}"
                       data-member-id="${escapeHtml(s.memberId || '')}"
-                      data-member-name="${escapeHtml(s.name)}">×</button>
+                      data-member-name="${escapeHtml(s.name)}">×</button>` : ''}
                   </span>`;
                 }).join('')}</div>`
               : '<span style="color:var(--text-muted); font-size:12px;">Noch niemand eingetragen</span>';
@@ -2732,6 +2746,15 @@
 
     const remBtn = e.target.closest('[data-shift-leave]');
     if (remBtn) {
+      const activeMe = getActiveMember();
+      const isMeTag = activeMe && (
+        (activeMe.id && remBtn.dataset.memberId && remBtn.dataset.memberId === activeMe.id) ||
+        remBtn.dataset.memberName.toLowerCase() === (activeMe.fullName || `${activeMe.firstName} ${activeMe.lastName}`).toLowerCase()
+      );
+      if (!state.isAdmin && !isMeTag) {
+        showToast('Du kannst nur deinen eigenen Eintrag entfernen.');
+        return;
+      }
       remBtn.disabled = true;
       await submitShiftToggle(
         remBtn.dataset.listId,
