@@ -1045,7 +1045,7 @@ async function getPlanungHmacKey(env) {
 
 async function signPlanungToken(env) {
   const nowSec = Math.floor(Date.now() / 1000);
-  const ttl = 12 * 3600;
+  const ttl = 30 * 24 * 3600;
   const headerB64 = base64UrlEncode(JSON.stringify({ alg: "HS256", typ: "JWT" }));
   const payloadB64 = base64UrlEncode(JSON.stringify({ scope: "planung", iat: nowSec, exp: nowSec + ttl }));
   const signingInput = `${headerB64}.${payloadB64}`;

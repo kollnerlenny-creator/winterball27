@@ -194,7 +194,7 @@ function b64Url(input) {
 
 function signLocalToken() {
   const nowSec = Math.floor(Date.now() / 1000);
-  const ttl = 12 * 3600;
+  const ttl = 30 * 24 * 3600;
   const head = b64Url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
   const body = b64Url(JSON.stringify({ scope: 'planung_local', iat: nowSec, exp: nowSec + ttl }));
   const sig = b64Url(crypto.createHmac('sha256', LOCAL_SESSION_SECRET).update(`${head}.${body}`).digest());

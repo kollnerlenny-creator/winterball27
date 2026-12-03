@@ -859,9 +859,75 @@
     .editor-row { grid-template-columns: 1fr 1fr; }
   }
 
+  .mobile-glass-nav {
+    display: none;
+  }
+
+  .mobile-list-directory {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .mobile-dir-item {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 14px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  }
+
+  .mobile-dir-item:active {
+    transform: scale(0.985);
+    background: var(--surface-hover);
+  }
+
+  .mobile-dir-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+
+  .mobile-dir-meta {
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mobile-dir-chevron {
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .mobile-detail-backbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .mobile-detail-crumb {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-dim);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   @media (max-width: 760px) {
     .app-shell {
-      padding: 10px 10px 40px;
+      padding: 10px 10px 96px;
     }
 
     .topbar {
@@ -891,12 +957,68 @@
       font-size: 11px;
     }
 
-    .nav-tabs {
-      order: 3;
-      width: 100%;
+    .topbar .nav-tabs {
+      display: none;
+    }
+
+    .mobile-glass-nav {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 65;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      padding: 6px;
+      border-radius: 24px;
+      background: linear-gradient(160deg, rgba(28, 40, 72, 0.56) 0%, rgba(12, 18, 35, 0.72) 100%);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+        0 14px 36px rgba(0, 0, 0, 0.52);
+    }
+
+    .glass-nav-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: rgba(238, 242, 251, 0.7);
+      border-radius: 18px;
+      padding: 6px 4px;
+      min-height: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s cubic-bezier(0.16, 1, 0.3, 1), color 0.18s, border-color 0.18s, transform 0.12s;
+      white-space: nowrap;
+    }
+
+    .glass-nav-btn:active {
+      transform: scale(0.96);
+    }
+
+    .glass-nav-btn svg {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+
+    .glass-nav-btn.active {
+      color: #ffffff;
+      background: linear-gradient(180deg, rgba(143, 180, 255, 0.3) 0%, rgba(143, 180, 255, 0.14) 100%);
+      border-color: rgba(255, 255, 255, 0.24);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+        0 4px 14px rgba(7, 11, 22, 0.35);
     }
 
     .nav-tab {
@@ -1269,9 +1391,9 @@
     }
 
     .toast {
-      left: 12px;
-      right: 12px;
-      bottom: 12px;
+      left: 14px;
+      right: 14px;
+      bottom: max(84px, calc(env(safe-area-inset-bottom) + 76px));
       text-align: center;
     }
   }
@@ -1578,7 +1700,9 @@
   const IS_PROD_DOMAIN = /(^|\.)winterball27\.de$/i.test(window.location.hostname);
   const API_BASE = IS_PROD_DOMAIN ? WORKER_PLANUNG_BASE : '/api/planung';
 
-  // Sitzungs-Token wird sicher im Arbeitsspeicher gehalten (nie localStorage/sessionStorage)
+  const STORAGE_KEY_SESSION = 'wb_planung_session_v1';
+  const STORAGE_KEY_ME = 'wb_planung_active_member_v1';
+
   let sessionToken = null;
   let authNeedsSetup = false;
 
@@ -1596,6 +1720,53 @@
     memberSearch: '',
     memberFilter: 'all'
   };
+
+  function isMobileViewport() {
+    return window.matchMedia('(max-width: 760px)').matches;
+  }
+
+  function saveStoredSession(token, expiresInSec) {
+    try {
+      const expAt = Date.now() + Math.max(3600, Number(expiresInSec || 3600)) * 1000;
+      localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify({ token, expiresAt: expAt }));
+    } catch {}
+  }
+
+  function loadStoredSession() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_SESSION);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed?.token || Number(parsed.expiresAt || 0) <= Date.now() + 60000) {
+        localStorage.removeItem(STORAGE_KEY_SESSION);
+        return null;
+      }
+      return parsed;
+    } catch {
+      return null;
+    }
+  }
+
+  function clearStoredSession() {
+    try {
+      localStorage.removeItem(STORAGE_KEY_SESSION);
+    } catch {}
+  }
+
+  function saveActiveMemberToStorage(memberId) {
+    try {
+      if (memberId) localStorage.setItem(STORAGE_KEY_ME, memberId);
+      else localStorage.removeItem(STORAGE_KEY_ME);
+    } catch {}
+  }
+
+  function loadActiveMemberFromStorage() {
+    try {
+      return localStorage.getItem(STORAGE_KEY_ME) || '';
+    } catch {
+      return '';
+    }
+  }
 
   // ---------- Helpers ----------
   function escapeHtml(str) {
@@ -1764,10 +1935,12 @@
   });
 
   // ---------- Hub Code Gate ----------
-  async function checkAuthStatus() {
+  let authStatusLoaded = false;
+  async function checkAuthStatus(preserveError = false) {
     const errEl = document.getElementById('authError');
     try {
       const info = await apiRequest('auth-status', { method: 'GET' });
+      authStatusLoaded = true;
       authNeedsSetup = Boolean(info && info.canSelfInitialize && !info.configured);
       const title = document.getElementById('gateTitle');
       const sub = document.getElementById('gateSub');
@@ -1784,7 +1957,7 @@
         label.textContent = 'Zugangscode';
         btn.textContent = 'Öffnen';
       }
-      errEl.style.display = 'none';
+      if (!preserveError) errEl.style.display = 'none';
     } catch (err) {
       errEl.textContent = err.message || 'Verbindung zum Planungshub fehlgeschlagen.';
       errEl.style.display = 'block';
@@ -1793,6 +1966,7 @@
 
   function lockHub(message) {
     sessionToken = null;
+    clearStoredSession();
     document.getElementById('appShell').style.display = 'none';
     document.getElementById('authGate').style.display = 'flex';
     document.getElementById('accessCodeInput').value = '';
@@ -1802,6 +1976,9 @@
       errEl.style.display = 'block';
     } else {
       errEl.style.display = 'none';
+    }
+    if (!authStatusLoaded) {
+      checkAuthStatus(Boolean(message));
     }
   }
 
@@ -1825,6 +2002,7 @@
         throw new Error('Kein gültiges Sitzungstoken erhalten.');
       }
       sessionToken = data.token;
+      saveStoredSession(data.token, data.expiresInSec || (30 * 24 * 3600));
       input.value = '';
       document.getElementById('authGate').style.display = 'none';
       document.getElementById('appShell').style.display = 'block';
@@ -1887,18 +2065,70 @@
 
   document.getElementById('activeMemberSelect').addEventListener('change', (e) => {
     state.activeMemberId = e.target.value;
+    saveActiveMemberToStorage(state.activeMemberId);
     renderLists();
   });
 
   document.getElementById('refreshAllBtn').addEventListener('click', () => loadAllData(true));
 
-  // ---------- Main Tabs ----------
+  // ---------- Main Tabs & Liquid Glass Mobile Navigation ----------
+  function syncNavigationUi() {
+    document.querySelectorAll('[data-main-tab]').forEach(b => {
+      b.classList.toggle('active', b.dataset.mainTab === state.mainTab);
+    });
+    document.querySelectorAll('[data-main-panel]').forEach(p => {
+      p.classList.toggle('active', p.dataset.mainPanel === state.mainTab);
+    });
+    document.querySelectorAll('[data-list-filter]').forEach(b => {
+      b.classList.toggle('active', b.dataset.listFilter === state.listFilter);
+    });
+
+    const activeGlass = state.mainTab === 'members'
+      ? 'members'
+      : (state.listFilter === 'mine' ? 'mine' : 'lists');
+    document.querySelectorAll('[data-glass-nav]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.glassNav === activeGlass);
+    });
+  }
+
+  function switchMainTab(target) {
+    state.mainTab = target;
+    syncNavigationUi();
+  }
+
   document.querySelectorAll('[data-main-tab]').forEach(btn => {
+    btn.addEventListener('click', () => switchMainTab(btn.dataset.mainTab));
+  });
+
+  document.querySelectorAll('[data-glass-nav]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const target = btn.dataset.mainTab;
-      state.mainTab = target;
-      document.querySelectorAll('[data-main-tab]').forEach(b => b.classList.toggle('active', b.dataset.mainTab === target));
-      document.querySelectorAll('[data-main-panel]').forEach(p => p.classList.toggle('active', p.dataset.mainPanel === target));
+      const dest = btn.dataset.glassNav;
+      if (dest === 'members') {
+        switchMainTab('members');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      if (dest === 'mine') {
+        state.listFilter = 'mine';
+        state.selectedListId = '';
+        switchMainTab('lists');
+        renderLists();
+        if (!getActiveMember()) {
+          showToast('Bitte wähle oben zuerst deinen Namen aus.');
+          document.getElementById('activeMemberSelect').focus();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      // dest === 'lists'
+      state.listFilter = 'all';
+      state.selectedListId = '';
+      state.listSearch = '';
+      const searchEl = document.getElementById('listSearchInput');
+      if (searchEl) searchEl.value = '';
+      switchMainTab('lists');
+      renderLists();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   });
 
@@ -2042,10 +2272,34 @@
     `;
   }
 
-  function renderListQuickNav() {
+  function summarizeListMeta(list) {
+    const parts = [list.type === 'table' ? 'Tabelle' : 'Dienstplan'];
+    const d = formatDeDate(list.eventDate);
+    if (d) parts.push(d);
+    if (list.type === 'shifts') {
+      let shiftCount = 0;
+      let freeSlots = 0;
+      (list.sections || []).forEach(sec => {
+        (sec.rows || []).forEach(r => {
+          shiftCount++;
+          const taken = (r.signups || []).length;
+          const cap = Math.max(1, Number(r.maxPeople || 1));
+          if (cap > taken) freeSlots += (cap - taken);
+        });
+      });
+      parts.push(`${shiftCount} ${shiftCount === 1 ? 'Schicht' : 'Schichten'}`);
+      parts.push(freeSlots > 0 ? `${freeSlots} Plätze frei` : 'voll besetzt');
+    } else {
+      const count = Array.isArray(list.tableRows) ? list.tableRows.length : 0;
+      parts.push(`${count} ${count === 1 ? 'Eintrag' : 'Einträge'}`);
+    }
+    return parts.join(' · ');
+  }
+
+  function renderListQuickNav(hideOnMobileDir = false) {
     const nav = document.getElementById('listQuickNav');
     if (!nav) return;
-    if (state.lists.length === 0) {
+    if (state.lists.length === 0 || hideOnMobileDir) {
       nav.style.display = 'none';
       nav.innerHTML = '';
       return;
@@ -2077,14 +2331,18 @@
   }
 
   function renderLists() {
+    const term = state.listSearch.trim().toLowerCase();
+    const isMob = isMobileViewport();
+    const isMobileDirectory = isMob && state.selectedListId === '' && state.listFilter === 'all' && !term;
+
     renderAdminOverview();
-    renderListQuickNav();
+    renderListQuickNav(isMobileDirectory);
+    syncNavigationUi();
 
     const container = document.getElementById('listsContainer');
     const countEl = document.getElementById('navListsCount');
     if (countEl) countEl.textContent = state.lists.length;
 
-    const term = state.listSearch.trim().toLowerCase();
     const activeMe = getActiveMember();
 
     const filtered = state.lists.filter(list => {
@@ -2130,7 +2388,31 @@
       return;
     }
 
-    container.innerHTML = filtered.map(list => {
+    if (isMobileDirectory) {
+      container.innerHTML = `
+        <div class="mobile-list-directory">
+          ${filtered.map(list => `
+            <button type="button" class="mobile-dir-item" data-open-mobile-list="${escapeHtml(list.id)}">
+              <div style="min-width:0;">
+                <div class="mobile-dir-title">${escapeHtml(list.title)}</div>
+                <div class="mobile-dir-meta">${escapeHtml(summarizeListMeta(list))}</div>
+              </div>
+              <svg class="mobile-dir-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          `).join('')}
+        </div>
+      `;
+      return;
+    }
+
+    const mobileBackBarHtml = (isMob && state.selectedListId && filtered[0])
+      ? `<div class="mobile-detail-backbar">
+          <button type="button" class="btn btn-sm" data-mobile-back="1">‹ Alle Listen</button>
+          <span class="mobile-detail-crumb">${escapeHtml(filtered[0].title)}</span>
+        </div>`
+      : '';
+
+    container.innerHTML = mobileBackBarHtml + filtered.map(list => {
       const updatedStr = formatDateTime(list.updatedAt);
       const typeLabel = list.type === 'table' ? 'Tabelle' : 'Dienstplan';
       const listDateDe = formatDeDate(list.eventDate);
@@ -2296,8 +2578,7 @@
     if (e.target.closest('#jumpUnassignedTabBtn')) {
       state.mainTab = 'members';
       state.memberFilter = 'unassigned';
-      document.querySelectorAll('[data-main-tab]').forEach(b => b.classList.toggle('active', b.dataset.mainTab === 'members'));
-      document.querySelectorAll('[data-main-panel]').forEach(p => p.classList.toggle('active', p.dataset.mainPanel === 'members'));
+      syncNavigationUi();
       document.querySelectorAll('[data-member-filter]').forEach(b => b.classList.toggle('active', b.dataset.memberFilter === 'unassigned'));
       renderMembers();
       return;
@@ -2305,6 +2586,7 @@
     const pickBtn = e.target.closest('[data-pick-unassigned]');
     if (pickBtn) {
       state.activeMemberId = pickBtn.dataset.pickUnassigned;
+      saveActiveMemberToStorage(state.activeMemberId);
       document.getElementById('activeMemberSelect').value = state.activeMemberId;
       const m = getActiveMember();
       renderLists();
@@ -2320,7 +2602,7 @@
   document.querySelectorAll('[data-list-filter]').forEach(btn => {
     btn.addEventListener('click', () => {
       state.listFilter = btn.dataset.listFilter;
-      document.querySelectorAll('[data-list-filter]').forEach(b => b.classList.toggle('active', b.dataset.listFilter === state.listFilter));
+      syncNavigationUi();
       renderLists();
     });
   });
@@ -2404,6 +2686,22 @@
   document.getElementById('assignMemberSelect').addEventListener('change', syncAssignConflictPreview);
 
   document.getElementById('listsContainer').addEventListener('click', async (e) => {
+    const openDirBtn = e.target.closest('[data-open-mobile-list]');
+    if (openDirBtn) {
+      state.selectedListId = openDirBtn.dataset.openMobileList || '';
+      renderLists();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    const backBtn = e.target.closest('[data-mobile-back]');
+    if (backBtn) {
+      state.selectedListId = '';
+      renderLists();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
     const meBtn = e.target.closest('[data-me-toggle]');
     if (meBtn) {
       const activeMe = getActiveMember();
@@ -3172,6 +3470,7 @@
     const setMe = e.target.closest('[data-set-me]');
     if (setMe) {
       state.activeMemberId = setMe.dataset.setMe;
+      saveActiveMemberToStorage(state.activeMemberId);
       document.getElementById('activeMemberSelect').value = state.activeMemberId;
       renderLists();
       showToast('Aktiver Name gesetzt');
@@ -3198,7 +3497,27 @@
     }
   });
 
-  checkAuthStatus();
+  async function initPlanungHub() {
+    const savedMe = loadActiveMemberFromStorage();
+    if (savedMe) state.activeMemberId = savedMe;
+    syncNavigationUi();
+
+    const stored = loadStoredSession();
+    if (stored && stored.token) {
+      sessionToken = stored.token;
+      document.getElementById('authGate').style.display = 'none';
+      document.getElementById('appShell').style.display = 'block';
+      await Promise.all([loadAllData(false), verifyAdminSession()]);
+      return;
+    }
+    await checkAuthStatus();
+  }
+
+  window.matchMedia('(max-width: 760px)').addEventListener('change', () => {
+    if (sessionToken) renderLists();
+  });
+
+  initPlanungHub();
 </script>
 </body>
 </html>
