@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <script>
+ if (window.location.hostname.toLowerCase() === 'planung.winterball27.de') {
+   window.location.replace('/planung');
+ }
  // Circular-safe JSON.stringify guard to prevent host logger crashes on circular references
  (function(){
  const _orig = JSON.stringify;
