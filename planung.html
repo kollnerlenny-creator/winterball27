@@ -1,0 +1,2953 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Winter Ball 2027 — Planungshub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #070b16;
+    --bg-elevated: #0d1424;
+    --surface: rgba(17, 25, 45, 0.78);
+    --surface-solid: #11192d;
+    --surface-hover: rgba(25, 36, 62, 0.85);
+    --border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #eef2fb;
+    --text-dim: #9aa7c2;
+    --text-muted: #6e7c9b;
+    --accent: #8fb4ff;
+    --accent-bg: rgba(143, 180, 255, 0.14);
+    --success: #7fe0a8;
+    --success-bg: rgba(127, 224, 168, 0.14);
+    --warn: #ffd27f;
+    --warn-bg: rgba(255, 210, 127, 0.14);
+    --danger: #ff8080;
+    --danger-bg: rgba(255, 128, 128, 0.14);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: radial-gradient(circle at 18% 0%, rgba(143, 180, 255, 0.08), transparent 48%),
+                radial-gradient(circle at 82% 12%, rgba(127, 224, 168, 0.05), transparent 45%),
+                var(--bg);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+
+  .mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .num-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  /* ---------- Login Gate ---------- */
+  .gate-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+
+  .gate-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 32px 28px;
+    backdrop-filter: blur(18px);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+  }
+
+  .gate-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .gate-title {
+    margin: 0 0 8px;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .gate-sub {
+    margin: 0 0 22px;
+    font-size: 13.5px;
+    color: var(--text-dim);
+  }
+
+  .field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  .input {
+    width: 100%;
+    background: rgba(7, 11, 22, 0.72);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 11px 13px;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(143, 180, 255, 0.15);
+  }
+
+  .code-input {
+    letter-spacing: 0.28em;
+    font-size: 20px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #070b16;
+    font-weight: 700;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: #a8c6ff;
+    border-color: #a8c6ff;
+  }
+
+  .btn-success {
+    background: var(--success-bg);
+    border-color: rgba(127, 224, 168, 0.4);
+    color: var(--success);
+  }
+
+  .btn-success:hover:not(:disabled) {
+    background: rgba(127, 224, 168, 0.22);
+  }
+
+  .btn-danger {
+    background: var(--danger-bg);
+    border-color: rgba(255, 128, 128, 0.35);
+    color: var(--danger);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: rgba(255, 128, 128, 0.22);
+  }
+
+  .btn-sm {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .error-banner {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--danger-bg);
+    border: 1px solid rgba(255, 128, 128, 0.35);
+    color: var(--danger);
+    font-size: 12.5px;
+    display: none;
+  }
+
+  /* ---------- App Shell ---------- */
+  .app-shell {
+    display: none;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 18px 20px 64px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    backdrop-filter: blur(16px);
+    position: sticky;
+    top: 12px;
+    z-index: 40;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .brand-zone {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, rgba(143, 180, 255, 0.22), rgba(143, 180, 255, 0.06));
+    border: 1px solid rgba(143, 180, 255, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 14px;
+  }
+
+  .brand-title {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-sub {
+    font-size: 11.5px;
+    color: var(--text-dim);
+  }
+
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .nav-tab {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dim);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: color 0.15s, background 0.15s, border-color 0.15s;
+  }
+
+  .nav-tab:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .nav-tab.active {
+    color: var(--text);
+    background: var(--accent-bg);
+    border-color: rgba(143, 180, 255, 0.35);
+  }
+
+  .nav-count {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .utility-zone {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .identity-select {
+    background: rgba(7, 11, 22, 0.8);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text);
+    max-width: 220px;
+    outline: none;
+  }
+
+  .identity-select:focus {
+    border-color: var(--accent);
+  }
+
+  /* ---------- Views & Toolbar ---------- */
+  .view-panel { display: none; }
+  .view-panel.active { display: block; }
+
+  .section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+
+  .section-head h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .section-head p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 18px;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1 1 260px;
+    max-width: 440px;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+    height: 15px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    background: rgba(7, 11, 22, 0.72);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px 8px 34px;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+  }
+
+  .search-input:focus {
+    border-color: var(--accent);
+  }
+
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .filter-chip {
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-dim);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filter-chip:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .filter-chip.active {
+    background: var(--accent-bg);
+    border-color: rgba(143, 180, 255, 0.4);
+    color: var(--accent);
+  }
+
+  /* ---------- List Cards (Dienstpläne & Tabellen) ---------- */
+  .list-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .plan-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .plan-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.02);
+    flex-wrap: wrap;
+  }
+
+  .plan-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .plan-meta {
+    margin-top: 4px;
+    font-size: 12.5px;
+    color: var(--text-dim);
+  }
+
+  .plan-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .plan-section {
+    padding: 16px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .plan-section:last-child {
+    border-bottom: none;
+  }
+
+  .plan-section-heading {
+    margin: 0 0 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .data-table th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .data-table td {
+    padding: 11px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    vertical-align: middle;
+  }
+
+  .data-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .data-table tbody tr:hover td {
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .cap-bar {
+    width: 72px;
+    height: 5px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    margin-top: 4px;
+  }
+
+  .cap-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+  }
+
+  .cap-bar-fill.full {
+    background: var(--success);
+  }
+
+  .assignee-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .assignee-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .assignee-tag.me {
+    background: var(--success-bg);
+    border-color: rgba(127, 224, 168, 0.35);
+    color: var(--success);
+  }
+
+  .assignee-remove {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 0 2px;
+    font-size: 13px;
+    line-height: 1;
+  }
+
+  .assignee-remove:hover {
+    color: var(--danger);
+  }
+
+  .table-subrow td {
+    background: rgba(143, 180, 255, 0.07);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 12.5px;
+    padding: 8px 10px;
+  }
+
+  /* ---------- KPI Strip & Admin Views ---------- */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+
+  .kpi-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+
+  .kpi-val {
+    margin-top: 6px;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kpi-sub {
+    margin-top: 3px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .subtabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+
+  .chart-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    margin: 0 0 4px;
+  }
+
+  .chart-sub {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin: 0 0 12px;
+  }
+
+  .chart-box {
+    position: relative;
+    height: 220px;
+  }
+
+  .status-txt-ok { color: var(--success); font-weight: 700; }
+  .status-txt-warn { color: var(--warn); font-weight: 700; }
+  .status-txt-err { color: var(--danger); font-weight: 700; }
+
+  /* ---------- Mobile Cards Fallback ---------- */
+  .mobile-cards {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .mobile-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+
+  /* ---------- Modals ---------- */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 7, 15, 0.78);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 100;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 780px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #0e1526;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+  }
+
+  .modal-box.narrow {
+    max-width: 460px;
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .modal-head h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .editor-section {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-top: 12px;
+  }
+
+  .editor-row {
+    display: grid;
+    grid-template-columns: 1.5fr 1.1fr 82px 82px 72px auto;
+    gap: 8px;
+    align-items: center;
+    margin-top: 8px;
+  }
+
+  .empty-box {
+    text-align: center;
+    padding: 40px 20px;
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--text-dim);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #141e36;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 11px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    z-index: 200;
+    display: none;
+  }
+
+  .toast.show { display: block; }
+
+  @media (max-width: 820px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .editor-row { grid-template-columns: 1fr 1fr; }
+    .desktop-only-table { display: none; }
+    .mobile-cards { display: flex; }
+  }
+
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .topbar, .toolbar, .plan-actions, .no-print, .gate-wrap { display: none !important; }
+    .app-shell { display: block !important; padding: 0; }
+    .plan-card, .panel { border: 1px solid #ccc; background: #fff !important; color: #000 !important; }
+    .data-table th, .data-table td { color: #000 !important; border-color: #ddd !important; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Login / First-Run Setup Gate -->
+  <div class="gate-wrap" id="authGate">
+    <div class="gate-card">
+      <div class="gate-eyebrow">Winter Ball 2027 · Gymnasium Wilsdruff</div>
+      <h1 class="gate-title" id="gateTitle">Planungshub</h1>
+      <p class="gate-sub" id="gateSub">Bitte gib den internen Zugangscode ein, um Dienstpläne, Listen und Auswertungen zu öffnen.</p>
+
+      <form id="authForm">
+        <label class="field-label" for="accessCodeInput" id="accessCodeLabel">Zugangscode</label>
+        <input id="accessCodeInput" class="input code-input mono" type="password" inputmode="numeric" autocomplete="off" placeholder="••••••" required>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:14px; padding:11px;" id="authSubmitBtn">Öffnen</button>
+      </form>
+
+      <div class="error-banner" id="authError"></div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <div class="brand-zone">
+        <div class="brand-mark">WB</div>
+        <div>
+          <div class="brand-title">Winter Ball 27 · Planungshub</div>
+          <div class="brand-sub" id="syncInfo">Bereit</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Hauptnavigation">
+        <button type="button" class="nav-tab active" data-main-tab="lists">
+          <span>Dienstpläne &amp; Listen</span>
+          <span class="nav-count" id="navListsCount">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-main-tab="members">
+          <span>Mitglieder</span>
+          <span class="nav-count" id="navMembersCount">44</span>
+        </button>
+        <button type="button" class="nav-tab" data-main-tab="guests">
+          <span>Gäste &amp; Admin-Daten</span>
+          <span class="nav-count" id="navGuestsCount">0</span>
+        </button>
+      </nav>
+
+      <div class="utility-zone">
+        <select id="activeMemberSelect" class="identity-select" title="Dein Name für 1-Klick-Diensteintragung">
+          <option value="">Ich bin: (Name wählen)</option>
+        </select>
+        <button type="button" class="btn btn-sm" id="refreshAllBtn" title="Daten neu laden">Aktualisieren</button>
+        <button type="button" class="btn btn-sm" id="logoutBtn">Sperren</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: DIENSTPLÄNE & LISTEN -->
+    <section class="view-panel active" data-main-panel="lists">
+      <div class="section-head">
+        <div>
+          <h1>Dienstpläne &amp; Planungslisten</h1>
+          <p>Erstelle Überschriften, Tabellen und Schichten mit Uhrzeit sowie Personenlimit. Jedes Mitglied kann sich direkt eintragen.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn" id="newTemplateShiftBtn">+ Vorlage: Abend-Schichten</button>
+          <button type="button" class="btn" id="newTableListBtn">+ Neue Tabelle</button>
+          <button type="button" class="btn btn-primary" id="newShiftListBtn">+ Neuer Dienstplan</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" class="search-input" id="listSearchInput" placeholder="Listen, Aufgaben, Bereiche oder Namen suchen...">
+        </div>
+        <div class="filter-bar">
+          <button type="button" class="filter-chip active" data-list-filter="all">Alle Listen</button>
+          <button type="button" class="filter-chip" data-list-filter="open">Freie Plätze</button>
+          <button type="button" class="filter-chip" data-list-filter="mine">Meine Dienste</button>
+        </div>
+      </div>
+
+      <div class="list-stack" id="listsContainer"></div>
+    </section>
+
+    <!-- TAB 2: MITGLIEDER -->
+    <section class="view-panel" data-main-panel="members">
+      <div class="section-head">
+        <div>
+          <h1>Team-Mitglieder</h1>
+          <p>Alle eingetragenen Mitglieder inklusive zugewiesener Dienste und LernSax-Adressen.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn" id="copyEmailsBtn">Alle E-Mails kopieren</button>
+          <button type="button" class="btn btn-primary" id="addMemberBtn">+ Mitglied hinzufügen</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" class="search-input" id="memberSearchInput" placeholder="Name oder E-Mail suchen...">
+        </div>
+        <div class="filter-bar">
+          <button type="button" class="filter-chip active" data-member-filter="all">Alle (<span id="mCountAll">0</span>)</button>
+          <button type="button" class="filter-chip" data-member-filter="assigned">Mit Dienst (<span id="mCountAssigned">0</span>)</button>
+          <button type="button" class="filter-chip" data-member-filter="unassigned">Ohne Dienst (<span id="mCountUnassigned">0</span>)</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Nachname</th>
+                <th>Vorname</th>
+                <th>LernSax-E-Mail</th>
+                <th>Eingeteilte Dienste</th>
+                <th style="text-align:right;">Aktionen</th>
+              </tr>
+            </thead>
+            <tbody id="membersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: GÄSTE & ADMIN-ANSICHTEN -->
+    <section class="view-panel" data-main-panel="guests">
+      <div class="section-head">
+        <div>
+          <h1>Gästedaten &amp; Admin-Auswertung</h1>
+          <p>Live-Auswertung aller Bestellungen, Tickets, Kassensturz-Werte, Insights und Bewertungen.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn" id="guestExportCsvBtn">Bestellungen CSV</button>
+          <button type="button" class="btn" id="guestPrintBtn">Notfall-Gästeliste drucken</button>
+        </div>
+      </div>
+
+      <!-- 7 Global KPIs (analog admin.html) -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Bestellungen</div>
+          <div class="kpi-val" style="color:var(--accent);" id="kpiOrders">0</div>
+          <div class="kpi-sub">Buchungen gesamt</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Tickets gesamt</div>
+          <div class="kpi-val" id="kpiTickets">0</div>
+          <div class="kpi-sub">Inkl. Begleitungen</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Bezahlt</div>
+          <div class="kpi-val" style="color:var(--success);" id="kpiPaid">0</div>
+          <div class="kpi-sub" id="kpiPaidSub">0 noch unbezahlt</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Eingecheckt</div>
+          <div class="kpi-val" id="kpiCheckedIn">0</div>
+          <div class="kpi-sub" id="kpiCheckedInSub">0% anwesend</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Umsatz (bezahlt)</div>
+          <div class="kpi-val" style="color:var(--warn);" id="kpiRevenue">0,00 €</div>
+          <div class="kpi-sub">Bereits eingenommen</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Vorauss. Umsatz</div>
+          <div class="kpi-val" style="color:var(--success);" id="kpiProjected">0,00 €</div>
+          <div class="kpi-sub">Tickets + Spenden</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Altersgruppen</div>
+          <div class="kpi-val" id="kpiAgeRatio">0 / 0</div>
+          <div class="kpi-sub">U18 / Ü18 Gäste</div>
+        </div>
+      </div>
+
+      <!-- Sub-Navigation -->
+      <div class="subtabs">
+        <button type="button" class="filter-chip active" data-guest-subtab="orders">Bestellungen</button>
+        <button type="button" class="filter-chip" data-guest-subtab="guestlist">Gästeliste &amp; Einlass</button>
+        <button type="button" class="filter-chip" data-guest-subtab="kassensturz">Kassensturz</button>
+        <button type="button" class="filter-chip" data-guest-subtab="insights">Insights &amp; Statistik</button>
+        <button type="button" class="filter-chip" data-guest-subtab="ratings">Bewertungen</button>
+      </div>
+
+      <!-- Subtab: Bestellungen -->
+      <div class="guest-subpanel" data-guest-panel="orders">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" class="search-input" id="ordersSearchInput" placeholder="Besteller, Begleitung, E-Mail, Klasse oder Ticket-ID...">
+          </div>
+          <div class="filter-bar">
+            <button type="button" class="filter-chip active" data-orders-filter="all">Alle (<span id="oCountAll">0</span>)</button>
+            <button type="button" class="filter-chip" data-orders-filter="unpaid">Unbezahlt (<span id="oCountUnpaid">0</span>)</button>
+            <button type="button" class="filter-chip" data-orders-filter="paid">Bezahlt (<span id="oCountPaid">0</span>)</button>
+            <button type="button" class="filter-chip" data-orders-filter="checkedin">Eingecheckt (<span id="oCountChecked">0</span>)</button>
+            <button type="button" class="filter-chip" data-orders-filter="notcheckedin">Noch offen (<span id="oCountOpen">0</span>)</button>
+          </div>
+        </div>
+
+        <div class="panel desktop-only-table">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Besteller</th>
+                  <th>Begleitungen</th>
+                  <th>E-Mail</th>
+                  <th>Tickets &amp; Einlass</th>
+                  <th>Bezahlt / Betrag</th>
+                  <th>Zeiten</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="mobile-cards" id="ordersMobileCards"></div>
+      </div>
+
+      <!-- Subtab: Gästeliste & Einlass -->
+      <div class="guest-subpanel" data-guest-panel="guestlist" style="display:none;">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" class="search-input" id="guestSearchInput" placeholder="Gast, Rolle, Klasse oder Ticket-ID suchen...">
+          </div>
+          <div class="filter-bar">
+            <button type="button" class="filter-chip active" data-glist-filter="all">Alle (<span id="gCountAll">0</span>)</button>
+            <button type="button" class="filter-chip" data-glist-filter="open">Noch offen (<span id="gCountOpen">0</span>)</button>
+            <button type="button" class="filter-chip" data-glist-filter="checkedin">Eingecheckt (<span id="gCountChecked">0</span>)</button>
+            <button type="button" class="filter-chip" data-glist-filter="u18">U18 (<span id="gCountU18">0</span>)</button>
+            <button type="button" class="filter-chip" data-glist-filter="ue18">Ü18 (<span id="gCountUe18">0</span>)</button>
+            <button type="button" class="filter-chip" data-glist-filter="unpaid">Unbezahlt (<span id="gCountUnpaid">0</span>)</button>
+          </div>
+        </div>
+        <div class="panel desktop-only-table">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Rolle</th>
+                  <th>Altersgruppe</th>
+                  <th>Zahlstatus</th>
+                  <th>Ticket-ID</th>
+                  <th>Einlass</th>
+                </tr>
+              </thead>
+              <tbody id="guestListTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="mobile-cards" id="guestListMobileCards"></div>
+      </div>
+
+      <!-- Subtab: Kassensturz -->
+      <div class="guest-subpanel" data-guest-panel="kassensturz" style="display:none;">
+        <div class="toolbar">
+          <div class="filter-bar">
+            <button type="button" class="filter-chip active" data-kasse-period="today">Heute</button>
+            <button type="button" class="filter-chip" data-kasse-period="last30">Letzte Pause (30 Min.)</button>
+            <button type="button" class="filter-chip" data-kasse-period="yesterday">Gestern</button>
+            <button type="button" class="filter-chip" data-kasse-period="all">Gesamter Vorverkauf</button>
+          </div>
+          <div class="mono" style="font-size:12px; color:var(--text-dim);" id="kassePeriodSummary">0 Zahlungen</div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label" id="kasseLabel">Einnahmen Heute</div>
+            <div class="kpi-val" style="color:var(--warn);" id="kasseTotal">0,00 €</div>
+            <div class="kpi-sub" id="kasseBreakdown">0 Tickets (0× U18 · 0× Ü18)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Ticket-Einnahmen</div>
+            <div class="kpi-val" id="kasseTicketAmount">0,00 €</div>
+            <div class="kpi-sub" id="kasseOrderCount">0 Bestellungen bezahlt</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Spenden im Zeitraum</div>
+            <div class="kpi-val" style="color:var(--success);" id="kasseDonationAmount">0,00 €</div>
+            <div class="kpi-sub">Freiwillige Abikasse-Spenden</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Uhrzeit / Datum</th>
+                  <th>Besteller</th>
+                  <th>Tickets</th>
+                  <th>Spende</th>
+                  <th>Betrag gesamt</th>
+                </tr>
+              </thead>
+              <tbody id="kasseTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtab: Insights & Statistik -->
+      <div class="guest-subpanel" data-guest-panel="insights" style="display:none;">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Hallen-Auslastung</div>
+            <div class="kpi-val" id="insCapacityVal">0 / 250</div>
+            <div class="kpi-sub" id="insCapacitySub">0% der Kapazität belegt</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Bezahlquote</div>
+            <div class="kpi-val" style="color:var(--success);" id="insPayRate">0%</div>
+            <div class="kpi-sub" id="insPayRateSub">0 von 0 Tickets bezahlt</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Spenden gesamt (bezahlt)</div>
+            <div class="kpi-val" style="color:var(--warn);" id="insDonations">0,00 €</div>
+            <div class="kpi-sub" id="insDonationsSub">Erwartet: 0,00 €</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Website-Aufrufe</div>
+            <div class="kpi-val" style="color:var(--accent);" id="insPageviews">0</div>
+            <div class="kpi-sub" id="insPageviewsSub">Erfasste Seitenaufrufe</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3 class="chart-title">Anmeldungen pro Tag</h3>
+            <p class="chart-sub">Zeitlicher Verlauf eingegangener Bestellungen</p>
+            <div class="chart-box"><canvas id="chartDailyOrders"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3 class="chart-title">Klassenstufen &amp; Externe</h3>
+            <p class="chart-sub">Verteilung der Gäste nach Klassenstufe</p>
+            <div class="chart-box"><canvas id="chartClasses"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3 class="chart-title">Altersgruppen (U18 vs. Ü18)</h3>
+            <p class="chart-sub">Verhältnis aller Tickets</p>
+            <div class="chart-box"><canvas id="chartAgeSplit"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3 class="chart-title">Bezahlstatus &amp; Geräte</h3>
+            <p class="chart-sub">Bezahlte vs. offene Tickets</p>
+            <div class="chart-box"><canvas id="chartPayStatus"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtab: Bewertungen -->
+      <div class="guest-subpanel" data-guest-panel="ratings" style="display:none;">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Durchschnitt</div>
+            <div class="kpi-val" style="color:var(--warn);" id="ratAvg">–</div>
+            <div class="kpi-sub">von 5,0 Sternen</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Bewertungen gesamt</div>
+            <div class="kpi-val" id="ratCount">0</div>
+            <div class="kpi-sub">Abgegebene Stimmen</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3 class="chart-title">Sterne-Verteilung</h3>
+            <p class="chart-sub">Anzahl je Bewertung (1 bis 5 Sterne)</p>
+            <div class="chart-box"><canvas id="chartRatings"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3 class="chart-title">Kommentare &amp; Feedback</h3>
+            <p class="chart-sub">Aktuelle Rückmeldungen der Gäste</p>
+            <div id="ratingsList" style="max-height:220px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal: Liste / Dienstplan bearbeiten -->
+  <div class="modal-backdrop" id="listModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="listModalTitle">Neuen Dienstplan anlegen</h2>
+        <button type="button" class="btn btn-sm" id="listModalCloseBtn">Schließen</button>
+      </div>
+      <form id="listEditorForm">
+        <input type="hidden" id="editListId">
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="editListTitle">Überschrift / Titel</label>
+            <input type="text" class="input" id="editListTitle" placeholder="z. B. Abend-Dienstplan Winterball" required>
+          </div>
+          <div>
+            <label class="field-label" for="editListType">Listen-Typ</label>
+            <select class="input" id="editListType">
+              <option value="shifts">Dienst- &amp; Schichtplan (Uhrzeiten + Personenlimit)</option>
+              <option value="table">Freie Tabelle (individuelle Spalten + Überschriften)</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <label class="field-label" for="editListSubtitle">Beschreibung / Untertitel (optional)</label>
+          <input type="text" class="input" id="editListSubtitle" placeholder="z. B. Bitte jeder für mindestens 1 Schicht eintragen.">
+        </div>
+
+        <!-- Shift Builder -->
+        <div id="shiftBuilderArea" style="margin-top:16px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+            <strong style="font-size:13.5px;">Abschnitte (Überschriften) &amp; Schichten</strong>
+            <button type="button" class="btn btn-sm" id="addSectionBtn">+ Überschrift / Abschnitt</button>
+          </div>
+          <div id="sectionsEditorContainer"></div>
+        </div>
+
+        <!-- Free Table Builder -->
+        <div id="tableBuilderArea" style="margin-top:16px; display:none;">
+          <div style="margin-bottom:10px;">
+            <label class="field-label" for="editTableColumns">Spalten-Überschriften (durch Komma getrennt)</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" class="input" id="editTableColumns" value="Aufgabe, Zuständig, Info / Menge, Status">
+              <button type="button" class="btn btn-sm" id="applyColsBtn">Übernehmen</button>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+            <strong style="font-size:13.5px;">Tabellen-Zeilen</strong>
+            <button type="button" class="btn btn-sm" id="addTableRowBtn">+ Zeile hinzufügen</button>
+          </div>
+          <div id="tableRowsEditorContainer"></div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:20px; padding-top:14px; border-top:1px solid var(--border);">
+          <button type="button" class="btn" id="listEditorCancelBtn">Abbrechen</button>
+          <button type="submit" class="btn btn-primary" id="listEditorSaveBtn">Liste speichern</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Andere Person für Dienst auswählen -->
+  <div class="modal-backdrop" id="assignModal">
+    <div class="modal-box narrow">
+      <div class="modal-head">
+        <h2>Person in Dienst eintragen</h2>
+        <button type="button" class="btn btn-sm" id="assignCloseBtn">Schließen</button>
+      </div>
+      <p style="margin:0 0 12px; font-size:13px; color:var(--text-dim);" id="assignShiftInfo"></p>
+      <label class="field-label" for="assignMemberSelect">Mitglied auswählen</label>
+      <select class="input" id="assignMemberSelect"></select>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px;">
+        <button type="button" class="btn" id="assignCancelBtn">Abbrechen</button>
+        <button type="button" class="btn btn-primary" id="assignConfirmBtn">Eintragen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Mitglied anlegen / bearbeiten -->
+  <div class="modal-backdrop" id="memberModal">
+    <div class="modal-box narrow">
+      <div class="modal-head">
+        <h2 id="memberModalTitle">Mitglied hinzufügen</h2>
+        <button type="button" class="btn btn-sm" id="memberCloseBtn">Schließen</button>
+      </div>
+      <form id="memberForm">
+        <input type="hidden" id="editMemberId">
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="editMemberFirst">Vorname</label>
+            <input type="text" class="input" id="editMemberFirst" required>
+          </div>
+          <div>
+            <label class="field-label" for="editMemberLast">Nachname</label>
+            <input type="text" class="input" id="editMemberLast" required>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <label class="field-label" for="editMemberEmail">LernSax-E-Mail</label>
+          <input type="email" class="input" id="editMemberEmail" placeholder="name2019@gymwilsdruff.lernsax.de">
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px;">
+          <button type="button" class="btn" id="memberCancelBtn">Abbrechen</button>
+          <button type="submit" class="btn btn-primary">Speichern</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const WORKER_PLANUNG_BASE = 'https://winterball-worker.kollnerlenny.workers.dev/planung';
+  const IS_PROD_DOMAIN = /(^|\.)winterball27\.de$/i.test(window.location.hostname);
+  const API_BASE = IS_PROD_DOMAIN ? WORKER_PLANUNG_BASE : '/api/planung';
+
+  // Sitzungs-Token wird sicher im Arbeitsspeicher gehalten (nie localStorage/sessionStorage)
+  let sessionToken = null;
+  let authNeedsSetup = false;
+
+  const state = {
+    members: [],
+    lists: [],
+    guestData: {
+      registrations: [],
+      tickets: [],
+      settings: {},
+      ratings: [],
+      vorabstimmung: []
+    },
+    activeMemberId: '',
+    mainTab: 'lists',
+    listSearch: '',
+    listFilter: 'all',
+    memberSearch: '',
+    memberFilter: 'all',
+    guestSubTab: 'orders',
+    ordersSearch: '',
+    ordersFilter: 'all',
+    guestSearch: '',
+    guestFilter: 'all',
+    kassePeriod: 'today',
+    charts: {}
+  };
+
+  // ---------- Helpers ----------
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  function uid(prefix) {
+    return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+  }
+
+  function parseDateVal(ts) {
+    if (!ts) return null;
+    if (typeof ts.toDate === 'function') return ts.toDate();
+    if (typeof ts.seconds === 'number') return new Date(ts.seconds * 1000);
+    const d = new Date(ts);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function formatDateTime(ts) {
+    const d = parseDateVal(ts);
+    if (!d) return '—';
+    return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+      ' · ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+  }
+
+  function formatTimeOnly(ts) {
+    const d = parseDateVal(ts);
+    if (!d) return '';
+    return d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+  }
+
+  function parseMoneyNumber(val, fallback = 0) {
+    if (val === null || val === undefined || val === '') return fallback;
+    if (typeof val === 'number') return isFinite(val) ? val : fallback;
+    const cleaned = String(val).replace(',', '.').replace(/[^\d.-]/g, '');
+    const n = parseFloat(cleaned);
+    return isFinite(n) ? n : fallback;
+  }
+
+  function parseMoneyCents(val, fallback = 0) {
+    const n = parseMoneyNumber(val, NaN);
+    return isFinite(n) ? Math.round(n * 100) : fallback;
+  }
+
+  function formatCents(cents) {
+    return (Number(cents || 0) / 100).toFixed(2).replace('.', ',') + ' €';
+  }
+
+  function categoryLabel(cat) {
+    return cat === 'u18' ? 'U18' : 'Ü18';
+  }
+
+  async function apiRequest(path, options = {}) {
+    const headers = { ...(options.headers || {}) };
+    if (options.body && !headers['Content-Type']) {
+      headers['Content-Type'] = 'application/json';
+    }
+    if (sessionToken) {
+      headers['Authorization'] = `Bearer ${sessionToken}`;
+    }
+    const res = await fetch(`${API_BASE}/${path}`, { ...options, headers });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401 && sessionToken) {
+      lockHub('Sitzung abgelaufen — bitte Code erneut eingeben.');
+      throw new Error(data.error || 'Sitzung abgelaufen');
+    }
+    if (!res.ok) {
+      throw new Error(data.error || `Fehler (${res.status})`);
+    }
+    return data;
+  }
+
+  // ---------- Auth Gate ----------
+  async function checkAuthStatus() {
+    const errEl = document.getElementById('authError');
+    try {
+      const info = await apiRequest('auth-status', { method: 'GET' });
+      authNeedsSetup = Boolean(info && info.canSelfInitialize && !info.configured);
+      const title = document.getElementById('gateTitle');
+      const sub = document.getElementById('gateSub');
+      const label = document.getElementById('accessCodeLabel');
+      const btn = document.getElementById('authSubmitBtn');
+      if (authNeedsSetup) {
+        title.textContent = 'Planungshub einrichten';
+        sub.textContent = 'Erste lokale Einrichtung: Lege den Zugangscode für die Vorschau fest.';
+        label.textContent = 'Neuen Zugangscode festlegen';
+        btn.textContent = 'Code speichern & öffnen';
+      } else {
+        title.textContent = 'Planungshub';
+        sub.textContent = 'Bitte gib den internen Zugangscode ein, um Dienstpläne, Listen und Auswertungen zu öffnen.';
+        label.textContent = 'Zugangscode';
+        btn.textContent = 'Öffnen';
+      }
+      errEl.style.display = 'none';
+    } catch (err) {
+      errEl.textContent = err.message || 'Verbindung zum Planungshub fehlgeschlagen.';
+      errEl.style.display = 'block';
+    }
+  }
+
+  function lockHub(message) {
+    sessionToken = null;
+    document.getElementById('appShell').style.display = 'none';
+    document.getElementById('authGate').style.display = 'flex';
+    document.getElementById('accessCodeInput').value = '';
+    const errEl = document.getElementById('authError');
+    if (message) {
+      errEl.textContent = message;
+      errEl.style.display = 'block';
+    } else {
+      errEl.style.display = 'none';
+    }
+  }
+
+  document.getElementById('authForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = document.getElementById('accessCodeInput');
+    const btn = document.getElementById('authSubmitBtn');
+    const errEl = document.getElementById('authError');
+    const code = input.value.trim();
+    if (!code) return;
+
+    btn.disabled = true;
+    errEl.style.display = 'none';
+    try {
+      const endpoint = authNeedsSetup ? 'setup' : 'login';
+      const data = await apiRequest(endpoint, {
+        method: 'POST',
+        body: JSON.stringify({ code })
+      });
+      if (!data || !data.token) {
+        throw new Error('Kein gültiges Sitzungstoken erhalten.');
+      }
+      sessionToken = data.token;
+      input.value = '';
+      document.getElementById('authGate').style.display = 'none';
+      document.getElementById('appShell').style.display = 'block';
+      await loadAllData(true);
+    } catch (err) {
+      errEl.textContent = err.message || 'Anmeldung fehlgeschlagen.';
+      errEl.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    lockHub('');
+  });
+
+  // ---------- Bootstrap & Refresh ----------
+  async function loadAllData(showMsg = false) {
+    const syncEl = document.getElementById('syncInfo');
+    if (syncEl) syncEl.textContent = 'Lädt Daten...';
+    try {
+      const data = await apiRequest('bootstrap', { method: 'GET' });
+      state.members = Array.isArray(data.members) ? data.members : [];
+      state.lists = Array.isArray(data.lists) ? data.lists : [];
+      state.guestData = data.guestData || { registrations: [], tickets: [], settings: {}, ratings: [], vorabstimmung: [] };
+
+      populateMemberSelector();
+      renderAll();
+      if (syncEl) {
+        const nowStr = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        syncEl.textContent = (data.previewMode ? 'Vorschau-Modus · ' : 'Live synchronisiert · ') + nowStr + ' Uhr';
+      }
+      if (showMsg) showToast('Planungshub aktualisiert');
+    } catch (err) {
+      if (syncEl) syncEl.textContent = 'Fehler beim Laden';
+      showToast(err.message || 'Laden fehlgeschlagen');
+    }
+  }
+
+  function populateMemberSelector() {
+    const sel = document.getElementById('activeMemberSelect');
+    const prev = state.activeMemberId;
+    const opts = ['<option value="">Ich bin: (Name wählen)</option>'];
+    state.members.forEach(m => {
+      const fullName = m.fullName || `${m.firstName} ${m.lastName}`.trim();
+      opts.push(`<option value="${escapeHtml(m.id)}">${escapeHtml(fullName)}</option>`);
+    });
+    sel.innerHTML = opts.join('');
+    if (prev && state.members.some(m => m.id === prev)) {
+      sel.value = prev;
+    } else {
+      state.activeMemberId = '';
+    }
+  }
+
+  function getActiveMember() {
+    if (!state.activeMemberId) return null;
+    return state.members.find(m => m.id === state.activeMemberId) || null;
+  }
+
+  document.getElementById('activeMemberSelect').addEventListener('change', (e) => {
+    state.activeMemberId = e.target.value;
+    renderLists();
+  });
+
+  document.getElementById('refreshAllBtn').addEventListener('click', () => loadAllData(true));
+
+  // ---------- Main Tabs ----------
+  document.querySelectorAll('[data-main-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.mainTab;
+      state.mainTab = target;
+      document.querySelectorAll('[data-main-tab]').forEach(b => b.classList.toggle('active', b.dataset.mainTab === target));
+      document.querySelectorAll('[data-main-panel]').forEach(p => p.classList.toggle('active', p.dataset.mainPanel === target));
+      if (target === 'guests' && state.guestSubTab === 'insights') {
+        renderInsightsCharts();
+      }
+      if (target === 'guests' && state.guestSubTab === 'ratings') {
+        renderRatings();
+      }
+    });
+  });
+
+  // ---------- Render Lists (Tab 1) ----------
+  function getMemberShiftMap() {
+    const map = new Map();
+    state.lists.forEach(list => {
+      if (list.type !== 'shifts') return;
+      (list.sections || []).forEach(sec => {
+        (sec.rows || []).forEach(row => {
+          (row.signups || []).forEach(s => {
+            const key = (s.email || s.memberId || s.name || '').toLowerCase();
+            if (!key) return;
+            if (!map.has(key)) map.set(key, []);
+            const timeTxt = (row.timeFrom || row.timeTo) ? `${row.timeFrom || '?'}–${row.timeTo || '?'}` : '';
+            map.get(key).push(`${row.task || 'Dienst'}${timeTxt ? ` (${timeTxt})` : ''}`);
+          });
+        });
+      });
+    });
+    return map;
+  }
+
+  function isMemberInSignups(signups, member) {
+    if (!member || !Array.isArray(signups)) return false;
+    const mName = (member.fullName || `${member.firstName} ${member.lastName}`.trim()).toLowerCase();
+    const mEmail = (member.email || '').toLowerCase();
+    return signups.some(s =>
+      (mEmail && s.email && s.email.toLowerCase() === mEmail) ||
+      (member.id && s.memberId && s.memberId === member.id) ||
+      String(s.name || '').trim().toLowerCase() === mName
+    );
+  }
+
+  function renderLists() {
+    const container = document.getElementById('listsContainer');
+    const countEl = document.getElementById('navListsCount');
+    if (countEl) countEl.textContent = state.lists.length;
+
+    const term = state.listSearch.trim().toLowerCase();
+    const activeMe = getActiveMember();
+
+    const filtered = state.lists.filter(list => {
+      if (state.listFilter === 'open') {
+        if (list.type !== 'shifts') return false;
+        const hasOpen = (list.sections || []).some(sec =>
+          (sec.rows || []).some(r => (r.signups || []).length < Number(r.maxPeople || 1))
+        );
+        if (!hasOpen) return false;
+      }
+      if (state.listFilter === 'mine') {
+        if (!activeMe || list.type !== 'shifts') return false;
+        const hasMe = (list.sections || []).some(sec =>
+          (sec.rows || []).some(r => isMemberInSignups(r.signups, activeMe))
+        );
+        if (!hasMe) return false;
+      }
+      if (!term) return true;
+      if ((list.title || '').toLowerCase().includes(term) || (list.subtitle || '').toLowerCase().includes(term)) return true;
+      if ((list.sections || []).some(sec =>
+        (sec.heading || '').toLowerCase().includes(term) ||
+        (sec.rows || []).some(r =>
+          (r.task || '').toLowerCase().includes(term) ||
+          (r.area || '').toLowerCase().includes(term) ||
+          (r.signups || []).some(s => (s.name || '').toLowerCase().includes(term))
+        )
+      )) return true;
+      if ((list.tableRows || []).some(tr =>
+        (tr.sectionHeading || '').toLowerCase().includes(term) ||
+        (tr.cells || []).some(c => String(c || '').toLowerCase().includes(term))
+      )) return true;
+      return false;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div class="empty-box">
+          <strong style="color:var(--text); display:block; margin-bottom:6px;">Noch keine passenden Listen vorhanden</strong>
+          <span>Klicke oben auf „+ Neuer Dienstplan“, „+ Vorlage: Abend-Schichten“ oder „+ Neue Tabelle“, um zu starten.</span>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = filtered.map(list => {
+      const updatedStr = formatDateTime(list.updatedAt);
+      const typeLabel = list.type === 'table' ? 'Tabelle' : 'Dienstplan';
+      const metaParts = [typeLabel, `Aktualisiert: ${updatedStr}`];
+      if (list.updatedBy) metaParts.push(`von ${list.updatedBy}`);
+
+      let bodyHtml = '';
+      if (list.type === 'shifts') {
+        bodyHtml = (list.sections || []).map(sec => {
+          const rowsHtml = (sec.rows || []).map(row => {
+            const signups = Array.isArray(row.signups) ? row.signups : [];
+            const maxP = Math.max(1, Number(row.maxPeople || 1));
+            const pct = Math.min(100, Math.round((signups.length / maxP) * 100));
+            const isFull = signups.length >= maxP;
+            const meIn = isMemberInSignups(signups, activeMe);
+            const meName = activeMe ? (activeMe.fullName || `${activeMe.firstName} ${activeMe.lastName}`.trim()) : '';
+
+            const tagsHtml = signups.length
+              ? `<div class="assignee-list">${signups.map(s => {
+                  const isMeTag = activeMe && (
+                    (activeMe.email && s.email && s.email.toLowerCase() === activeMe.email.toLowerCase()) ||
+                    s.name.toLowerCase() === meName.toLowerCase()
+                  );
+                  return `<span class="assignee-tag ${isMeTag ? 'me' : ''}">
+                    <span>${escapeHtml(s.name)}</span>
+                    <button type="button" class="assignee-remove" title="Aus diesem Dienst entfernen"
+                      data-shift-leave="1"
+                      data-list-id="${escapeHtml(list.id)}"
+                      data-section-id="${escapeHtml(sec.id)}"
+                      data-row-id="${escapeHtml(row.id)}"
+                      data-member-id="${escapeHtml(s.memberId || '')}"
+                      data-member-name="${escapeHtml(s.name)}"
+                      data-member-email="${escapeHtml(s.email || '')}">×</button>
+                  </span>`;
+                }).join('')}</div>`
+              : '<span style="color:var(--text-muted); font-size:12px;">Noch niemand eingetragen</span>';
+
+            const timeLabel = (row.timeFrom || row.timeTo)
+              ? `${escapeHtml(row.timeFrom || '–')} – ${escapeHtml(row.timeTo || '–')} Uhr`
+              : 'Flexibel';
+
+            return `
+              <tr>
+                <td><strong>${escapeHtml(row.task || 'Dienst')}</strong></td>
+                <td style="color:var(--text-dim);">${escapeHtml(row.area || '—')}</td>
+                <td class="mono" style="white-space:nowrap;">${timeLabel}</td>
+                <td>
+                  <div class="num-tabular" style="font-weight:700; color:${isFull ? 'var(--success)' : 'var(--text)'};">
+                    ${signups.length} / ${maxP}
+                  </div>
+                  <div class="cap-bar"><div class="cap-bar-fill ${isFull ? 'full' : ''}" style="width:${pct}%;"></div></div>
+                </td>
+                <td>${tagsHtml}</td>
+                <td style="text-align:right; white-space:nowrap;">
+                  ${meIn
+                    ? `<button type="button" class="btn btn-sm btn-danger" data-me-toggle="leave" data-list-id="${escapeHtml(list.id)}" data-section-id="${escapeHtml(sec.id)}" data-row-id="${escapeHtml(row.id)}">Mich austragen</button>`
+                    : `<button type="button" class="btn btn-sm btn-success" ${isFull ? 'disabled' : ''} data-me-toggle="join" data-list-id="${escapeHtml(list.id)}" data-section-id="${escapeHtml(sec.id)}" data-row-id="${escapeHtml(row.id)}">${isFull ? 'Voll' : 'Mich eintragen'}</button>`
+                  }
+                  <button type="button" class="btn btn-sm" ${isFull ? 'disabled' : ''} data-assign-other="1" data-list-id="${escapeHtml(list.id)}" data-section-id="${escapeHtml(sec.id)}" data-row-id="${escapeHtml(row.id)}" title="Anderes Mitglied eintragen">+ Person</button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+          return `
+            <div class="plan-section">
+              <h3 class="plan-section-heading">${escapeHtml(sec.heading || 'Dienste')}</h3>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Aufgabe / Dienst</th>
+                      <th>Bereich / Ort</th>
+                      <th>Uhrzeit</th>
+                      <th>Plätze</th>
+                      <th>Eingetragen</th>
+                      <th style="text-align:right;">Eintragung</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rowsHtml || '<tr><td colspan="6" style="color:var(--text-muted);">Keine Zeilen</td></tr>'}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        const cols = Array.isArray(list.columns) && list.columns.length ? list.columns : ['Eintrag'];
+        const rows = Array.isArray(list.tableRows) ? list.tableRows : [];
+        let lastHeading = '';
+        const bodyRows = rows.map(tr => {
+          let html = '';
+          if (tr.sectionHeading && tr.sectionHeading !== lastHeading) {
+            lastHeading = tr.sectionHeading;
+            html += `<tr class="table-subrow"><td colspan="${cols.length}">${escapeHtml(tr.sectionHeading)}</td></tr>`;
+          }
+          const cells = cols.map((_, idx) => `<td>${escapeHtml((tr.cells && tr.cells[idx]) || '')}</td>`).join('');
+          return html + `<tr>${cells}</tr>`;
+        }).join('');
+
+        bodyHtml = `
+          <div class="plan-section">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr>${cols.map(c => `<th>${escapeHtml(c)}</th>`).join('')}</tr></thead>
+                <tbody>${bodyRows || `<tr><td colspan="${cols.length}" style="color:var(--text-muted);">Keine Einträge</td></tr>`}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <article class="plan-card" data-list-card="${escapeHtml(list.id)}">
+          <div class="plan-card-head">
+            <div>
+              <h2 class="plan-title">${escapeHtml(list.title)}</h2>
+              <div class="plan-meta">${escapeHtml(list.subtitle ? list.subtitle + ' · ' : '')}${escapeHtml(metaParts.join(' · '))}</div>
+            </div>
+            <div class="plan-actions">
+              <button type="button" class="btn btn-sm" data-export-list="${escapeHtml(list.id)}">CSV</button>
+              <button type="button" class="btn btn-sm" data-edit-list="${escapeHtml(list.id)}">Bearbeiten</button>
+              <button type="button" class="btn btn-sm btn-danger" data-delete-list="${escapeHtml(list.id)}">Löschen</button>
+            </div>
+          </div>
+          ${bodyHtml}
+        </article>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('listSearchInput').addEventListener('input', (e) => {
+    state.listSearch = e.target.value;
+    renderLists();
+  });
+
+  document.querySelectorAll('[data-list-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.listFilter = btn.dataset.listFilter;
+      document.querySelectorAll('[data-list-filter]').forEach(b => b.classList.toggle('active', b.dataset.listFilter === state.listFilter));
+      renderLists();
+    });
+  });
+
+  async function submitShiftToggle(listId, sectionId, rowId, action, memberObj) {
+    try {
+      const res = await apiRequest('shifts/signup', {
+        method: 'POST',
+        body: JSON.stringify({
+          listId,
+          sectionId,
+          rowId,
+          action,
+          member: {
+            id: memberObj.id || '',
+            name: memberObj.fullName || memberObj.name || `${memberObj.firstName || ''} ${memberObj.lastName || ''}`.trim(),
+            email: memberObj.email || ''
+          }
+        })
+      });
+      if (res && res.list) {
+        const idx = state.lists.findIndex(l => l.id === res.list.id);
+        if (idx !== -1) state.lists[idx] = res.list;
+      }
+      renderLists();
+      renderMembers();
+      showToast(action === 'leave' ? 'Aus Dienst ausgetragen' : 'Für Dienst eingetragen');
+    } catch (err) {
+      showToast(err.message || 'Änderung fehlgeschlagen');
+      await loadAllData(false);
+    }
+  }
+
+  let pendingAssignTarget = null;
+
+  document.getElementById('listsContainer').addEventListener('click', async (e) => {
+    const meBtn = e.target.closest('[data-me-toggle]');
+    if (meBtn) {
+      const activeMe = getActiveMember();
+      if (!activeMe) {
+        showToast('Bitte wähle oben rechts zuerst deinen Namen aus.');
+        document.getElementById('activeMemberSelect').focus();
+        return;
+      }
+      meBtn.disabled = true;
+      await submitShiftToggle(
+        meBtn.dataset.listId,
+        meBtn.dataset.sectionId,
+        meBtn.dataset.rowId,
+        meBtn.dataset.meToggle,
+        activeMe
+      );
+      return;
+    }
+
+    const remBtn = e.target.closest('[data-shift-leave]');
+    if (remBtn) {
+      remBtn.disabled = true;
+      await submitShiftToggle(
+        remBtn.dataset.listId,
+        remBtn.dataset.sectionId,
+        remBtn.dataset.rowId,
+        'leave',
+        {
+          id: remBtn.dataset.memberId,
+          name: remBtn.dataset.memberName,
+          email: remBtn.dataset.memberEmail
+        }
+      );
+      return;
+    }
+
+    const assignBtn = e.target.closest('[data-assign-other]');
+    if (assignBtn) {
+      const list = state.lists.find(l => l.id === assignBtn.dataset.listId);
+      const sec = list && (list.sections || []).find(s => s.id === assignBtn.dataset.sectionId);
+      const row = sec && (sec.rows || []).find(r => r.id === assignBtn.dataset.rowId);
+      if (!row) return;
+      pendingAssignTarget = {
+        listId: list.id,
+        sectionId: sec.id,
+        rowId: row.id
+      };
+      document.getElementById('assignShiftInfo').textContent = `${row.task || 'Dienst'} (${row.timeFrom || '–'} – ${row.timeTo || '–'})`;
+      const sel = document.getElementById('assignMemberSelect');
+      sel.innerHTML = state.members.map(m => {
+        const nm = m.fullName || `${m.firstName} ${m.lastName}`.trim();
+        return `<option value="${escapeHtml(m.id)}">${escapeHtml(nm)}</option>`;
+      }).join('');
+      document.getElementById('assignModal').classList.add('open');
+      return;
+    }
+
+    const editBtn = e.target.closest('[data-edit-list]');
+    if (editBtn) {
+      const list = state.lists.find(l => l.id === editBtn.dataset.editList);
+      if (list) openListModal(list);
+      return;
+    }
+
+    const delBtn = e.target.closest('[data-delete-list]');
+    if (delBtn) {
+      const listId = delBtn.dataset.deleteList;
+      const list = state.lists.find(l => l.id === listId);
+      if (!list) return;
+      delBtn.disabled = true;
+      try {
+        await apiRequest('lists/delete', {
+          method: 'POST',
+          body: JSON.stringify({ listId })
+        });
+        state.lists = state.lists.filter(l => l.id !== listId);
+        renderLists();
+        renderMembers();
+        showToast(`Liste „${list.title}“ gelöscht`);
+      } catch (err) {
+        showToast(err.message || 'Löschen fehlgeschlagen');
+        delBtn.disabled = false;
+      }
+      return;
+    }
+
+    const expBtn = e.target.closest('[data-export-list]');
+    if (expBtn) {
+      const list = state.lists.find(l => l.id === expBtn.dataset.exportList);
+      if (list) exportSingleListCsv(list);
+    }
+  });
+
+  document.getElementById('assignCloseBtn').addEventListener('click', () => document.getElementById('assignModal').classList.remove('open'));
+  document.getElementById('assignCancelBtn').addEventListener('click', () => document.getElementById('assignModal').classList.remove('open'));
+  document.getElementById('assignConfirmBtn').addEventListener('click', async () => {
+    if (!pendingAssignTarget) return;
+    const mid = document.getElementById('assignMemberSelect').value;
+    const member = state.members.find(m => m.id === mid);
+    if (!member) return;
+    document.getElementById('assignModal').classList.remove('open');
+    await submitShiftToggle(pendingAssignTarget.listId, pendingAssignTarget.sectionId, pendingAssignTarget.rowId, 'join', member);
+    pendingAssignTarget = null;
+  });
+
+  function exportSingleListCsv(list) {
+    let rows = [];
+    if (list.type === 'shifts') {
+      rows.push(['Abschnitt', 'Aufgabe', 'Bereich', 'Von', 'Bis', 'Max Personen', 'Eingetragen']);
+      (list.sections || []).forEach(sec => {
+        (sec.rows || []).forEach(r => {
+          rows.push([
+            sec.heading || '',
+            r.task || '',
+            r.area || '',
+            r.timeFrom || '',
+            r.timeTo || '',
+            r.maxPeople || 1,
+            (r.signups || []).map(s => s.name).join('; ')
+          ]);
+        });
+      });
+    } else {
+      const cols = list.columns || ['Eintrag'];
+      rows.push(['Abschnitt', ...cols]);
+      (list.tableRows || []).forEach(tr => {
+        rows.push([tr.sectionHeading || '', ...cols.map((_, i) => (tr.cells && tr.cells[i]) || '')]);
+      });
+    }
+    const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${(list.title || 'liste').toLowerCase().replace(/[^a-z0-9]+/gi, '-')}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // ---------- List Editor Modal ----------
+  let editorDraft = null;
+
+  function openListModal(existingList = null, forcedType = 'shifts', presetTemplate = false) {
+    if (existingList) {
+      editorDraft = JSON.parse(JSON.stringify(existingList));
+    } else if (presetTemplate) {
+      editorDraft = {
+        id: '',
+        title: 'Abend-Dienstplan Winterball 2027',
+        subtitle: 'Aufbau, Einlass, Garderobe, Bar und Abbau (30.01.2027)',
+        type: 'shifts',
+        sections: [
+          {
+            id: uid('sec'),
+            heading: '1. Aufbau (Nachmittag)',
+            rows: [
+              { id: uid('row'), task: 'Tische, Stühle & Dekoration', area: 'Aula / Foyer', timeFrom: '13:30', timeTo: '16:30', maxPeople: 8, signups: [] },
+              { id: uid('row'), task: 'Technik- & Lichtcheck', area: 'Bühne', timeFrom: '14:30', timeTo: '17:00', maxPeople: 3, signups: [] }
+            ]
+          },
+          {
+            id: uid('sec'),
+            heading: '2. Einlass & Garderobe',
+            rows: [
+              { id: uid('row'), task: 'Ticket-Scanner & Ausweiskontrolle (Schicht 1)', area: 'Haupteingang', timeFrom: '17:15', timeTo: '19:00', maxPeople: 4, signups: [] },
+              { id: uid('row'), task: 'Garderobe (Schicht 1)', area: 'Foyer links', timeFrom: '17:15', timeTo: '19:30', maxPeople: 3, signups: [] },
+              { id: uid('row'), task: 'Garderobe (Schicht 2)', area: 'Foyer links', timeFrom: '19:30', timeTo: '22:00', maxPeople: 3, signups: [] }
+            ]
+          },
+          {
+            id: uid('sec'),
+            heading: '3. Bar, Kasse & Abbau',
+            rows: [
+              { id: uid('row'), task: 'Getränke-Ausschank (Schicht 1)', area: 'Bar', timeFrom: '18:00', timeTo: '20:30', maxPeople: 4, signups: [] },
+              { id: uid('row'), task: 'Getränke-Ausschank (Schicht 2)', area: 'Bar', timeFrom: '20:30', timeTo: '23:00', maxPeople: 4, signups: [] },
+              { id: uid('row'), task: 'Aufräumen & Abbau', area: 'Komplette Aula', timeFrom: '23:30', timeTo: '01:00', maxPeople: 10, signups: [] }
+            ]
+          }
+        ],
+        columns: ['Aufgabe', 'Zuständig', 'Info / Menge', 'Status'],
+        tableRows: []
+      };
+    } else {
+      editorDraft = {
+        id: '',
+        title: '',
+        subtitle: '',
+        type: forcedType,
+        sections: [{ id: uid('sec'), heading: 'Allgemeine Schichten', rows: [{ id: uid('row'), task: '', area: '', timeFrom: '17:30', timeTo: '19:30', maxPeople: 2, signups: [] }] }],
+        columns: ['Aufgabe', 'Zuständig', 'Info / Menge', 'Status'],
+        tableRows: [{ id: uid('tr'), sectionHeading: '', cells: ['', '', '', ''] }]
+      };
+    }
+
+    document.getElementById('listModalTitle').textContent = existingList ? 'Liste bearbeiten' : 'Neue Liste anlegen';
+    document.getElementById('editListId').value = editorDraft.id || '';
+    document.getElementById('editListTitle').value = editorDraft.title || '';
+    document.getElementById('editListType').value = editorDraft.type || 'shifts';
+    document.getElementById('editListSubtitle').value = editorDraft.subtitle || '';
+    document.getElementById('editTableColumns').value = (editorDraft.columns || []).join(', ');
+
+    toggleBuilderView();
+    renderShiftBuilder();
+    renderTableBuilder();
+    document.getElementById('listModal').classList.add('open');
+  }
+
+  function toggleBuilderView() {
+    const t = document.getElementById('editListType').value;
+    editorDraft.type = t;
+    document.getElementById('shiftBuilderArea').style.display = t === 'shifts' ? 'block' : 'none';
+    document.getElementById('tableBuilderArea').style.display = t === 'table' ? 'block' : 'none';
+  }
+
+  document.getElementById('editListType').addEventListener('change', toggleBuilderView);
+
+  function renderShiftBuilder() {
+    const wrap = document.getElementById('sectionsEditorContainer');
+    const sections = editorDraft.sections || [];
+    wrap.innerHTML = sections.map((sec, sIdx) => `
+      <div class="editor-section">
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="text" class="input" data-sec-heading="${sIdx}" value="${escapeHtml(sec.heading)}" placeholder="Überschrift (z. B. Aufbau, Einlass, Bar)">
+          <button type="button" class="btn btn-sm" data-add-shift-row="${sIdx}">+ Dienst</button>
+          <button type="button" class="btn btn-sm btn-danger" data-del-sec="${sIdx}">×</button>
+        </div>
+        <div style="margin-top:6px;">
+          ${(sec.rows || []).map((r, rIdx) => `
+            <div class="editor-row">
+              <input type="text" class="input" data-r-field="task" data-s="${sIdx}" data-r="${rIdx}" value="${escapeHtml(r.task)}" placeholder="Aufgabe / Dienst">
+              <input type="text" class="input" data-r-field="area" data-s="${sIdx}" data-r="${rIdx}" value="${escapeHtml(r.area)}" placeholder="Bereich / Ort">
+              <input type="text" class="input mono" data-r-field="timeFrom" data-s="${sIdx}" data-r="${rIdx}" value="${escapeHtml(r.timeFrom)}" placeholder="Von">
+              <input type="text" class="input mono" data-r-field="timeTo" data-s="${sIdx}" data-r="${rIdx}" value="${escapeHtml(r.timeTo)}" placeholder="Bis">
+              <input type="number" min="1" max="50" class="input mono" data-r-field="maxPeople" data-s="${sIdx}" data-r="${rIdx}" value="${escapeHtml(r.maxPeople || 1)}" title="Max. Personen">
+              <button type="button" class="btn btn-sm btn-danger" data-del-shift-row="${sIdx}:${rIdx}">×</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderTableBuilder() {
+    const wrap = document.getElementById('tableRowsEditorContainer');
+    const cols = editorDraft.columns || ['Eintrag'];
+    const rows = editorDraft.tableRows || [];
+    wrap.innerHTML = rows.map((tr, idx) => `
+      <div class="editor-section" style="padding:10px;">
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
+          <input type="text" class="input" data-tr-head="${idx}" value="${escapeHtml(tr.sectionHeading || '')}" placeholder="Optionale Abschnitts-Überschrift vor dieser Zeile">
+          <button type="button" class="btn btn-sm btn-danger" data-del-tr="${idx}">Zeile ×</button>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(${Math.min(cols.length, 4)}, minmax(0, 1fr)); gap:8px;">
+          ${cols.map((c, cIdx) => `
+            <div>
+              <label class="field-label" style="font-size:11px;">${escapeHtml(c)}</label>
+              <input type="text" class="input" data-tr-cell="${idx}:${cIdx}" value="${escapeHtml((tr.cells && tr.cells[cIdx]) || '')}">
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('sectionsEditorContainer').addEventListener('input', (e) => {
+    if (e.target.dataset.secHeading !== undefined) {
+      editorDraft.sections[Number(e.target.dataset.secHeading)].heading = e.target.value;
+    } else if (e.target.dataset.rField) {
+      const sIdx = Number(e.target.dataset.s);
+      const rIdx = Number(e.target.dataset.r);
+      const field = e.target.dataset.rField;
+      editorDraft.sections[sIdx].rows[rIdx][field] = field === 'maxPeople' ? Math.max(1, Number(e.target.value || 1)) : e.target.value;
+    }
+  });
+
+  document.getElementById('sectionsEditorContainer').addEventListener('click', (e) => {
+    const addRow = e.target.closest('[data-add-shift-row]');
+    if (addRow) {
+      const sIdx = Number(addRow.dataset.addShiftRow);
+      editorDraft.sections[sIdx].rows.push({ id: uid('row'), task: '', area: '', timeFrom: '18:00', timeTo: '20:00', maxPeople: 2, signups: [] });
+      renderShiftBuilder();
+      return;
+    }
+    const delSec = e.target.closest('[data-del-sec]');
+    if (delSec) {
+      editorDraft.sections.splice(Number(delSec.dataset.delSec), 1);
+      renderShiftBuilder();
+      return;
+    }
+    const delRow = e.target.closest('[data-del-shift-row]');
+    if (delRow) {
+      const [sIdx, rIdx] = delRow.dataset.delShiftRow.split(':').map(Number);
+      editorDraft.sections[sIdx].rows.splice(rIdx, 1);
+      renderShiftBuilder();
+    }
+  });
+
+  document.getElementById('addSectionBtn').addEventListener('click', () => {
+    editorDraft.sections.push({
+      id: uid('sec'),
+      heading: 'Neuer Abschnitt',
+      rows: [{ id: uid('row'), task: '', area: '', timeFrom: '18:00', timeTo: '20:00', maxPeople: 2, signups: [] }]
+    });
+    renderShiftBuilder();
+  });
+
+  document.getElementById('applyColsBtn').addEventListener('click', () => {
+    const cols = document.getElementById('editTableColumns').value.split(',').map(s => s.trim()).filter(Boolean);
+    if (cols.length === 0) cols.push('Eintrag');
+    editorDraft.columns = cols;
+    editorDraft.tableRows = (editorDraft.tableRows || []).map(tr => ({
+      ...tr,
+      cells: cols.map((_, i) => (tr.cells && tr.cells[i]) || '')
+    }));
+    renderTableBuilder();
+  });
+
+  document.getElementById('addTableRowBtn').addEventListener('click', () => {
+    const cols = editorDraft.columns || ['Eintrag'];
+    editorDraft.tableRows.push({ id: uid('tr'), sectionHeading: '', cells: cols.map(() => '') });
+    renderTableBuilder();
+  });
+
+  document.getElementById('tableRowsEditorContainer').addEventListener('input', (e) => {
+    if (e.target.dataset.trHead !== undefined) {
+      editorDraft.tableRows[Number(e.target.dataset.trHead)].sectionHeading = e.target.value;
+    } else if (e.target.dataset.trCell) {
+      const [rIdx, cIdx] = e.target.dataset.trCell.split(':').map(Number);
+      editorDraft.tableRows[rIdx].cells[cIdx] = e.target.value;
+    }
+  });
+
+  document.getElementById('tableRowsEditorContainer').addEventListener('click', (e) => {
+    const del = e.target.closest('[data-del-tr]');
+    if (del) {
+      editorDraft.tableRows.splice(Number(del.dataset.delTr), 1);
+      renderTableBuilder();
+    }
+  });
+
+  document.getElementById('listEditorForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const saveBtn = document.getElementById('listEditorSaveBtn');
+    editorDraft.title = document.getElementById('editListTitle').value.trim();
+    editorDraft.subtitle = document.getElementById('editListSubtitle').value.trim();
+    editorDraft.type = document.getElementById('editListType').value;
+    const me = getActiveMember();
+    const actorName = me ? (me.fullName || `${me.firstName} ${me.lastName}`.trim()) : 'Orga-Team';
+    if (!editorDraft.id) editorDraft.createdBy = actorName;
+    editorDraft.updatedBy = actorName;
+
+    if (editorDraft.type === 'table') {
+      const cols = document.getElementById('editTableColumns').value.split(',').map(s => s.trim()).filter(Boolean);
+      editorDraft.columns = cols.length ? cols : ['Eintrag'];
+    }
+
+    saveBtn.disabled = true;
+    try {
+      const res = await apiRequest('lists/save', {
+        method: 'POST',
+        body: JSON.stringify(editorDraft)
+      });
+      if (res && res.list) {
+        const idx = state.lists.findIndex(l => l.id === res.list.id);
+        if (idx !== -1) state.lists[idx] = res.list;
+        else state.lists.push(res.list);
+      }
+      document.getElementById('listModal').classList.remove('open');
+      renderLists();
+      renderMembers();
+      showToast('Liste gespeichert');
+    } catch (err) {
+      showToast(err.message || 'Speichern fehlgeschlagen');
+    } finally {
+      saveBtn.disabled = false;
+    }
+  });
+
+  document.getElementById('newShiftListBtn').addEventListener('click', () => openListModal(null, 'shifts', false));
+  document.getElementById('newTableListBtn').addEventListener('click', () => openListModal(null, 'table', false));
+  document.getElementById('newTemplateShiftBtn').addEventListener('click', () => openListModal(null, 'shifts', true));
+  document.getElementById('listModalCloseBtn').addEventListener('click', () => document.getElementById('listModal').classList.remove('open'));
+  document.getElementById('listEditorCancelBtn').addEventListener('click', () => document.getElementById('listModal').classList.remove('open'));
+
+  // ---------- Members Tab (Tab 2) ----------
+  function renderMembers() {
+    const tbody = document.getElementById('membersTableBody');
+    const shiftMap = getMemberShiftMap();
+    document.getElementById('navMembersCount').textContent = state.members.length;
+
+    const term = state.memberSearch.trim().toLowerCase();
+    const enriched = state.members.map(m => {
+      const fullName = m.fullName || `${m.firstName} ${m.lastName}`.trim();
+      const emailKey = (m.email || '').toLowerCase();
+      const shifts = shiftMap.get(emailKey) || shiftMap.get((m.id || '').toLowerCase()) || shiftMap.get(fullName.toLowerCase()) || [];
+      return { ...m, fullName, shifts };
+    });
+
+    const assignedCount = enriched.filter(m => m.shifts.length > 0).length;
+    document.getElementById('mCountAll').textContent = enriched.length;
+    document.getElementById('mCountAssigned').textContent = assignedCount;
+    document.getElementById('mCountUnassigned').textContent = enriched.length - assignedCount;
+
+    const rows = enriched.filter(m => {
+      if (state.memberFilter === 'assigned' && m.shifts.length === 0) return false;
+      if (state.memberFilter === 'unassigned' && m.shifts.length > 0) return false;
+      if (!term) return true;
+      return m.fullName.toLowerCase().includes(term) || (m.email || '').toLowerCase().includes(term);
+    });
+
+    if (rows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--text-dim);">Keine passenden Mitglieder gefunden.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = rows.map(m => {
+      const shiftHtml = m.shifts.length
+        ? `<div class="assignee-list">${m.shifts.map(s => `<span class="assignee-tag me">${escapeHtml(s)}</span>`).join('')}</div>`
+        : '<span style="color:var(--text-muted); font-size:12px;">Noch kein Dienst</span>';
+
+      return `
+        <tr>
+          <td><strong>${escapeHtml(m.lastName)}</strong></td>
+          <td>${escapeHtml(m.firstName)}</td>
+          <td class="mono" style="font-size:12px; color:var(--text-dim);">${escapeHtml(m.email || '—')}</td>
+          <td>${shiftHtml}</td>
+          <td style="text-align:right; white-space:nowrap;">
+            <button type="button" class="btn btn-sm" data-set-me="${escapeHtml(m.id)}">Als ich wählen</button>
+            <button type="button" class="btn btn-sm" data-edit-member="${escapeHtml(m.id)}">Bearbeiten</button>
+            <button type="button" class="btn btn-sm btn-danger" data-del-member="${escapeHtml(m.id)}">×</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('memberSearchInput').addEventListener('input', (e) => {
+    state.memberSearch = e.target.value;
+    renderMembers();
+  });
+
+  document.querySelectorAll('[data-member-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.memberFilter = btn.dataset.memberFilter;
+      document.querySelectorAll('[data-member-filter]').forEach(b => b.classList.toggle('active', b.dataset.memberFilter === state.memberFilter));
+      renderMembers();
+    });
+  });
+
+  document.getElementById('copyEmailsBtn').addEventListener('click', async () => {
+    const emails = state.members.map(m => m.email).filter(Boolean).join('; ');
+    try {
+      await navigator.clipboard.writeText(emails);
+      showToast(`${state.members.length} LernSax-Adressen kopiert`);
+    } catch {
+      showToast('Kopieren in Zwischenablage nicht erlaubt');
+    }
+  });
+
+  function openMemberModal(member = null) {
+    document.getElementById('memberModalTitle').textContent = member ? 'Mitglied bearbeiten' : 'Mitglied hinzufügen';
+    document.getElementById('editMemberId').value = member ? member.id : '';
+    document.getElementById('editMemberFirst').value = member ? member.firstName : '';
+    document.getElementById('editMemberLast').value = member ? member.lastName : '';
+    document.getElementById('editMemberEmail').value = member ? (member.email || '') : '';
+    document.getElementById('memberModal').classList.add('open');
+  }
+
+  document.getElementById('addMemberBtn').addEventListener('click', () => openMemberModal(null));
+  document.getElementById('memberCloseBtn').addEventListener('click', () => document.getElementById('memberModal').classList.remove('open'));
+  document.getElementById('memberCancelBtn').addEventListener('click', () => document.getElementById('memberModal').classList.remove('open'));
+
+  document.getElementById('memberForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('editMemberId').value;
+    const firstName = document.getElementById('editMemberFirst').value.trim();
+    const lastName = document.getElementById('editMemberLast').value.trim();
+    const email = document.getElementById('editMemberEmail').value.trim();
+    try {
+      const res = await apiRequest('members/save', {
+        method: 'POST',
+        body: JSON.stringify({ id: id || undefined, firstName, lastName, email })
+      });
+      if (res && res.member) {
+        const idx = state.members.findIndex(m => m.id === res.member.id);
+        if (idx !== -1) state.members[idx] = res.member;
+        else state.members.push(res.member);
+        state.members.sort((a, b) => String(a.lastName).localeCompare(String(b.lastName), 'de', { sensitivity: 'base' }));
+      }
+      document.getElementById('memberModal').classList.remove('open');
+      populateMemberSelector();
+      renderMembers();
+      showToast('Mitglied gespeichert');
+    } catch (err) {
+      showToast(err.message || 'Fehler beim Speichern');
+    }
+  });
+
+  document.getElementById('membersTableBody').addEventListener('click', async (e) => {
+    const setMe = e.target.closest('[data-set-me]');
+    if (setMe) {
+      state.activeMemberId = setMe.dataset.setMe;
+      document.getElementById('activeMemberSelect').value = state.activeMemberId;
+      renderLists();
+      showToast('Aktiver Name gesetzt');
+      return;
+    }
+    const editBtn = e.target.closest('[data-edit-member]');
+    if (editBtn) {
+      const m = state.members.find(x => x.id === editBtn.dataset.editMember);
+      if (m) openMemberModal(m);
+      return;
+    }
+    const delBtn = e.target.closest('[data-del-member]');
+    if (delBtn) {
+      const id = delBtn.dataset.delMember;
+      try {
+        await apiRequest('members/delete', { method: 'POST', body: JSON.stringify({ memberId: id }) });
+        state.members = state.members.filter(x => x.id !== id);
+        populateMemberSelector();
+        renderMembers();
+        showToast('Mitglied entfernt');
+      } catch (err) {
+        showToast(err.message || 'Löschen fehlgeschlagen');
+      }
+    }
+  });
+
+  // ---------- Tab 3: Gäste & Admin-Ansichten (Parität mit admin.html) ----------
+  function getTicketPrice(category) {
+    const pricing = state.guestData?.settings?.pricing || {};
+    const pU18 = parseMoneyNumber(pricing.u18, 10) || 10;
+    const pUe18 = parseMoneyNumber(pricing.ue18, 15) || 15;
+    if (category === 'u18') return pU18;
+    if (category === 'ue18') return pUe18;
+    return parseMoneyNumber(pricing[category], pUe18);
+  }
+
+  function calculateRevenueStats() {
+    const regs = state.guestData.registrations || [];
+    const tickets = state.guestData.tickets || [];
+    const pU18 = getTicketPrice('u18');
+    const pUe18 = getTicketPrice('ue18');
+    const regMap = new Map(regs.map(r => [r.id, r]));
+
+    let projectedTicketCents = 0;
+    let actualTicketCents = 0;
+    let u18Count = 0;
+    let ue18Count = 0;
+    let u18PaidCount = 0;
+    let ue18PaidCount = 0;
+
+    tickets.forEach(t => {
+      if (!t) return;
+      const def = t.category === 'u18' ? pU18 : pUe18;
+      const price = (t.price !== undefined && t.price !== null && t.price !== '') ? parseMoneyNumber(t.price, def) : def;
+      const cents = Math.round(price * 100);
+      if (!isFinite(cents)) return;
+      projectedTicketCents += cents;
+
+      const parentReg = regMap.get(t.registrationId);
+      const isPaid = t.paid === true || (parentReg && parentReg.paid === true);
+      if (t.category === 'u18') {
+        u18Count++;
+        if (isPaid) u18PaidCount++;
+      } else {
+        ue18Count++;
+        if (isPaid) ue18PaidCount++;
+      }
+      if (isPaid) actualTicketCents += cents;
+    });
+
+    let projectedDonationCents = 0;
+    let actualDonationCents = 0;
+    regs.forEach(r => {
+      const d = parseMoneyCents(r.donation, 0);
+      if (d > 0) {
+        projectedDonationCents += d;
+        if (r.paid) actualDonationCents += d;
+      }
+    });
+
+    return {
+      totalActualCents: actualTicketCents + actualDonationCents,
+      totalProjectedCents: projectedTicketCents + projectedDonationCents,
+      actualDonationCents,
+      projectedDonationCents,
+      u18Count,
+      ue18Count,
+      u18PaidCount,
+      ue18PaidCount
+    };
+  }
+
+  function ticketsForReg(regId) {
+    return (state.guestData.tickets || []).filter(t => t.registrationId === regId);
+  }
+
+  function renderGuestKpis() {
+    const regs = state.guestData.registrations || [];
+    const tickets = state.guestData.tickets || [];
+    const rev = calculateRevenueStats();
+
+    const paidOrders = regs.filter(r => r.paid).length;
+    const unpaidOrders = regs.length - paidOrders;
+    const checkedIn = tickets.filter(t => t.checkedIn).length;
+    const pct = tickets.length > 0 ? Math.round((checkedIn / tickets.length) * 100) : 0;
+
+    document.getElementById('navGuestsCount').textContent = tickets.length;
+    document.getElementById('kpiOrders').textContent = regs.length;
+    document.getElementById('kpiTickets').textContent = tickets.length;
+    document.getElementById('kpiPaid').textContent = paidOrders;
+    document.getElementById('kpiPaidSub').textContent = `${unpaidOrders} noch unbezahlt`;
+    document.getElementById('kpiCheckedIn').textContent = checkedIn;
+    document.getElementById('kpiCheckedInSub').textContent = `${pct}% anwesend (${checkedIn}/${tickets.length})`;
+    document.getElementById('kpiRevenue').textContent = formatCents(rev.totalActualCents);
+    document.getElementById('kpiProjected').textContent = formatCents(rev.totalProjectedCents);
+    document.getElementById('kpiAgeRatio').textContent = `${rev.u18Count} / ${rev.ue18Count}`;
+  }
+
+  function renderOrders() {
+    const regs = [...(state.guestData.registrations || [])];
+    regs.sort((a, b) => (parseDateVal(b.createdAt)?.getTime() || 0) - (parseDateVal(a.createdAt)?.getTime() || 0));
+
+    const ticketsAll = state.guestData.tickets || [];
+    const countUnpaid = regs.filter(r => !r.paid).length;
+    const countPaid = regs.filter(r => r.paid).length;
+    const countChecked = regs.filter(r => ticketsForReg(r.id).some(t => t.checkedIn)).length;
+    const countOpen = regs.filter(r => ticketsForReg(r.id).some(t => !t.checkedIn)).length;
+
+    document.getElementById('oCountAll').textContent = regs.length;
+    document.getElementById('oCountUnpaid').textContent = countUnpaid;
+    document.getElementById('oCountPaid').textContent = countPaid;
+    document.getElementById('oCountChecked').textContent = countChecked;
+    document.getElementById('oCountOpen').textContent = countOpen;
+
+    const term = state.ordersSearch.trim().toLowerCase();
+    const rows = regs.filter(r => {
+      const tkts = ticketsForReg(r.id);
+      const matchSearch = !term ||
+        (r.name || '').toLowerCase().includes(term) ||
+        (r.email || '').toLowerCase().includes(term) ||
+        (r.schoolClass || '').toLowerCase().includes(term) ||
+        (r.companions || []).some(c => (c.name || '').toLowerCase().includes(term) || (c.schoolClass || '').toLowerCase().includes(term)) ||
+        tkts.some(t => (t.name || '').toLowerCase().includes(term) || (t.ticketId || '').toLowerCase().includes(term));
+      if (!matchSearch) return false;
+      if (state.ordersFilter === 'unpaid') return !r.paid;
+      if (state.ordersFilter === 'paid') return !!r.paid;
+      if (state.ordersFilter === 'checkedin') return tkts.some(t => t.checkedIn);
+      if (state.ordersFilter === 'notcheckedin') return tkts.some(t => !t.checkedIn);
+      return true;
+    });
+
+    const tbody = document.getElementById('ordersTableBody');
+    const mob = document.getElementById('ordersMobileCards');
+
+    if (rows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-dim);">Keine Bestellungen gefunden.</td></tr>';
+      mob.innerHTML = '<div class="empty-box">Keine Bestellungen gefunden.</div>';
+      return;
+    }
+
+    tbody.innerHTML = rows.map(r => {
+      const tkts = ticketsForReg(r.id);
+      const dueCents = tkts.filter(t => !t.paid).reduce((sum, t) => sum + Math.round(getTicketPrice(t.category) * 100), 0);
+      const donCents = parseMoneyCents(r.donation, 0);
+      const sal = (r.salutation === 'sie' || r.anrede === 'Sie') ? 'Sie' : 'Du';
+      const meta = [sal, categoryLabel(r.category)];
+      if (r.category === 'u18' && r.schoolClass) meta.push(`Kl. ${r.schoolClass}`);
+
+      const compHtml = (r.companions || []).length
+        ? r.companions.map(c => `<div>${escapeHtml(c.name)} <span style="color:var(--text-dim);">(${categoryLabel(c.category)}${c.category === 'u18' && c.schoolClass ? ' · Kl. ' + escapeHtml(c.schoolClass) : ''})</span></div>`).join('')
+        : '<span style="color:var(--text-muted);">—</span>';
+
+      const tktHtml = tkts.length
+        ? tkts.map(t => `<div style="margin-bottom:3px;">${escapeHtml(t.name)} · <span class="${t.checkedIn ? 'status-txt-ok' : ''}" style="color:${t.checkedIn ? 'var(--success)' : 'var(--text-dim)'};">${t.checkedIn ? 'Eingecheckt' : 'Offen'}</span></div>`).join('')
+        : '—';
+
+      const payHtml = r.paid
+        ? `<span class="status-txt-ok">Bezahlt</span>${donCents > 0 ? `<div style="font-size:11.5px; color:var(--warn);">+${formatCents(donCents)} Spende</div>` : ''}`
+        : `<span class="status-txt-err">Offen (${formatCents(dueCents)})</span>`;
+
+      return `
+        <tr>
+          <td>
+            <strong>${escapeHtml(r.name || '')}</strong>
+            <div style="font-size:11.5px; color:var(--text-dim);">${escapeHtml(meta.join(' · '))}</div>
+          </td>
+          <td style="font-size:12.5px;">${compHtml}</td>
+          <td style="font-size:12.5px;">${escapeHtml(r.email || '—')}</td>
+          <td style="font-size:12.5px;">${tktHtml}</td>
+          <td>${payHtml}</td>
+          <td style="font-size:11.5px; color:var(--text-dim);">
+            <div>Ang.: ${escapeHtml(formatDateTime(r.createdAt))}</div>
+            ${r.paid ? `<div>Bez.: ${escapeHtml(formatDateTime(r.paidAt || r.createdAt))}</div>` : ''}
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    mob.innerHTML = rows.map(r => {
+      const tkts = ticketsForReg(r.id);
+      const dueCents = tkts.filter(t => !t.paid).reduce((sum, t) => sum + Math.round(getTicketPrice(t.category) * 100), 0);
+      return `
+        <div class="mobile-card">
+          <div style="display:flex; justify-content:space-between; gap:8px;">
+            <strong>${escapeHtml(r.name || '')}</strong>
+            <span class="${r.paid ? 'status-txt-ok' : 'status-txt-err'}">${r.paid ? 'Bezahlt' : 'Offen (' + formatCents(dueCents) + ')'}</span>
+          </div>
+          <div style="font-size:12px; color:var(--text-dim); margin-top:3px;">${escapeHtml(r.email || '')} · ${tkts.length} Ticket(s)</div>
+          <div style="font-size:12px; margin-top:8px;">
+            ${tkts.map(t => `<div>${escapeHtml(t.name)} — ${t.checkedIn ? 'Eingecheckt' : 'Offen'}</div>`).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderGuestList() {
+    const regs = state.guestData.registrations || [];
+    const tickets = state.guestData.tickets || [];
+    const regMap = new Map(regs.map(r => [r.id, r]));
+
+    const list = tickets.map(t => {
+      const reg = regMap.get(t.registrationId);
+      const isOrderer = reg && reg.name && t.name && t.name.trim().toLowerCase() === reg.name.trim().toLowerCase();
+      return {
+        name: t.name || 'Unbekannt',
+        email: reg?.email || '',
+        role: isOrderer ? 'Besteller' : (reg?.name ? `Begleitung von ${reg.name}` : 'Begleitung'),
+        category: t.category || reg?.category || 'u18',
+        schoolClass: t.schoolClass || (isOrderer && reg ? reg.schoolClass : ''),
+        paid: t.paid === true || Boolean(reg && reg.paid),
+        checkedIn: Boolean(t.checkedIn),
+        checkedInAt: t.checkedInAt,
+        ticketId: t.ticketId || t.id
+      };
+    });
+
+    document.getElementById('gCountAll').textContent = list.length;
+    document.getElementById('gCountOpen').textContent = list.filter(g => !g.checkedIn).length;
+    document.getElementById('gCountChecked').textContent = list.filter(g => g.checkedIn).length;
+    document.getElementById('gCountU18').textContent = list.filter(g => g.category === 'u18').length;
+    document.getElementById('gCountUe18').textContent = list.filter(g => g.category === 'ue18').length;
+    document.getElementById('gCountUnpaid').textContent = list.filter(g => !g.paid).length;
+
+    const term = state.guestSearch.trim().toLowerCase();
+    const filtered = list.filter(g => {
+      const m = !term ||
+        g.name.toLowerCase().includes(term) ||
+        g.role.toLowerCase().includes(term) ||
+        g.ticketId.toLowerCase().includes(term) ||
+        (g.schoolClass || '').toLowerCase().includes(term) ||
+        g.email.toLowerCase().includes(term);
+      if (!m) return false;
+      if (state.guestFilter === 'open') return !g.checkedIn;
+      if (state.guestFilter === 'checkedin') return g.checkedIn;
+      if (state.guestFilter === 'u18') return g.category === 'u18';
+      if (state.guestFilter === 'ue18') return g.category === 'ue18';
+      if (state.guestFilter === 'unpaid') return !g.paid;
+      return true;
+    }).sort((a, b) => a.name.localeCompare(b.name, 'de', { sensitivity: 'base' }));
+
+    const tbody = document.getElementById('guestListTableBody');
+    const mob = document.getElementById('guestListMobileCards');
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-dim);">Keine Gäste gefunden.</td></tr>';
+      mob.innerHTML = '<div class="empty-box">Keine Gäste gefunden.</div>';
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(g => {
+      const tStr = g.checkedIn && g.checkedInAt ? ` (${formatTimeOnly(g.checkedInAt)})` : '';
+      return `
+        <tr>
+          <td>
+            <strong>${escapeHtml(g.name)}</strong>
+            ${g.email ? `<div style="font-size:11.5px; color:var(--text-dim);">${escapeHtml(g.email)}</div>` : ''}
+          </td>
+          <td style="font-size:12.5px; color:var(--text-dim);">${escapeHtml(g.role)}</td>
+          <td>${categoryLabel(g.category)}${g.category === 'u18' && g.schoolClass ? ` · Kl. ${escapeHtml(g.schoolClass)}` : ''}</td>
+          <td><span class="${g.paid ? 'status-txt-ok' : 'status-txt-err'}">${g.paid ? 'Bezahlt' : 'Unbezahlt'}</span></td>
+          <td class="mono" style="font-size:12px; color:var(--accent);">${escapeHtml(g.ticketId)}</td>
+          <td><span style="color:${g.checkedIn ? 'var(--success)' : 'var(--text-dim)'}; font-weight:600;">${g.checkedIn ? 'Eingecheckt' + escapeHtml(tStr) : 'Noch offen'}</span></td>
+        </tr>
+      `;
+    }).join('');
+
+    mob.innerHTML = filtered.map(g => `
+      <div class="mobile-card">
+        <div style="display:flex; justify-content:space-between;">
+          <strong>${escapeHtml(g.name)}</strong>
+          <span class="${g.checkedIn ? 'status-txt-ok' : ''}">${g.checkedIn ? 'Eingecheckt' : 'Offen'}</span>
+        </div>
+        <div style="font-size:12px; color:var(--text-dim); margin-top:4px;">${escapeHtml(g.role)} · ${categoryLabel(g.category)} · ${g.paid ? 'Bezahlt' : 'Unbezahlt'}</div>
+        <div class="mono" style="font-size:11.5px; color:var(--accent); margin-top:4px;">${escapeHtml(g.ticketId)}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderKassensturz() {
+    const regs = (state.guestData.registrations || []).filter(r => r.paid);
+    const now = new Date();
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+
+    const sameDay = (d1, d2) => d1 && d2 && d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();
+
+    const matched = regs.filter(r => {
+      const d = parseDateVal(r.paidAt || r.createdAt);
+      if (!d) return state.kassePeriod === 'all';
+      if (state.kassePeriod === 'today') return sameDay(d, now);
+      if (state.kassePeriod === 'yesterday') return sameDay(d, yesterday);
+      if (state.kassePeriod === 'last30') return (now.getTime() - d.getTime()) <= 30 * 60 * 1000;
+      return true;
+    }).sort((a, b) => (parseDateVal(b.paidAt || b.createdAt)?.getTime() || 0) - (parseDateVal(a.paidAt || a.createdAt)?.getTime() || 0));
+
+    let ticketCents = 0;
+    let donationCents = 0;
+    let u18 = 0;
+    let ue18 = 0;
+
+    const rowsHtml = matched.map(r => {
+      const tkts = ticketsForReg(r.id);
+      let rowTktCents = 0;
+      tkts.forEach(t => {
+        if (t.category === 'u18') u18++;
+        else ue18++;
+        const def = getTicketPrice(t.category);
+        const p = (t.price !== undefined && t.price !== null && t.price !== '') ? parseMoneyNumber(t.price, def) : def;
+        rowTktCents += Math.round(p * 100);
+      });
+      const don = parseMoneyCents(r.donation, 0);
+      ticketCents += rowTktCents;
+      donationCents += don;
+      return `
+        <tr>
+          <td class="mono" style="font-size:12px;">${escapeHtml(formatDateTime(r.paidAt || r.createdAt))}</td>
+          <td><strong>${escapeHtml(r.name || '')}</strong></td>
+          <td>${tkts.length} Ticket(s)</td>
+          <td>${don > 0 ? formatCents(don) : '—'}</td>
+          <td class="mono" style="font-weight:700; color:var(--warn);">${formatCents(rowTktCents + don)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    const labels = {
+      today: 'Einnahmen Heute',
+      last30: 'Einnahmen (Letzte 30 Min.)',
+      yesterday: 'Einnahmen Gestern',
+      all: 'Einnahmen (Gesamter Vorverkauf)'
+    };
+    document.getElementById('kasseLabel').textContent = labels[state.kassePeriod] || 'Einnahmen';
+    document.getElementById('kasseTotal').textContent = formatCents(ticketCents + donationCents);
+    document.getElementById('kasseBreakdown').textContent = `${u18 + ue18} Tickets (${u18}× U18 · ${ue18}× Ü18)`;
+    document.getElementById('kasseTicketAmount').textContent = formatCents(ticketCents);
+    document.getElementById('kasseOrderCount').textContent = `${matched.length} Bestellungen bezahlt`;
+    document.getElementById('kasseDonationAmount').textContent = formatCents(donationCents);
+    document.getElementById('kassePeriodSummary').textContent = `${matched.length} Zahlungen`;
+    document.getElementById('kasseTableBody').innerHTML = rowsHtml || '<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--text-dim);">Keine Barzahlungen im gewählten Zeitraum.</td></tr>';
+  }
+
+  function destroyChart(key) {
+    if (state.charts[key]) {
+      state.charts[key].destroy();
+      state.charts[key] = null;
+    }
+  }
+
+  function renderInsightsCharts() {
+    const regs = state.guestData.registrations || [];
+    const tickets = state.guestData.tickets || [];
+    const vorab = state.guestData.vorabstimmung || [];
+    const rev = calculateRevenueStats();
+    const cap = Number(state.guestData?.settings?.pricing?.capacity || 250) || 250;
+
+    const totalTickets = tickets.length;
+    const paidTickets = rev.u18PaidCount + rev.ue18PaidCount;
+    const openTickets = Math.max(0, totalTickets - paidTickets);
+    const payRate = totalTickets > 0 ? Math.round((paidTickets / totalTickets) * 100) : 0;
+    const capPct = Math.round((totalTickets / cap) * 100);
+    const pageviews = vorab.filter(v => v.type === 'pageview').length;
+
+    document.getElementById('insCapacityVal').textContent = `${totalTickets} / ${cap}`;
+    document.getElementById('insCapacitySub').textContent = `${capPct}% der Hallenkapazität belegt`;
+    document.getElementById('insPayRate').textContent = `${payRate}%`;
+    document.getElementById('insPayRateSub').textContent = `${paidTickets} von ${totalTickets} Tickets bezahlt`;
+    document.getElementById('insDonations').textContent = formatCents(rev.actualDonationCents);
+    document.getElementById('insDonationsSub').textContent = `Erwartet: ${formatCents(rev.projectedDonationCents)}`;
+    document.getElementById('insPageviews').textContent = pageviews;
+
+    if (typeof Chart === 'undefined') return;
+
+    // 1. Anmeldungen pro Tag
+    const byDay = {};
+    regs.forEach(r => {
+      const d = parseDateVal(r.createdAt);
+      if (!d) return;
+      const k = d.toISOString().slice(0, 10);
+      byDay[k] = (byDay[k] || 0) + 1;
+    });
+    const days = Object.keys(byDay).sort();
+    destroyChart('daily');
+    state.charts.daily = new Chart(document.getElementById('chartDailyOrders'), {
+      type: 'line',
+      data: {
+        labels: days.map(k => k.slice(8, 10) + '.' + k.slice(5, 7) + '.'),
+        datasets: [{
+          label: 'Bestellungen',
+          data: days.map(k => byDay[k]),
+          borderColor: '#8fb4ff',
+          backgroundColor: 'rgba(143,180,255,0.18)',
+          fill: true,
+          tension: 0.35
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, ticks: { color: '#9aa7c2', precision: 0 }, grid: { color: 'rgba(255,255,255,0.06)' } },
+          x: { ticks: { color: '#9aa7c2' }, grid: { display: false } }
+        }
+      }
+    });
+
+    // 2. Klassenverteilung
+    const clsMap = {};
+    tickets.forEach(t => {
+      const reg = regs.find(r => r.id === t.registrationId);
+      const rawCls = t.schoolClass || (reg && t.name === reg.name ? reg.schoolClass : '');
+      const label = rawCls ? `Kl. ${rawCls}` : 'Ohne Angabe / Extern';
+      clsMap[label] = (clsMap[label] || 0) + 1;
+    });
+    const clsKeys = Object.keys(clsMap).sort();
+    destroyChart('classes');
+    state.charts.classes = new Chart(document.getElementById('chartClasses'), {
+      type: 'bar',
+      data: {
+        labels: clsKeys,
+        datasets: [{
+          label: 'Gäste',
+          data: clsKeys.map(k => clsMap[k]),
+          backgroundColor: '#8fb4ff',
+          borderRadius: 5
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, ticks: { color: '#9aa7c2', precision: 0 }, grid: { color: 'rgba(255,255,255,0.06)' } },
+          x: { ticks: { color: '#9aa7c2' }, grid: { display: false } }
+        }
+      }
+    });
+
+    // 3. Altersgruppen
+    destroyChart('age');
+    state.charts.age = new Chart(document.getElementById('chartAgeSplit'), {
+      type: 'doughnut',
+      data: {
+        labels: ['U18', 'Ü18'],
+        datasets: [{ data: [rev.u18Count, rev.ue18Count], backgroundColor: ['#8fb4ff', '#7fe0a8'], borderColor: '#11192d', borderWidth: 2 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#eef2fb' } } }, cutout: '62%' }
+    });
+
+    // 4. Bezahlstatus
+    destroyChart('pay');
+    state.charts.pay = new Chart(document.getElementById('chartPayStatus'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Bezahlt', 'Offen'],
+        datasets: [{ data: [paidTickets, openTickets], backgroundColor: ['#7fe0a8', '#ffd27f'], borderColor: '#11192d', borderWidth: 2 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#eef2fb' } } }, cutout: '62%' }
+    });
+  }
+
+  function renderRatings() {
+    const valid = (state.guestData.ratings || []).filter(r =>
+      r && r.context !== 'vorabstimmung' && r.type !== 'vorabstimmung' && r.type !== 'pageview' && Number(r.rating || r.stars || 0) > 0
+    );
+    const counts = [0, 0, 0, 0, 0];
+    let sum = 0;
+    valid.forEach(r => {
+      const val = Math.max(1, Math.min(5, Math.round(Number(r.rating || r.stars || 0))));
+      counts[val - 1]++;
+      sum += val;
+    });
+    document.getElementById('ratCount').textContent = valid.length;
+    document.getElementById('ratAvg').textContent = valid.length > 0 ? (sum / valid.length).toFixed(1).replace('.', ',') : '–';
+
+    const listEl = document.getElementById('ratingsList');
+    const comments = valid.filter(r => r.comment && String(r.comment).trim());
+    listEl.innerHTML = comments.length
+      ? comments.map(r => `
+          <div style="padding:10px; border:1px solid var(--border); border-radius:8px; background:rgba(255,255,255,0.02);">
+            <div style="font-size:12px; color:var(--warn); font-weight:700;">${Number(r.rating || r.stars || 0)} / 5 Sterne</div>
+            <div style="font-size:13px; margin-top:4px;">${escapeHtml(r.comment)}</div>
+          </div>
+        `).join('')
+      : '<div style="color:var(--text-dim); font-size:13px;">Noch keine Kommentare vorhanden.</div>';
+
+    if (typeof Chart !== 'undefined') {
+      destroyChart('ratings');
+      state.charts.ratings = new Chart(document.getElementById('chartRatings'), {
+        type: 'bar',
+        data: {
+          labels: ['1 ★', '2 ★', '3 ★', '4 ★', '5 ★'],
+          datasets: [{ data: counts, backgroundColor: '#ffd27f', borderRadius: 5 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { color: '#9aa7c2', precision: 0 }, grid: { color: 'rgba(255,255,255,0.06)' } },
+            x: { ticks: { color: '#9aa7c2' }, grid: { display: false } }
+          }
+        }
+      });
+    }
+  }
+
+  // Sub-Tab Listeners
+  document.querySelectorAll('[data-guest-subtab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.guestSubtab;
+      state.guestSubTab = target;
+      document.querySelectorAll('[data-guest-subtab]').forEach(b => b.classList.toggle('active', b.dataset.guestSubtab === target));
+      document.querySelectorAll('[data-guest-panel]').forEach(p => { p.style.display = p.dataset.guestPanel === target ? 'block' : 'none'; });
+      if (target === 'insights') renderInsightsCharts();
+      if (target === 'ratings') renderRatings();
+      if (target === 'kassensturz') renderKassensturz();
+    });
+  });
+
+  document.getElementById('ordersSearchInput').addEventListener('input', (e) => {
+    state.ordersSearch = e.target.value;
+    renderOrders();
+  });
+  document.querySelectorAll('[data-orders-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.ordersFilter = btn.dataset.ordersFilter;
+      document.querySelectorAll('[data-orders-filter]').forEach(b => b.classList.toggle('active', b.dataset.ordersFilter === state.ordersFilter));
+      renderOrders();
+    });
+  });
+
+  document.getElementById('guestSearchInput').addEventListener('input', (e) => {
+    state.guestSearch = e.target.value;
+    renderGuestList();
+  });
+  document.querySelectorAll('[data-glist-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.guestFilter = btn.dataset.glistFilter;
+      document.querySelectorAll('[data-glist-filter]').forEach(b => b.classList.toggle('active', b.dataset.glistFilter === state.guestFilter));
+      renderGuestList();
+    });
+  });
+
+  document.querySelectorAll('[data-kasse-period]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.kassePeriod = btn.dataset.kassePeriod;
+      document.querySelectorAll('[data-kasse-period]').forEach(b => b.classList.toggle('active', b.dataset.kassePeriod === state.kassePeriod));
+      renderKassensturz();
+    });
+  });
+
+  document.getElementById('guestExportCsvBtn').addEventListener('click', () => {
+    const regs = state.guestData.registrations || [];
+    const header = ['Besteller', 'Anrede', 'Kategorie', 'Klasse', 'Begleitungen', 'E-Mail', 'Tickets', 'Bezahlt', 'Spende (€)', 'Angemeldet'];
+    const rows = regs.map(r => {
+      const tkts = ticketsForReg(r.id);
+      return [
+        r.name || '',
+        r.salutation === 'sie' ? 'Sie' : 'Du',
+        categoryLabel(r.category),
+        r.schoolClass || '',
+        (r.companions || []).map(c => `${c.name} (${categoryLabel(c.category)})`).join('; '),
+        r.email || '',
+        tkts.length,
+        r.paid ? 'ja' : 'nein',
+        parseMoneyNumber(r.donation, 0).toFixed(2).replace('.', ','),
+        formatDateTime(r.createdAt)
+      ];
+    });
+    const csv = [header, ...rows].map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'winterball-bestellungen.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('guestPrintBtn').addEventListener('click', () => window.print());
+
+  function renderAll() {
+    renderLists();
+    renderMembers();
+    renderGuestKpis();
+    renderOrders();
+    renderGuestList();
+    renderKassensturz();
+    if (state.mainTab === 'guests' && state.guestSubTab === 'insights') renderInsightsCharts();
+    if (state.mainTab === 'guests' && state.guestSubTab === 'ratings') renderRatings();
+  }
+
+  checkAuthStatus();
+})();
+</script>
+</body>
+</html>

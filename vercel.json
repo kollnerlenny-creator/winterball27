@@ -1,6 +1,18 @@
 {
   "outputDirectory": ".",
   "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "planung.winterball27.de"
+        }
+      ],
+      "destination": "/planung.html"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

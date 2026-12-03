@@ -93,5 +93,13 @@ service cloud.firestore {
                         || (request.resource.data.comment is string && request.resource.data.comment.size() <= 2000));
       allow read, update, delete: if isAdmin();
     }
+
+    match /planning_members/{memberId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /planning_lists/{listId} {
+      allow read, write: if isAdmin();
+    }
   }
 }
