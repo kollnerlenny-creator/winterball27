@@ -281,6 +281,74 @@ function sanitizeLocalList(raw = {}, existingCreatedAt = null) {
   };
 }
 
+const LOCAL_ADMIN_EMAILS = new Set([
+  'admin@winterball27.de',
+  'charlotte@winterball27.de',
+  'gruenbergel2019@gymwilsdruff.lernsax.de',
+  'lenny.koellner@gmail.com',
+  'pauline@winterball27.de'
+]);
+const LOCAL_ADMIN_UIDS = new Set(['ylF8dIY0PXgl9Zellmj5APIUTzn2']);
+
+async function verifyLocalAdminFromHeader(req) {
+  const raw = String(req.headers['x-admin-token'] || '');
+  const idToken = raw.startsWith('Bearer ') ? raw.slice(7).trim() : raw.trim();
+  if (!idToken) return null;
+  const parts = idToken.split('.');
+  if (parts.length !== 3) return null;
+  try {
+    const claims = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+    if (claims?.aud !== 'winterball-27' || Number(claims?.exp || 0) < Math.floor(Date.now() / 1000)) {
+      return null;
+    }
+    const email = String(claims?.email || '').trim().toLowerCase();
+    const uid = String(claims?.user_id || claims?.sub || '').trim();
+    if (!LOCAL_ADMIN_EMAILS.has(email) && !LOCAL_ADMIN_UIDS.has(uid)) {
+      return null;
+    }
+    // Verifiziere Token zusätzlich bei Firebase Identity Toolkit
+    const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(process.env.FIREBASE_WEB_API_KEY || 'AIzaSyDQaRxga3bFrNkyU6E_sQpp5_0G4ApInOg')}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken })
+    });
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => null);
+    const user = Array.isArray(data?.users) ? data.users[0] : null;
+    if (!user) return null;
+    const vEmail = String(user.email || email).trim().toLowerCase();
+    const vUid = String(user.localId || uid).trim();
+    if (!LOCAL_ADMIN_EMAILS.has(vEmail) && !LOCAL_ADMIN_UIDS.has(vUid)) return null;
+    return { email: vEmail, uid: vUid };
+  } catch {
+    return null;
+  }
+}
+
+async function handleLocalPlanungAsync(subPath, req, res) {
+  if (subPath === 'admin-verify' && req.method === 'GET') {
+    if (!verifyLocalToken(req)) {
+      return res.status(401).json({ error: 'Sitzung abgelaufen — bitte neu anmelden.' });
+    }
+    const admin = await verifyLocalAdminFromHeader(req);
+    if (!admin) {
+      return res.status(403).json({ isAdmin: false, error: 'Dieser Account hat keine Admin-Berechtigung.' });
+    }
+    return res.json({ isAdmin: true, email: admin.email });
+  }
+
+  if (['lists/save', 'lists/delete', 'members/save', 'members/delete'].includes(subPath)) {
+    if (!verifyLocalToken(req)) {
+      return res.status(401).json({ error: 'Sitzung abgelaufen — bitte neu anmelden.' });
+    }
+    const admin = await verifyLocalAdminFromHeader(req);
+    if (!admin) {
+      return res.status(403).json({ error: 'Nur Admins dürfen Listen erstellen oder Mitglieder verwalten.' });
+    }
+  }
+  return handleLocalPlanung(subPath, req, res);
+}
+
 function handleLocalPlanung(subPath, req, res) {
   if (subPath === 'auth-status' && req.method === 'GET') {
     const hasEnv = Boolean(String(process.env.PLANUNG_ACCESS_CODE || '').trim());
@@ -332,20 +400,19 @@ function handleLocalPlanung(subPath, req, res) {
   }
 
   if (subPath === 'bootstrap' && req.method === 'GET') {
-    const members = Array.from(localPlanungMembers.values()).sort((a, b) =>
-      String(a.lastName).localeCompare(String(b.lastName), 'de', { sensitivity: 'base' })
-    );
+    const members = Array.from(localPlanungMembers.values())
+      .map(m => ({
+        id: m.id,
+        firstName: m.firstName,
+        lastName: m.lastName,
+        fullName: m.fullName,
+        createdAt: m.createdAt
+      }))
+      .sort((a, b) => String(a.lastName).localeCompare(String(b.lastName), 'de', { sensitivity: 'base' }));
     const lists = Array.from(localPlanungLists.values());
     return res.json({
       members,
       lists,
-      guestData: {
-        registrations: [],
-        tickets: [],
-        settings: { pricing: { u18: 10, ue18: 15, capacity: 250 } },
-        ratings: [],
-        vorabstimmung: []
-      },
       previewMode: true,
       generatedAt: new Date().toISOString()
     });
@@ -373,13 +440,11 @@ function handleLocalPlanung(subPath, req, res) {
     if (!row) return res.status(404).json({ error: 'Dienst-Zeile nicht gefunden' });
 
     const mName = String(member?.name || '').trim();
-    const mEmail = String(member?.email || '').trim().toLowerCase();
     const mId = String(member?.id || '').trim();
     if (!mName) return res.status(400).json({ error: 'Name fehlt' });
 
     const signups = Array.isArray(row.signups) ? [...row.signups] : [];
     const idx = signups.findIndex(s =>
-      (mEmail && s.email && s.email.toLowerCase() === mEmail) ||
       (mId && s.memberId && s.memberId === mId) ||
       s.name.toLowerCase() === mName.toLowerCase()
     );
@@ -390,7 +455,7 @@ function handleLocalPlanung(subPath, req, res) {
         if (signups.length >= Number(row.maxPeople || 1)) {
           return res.status(409).json({ error: `Dieser Dienst ist bereits voll (${signups.length}/${row.maxPeople}).` });
         }
-        signups.push({ memberId: mId, name: mName, email: mEmail, signedAt: new Date().toISOString() });
+        signups.push({ memberId: mId, name: mName, signedAt: new Date().toISOString() });
       }
     }
     row.signups = signups;
@@ -403,15 +468,13 @@ function handleLocalPlanung(subPath, req, res) {
   if (subPath === 'members/save' && req.method === 'POST') {
     const firstName = String(req.body?.firstName || '').trim().slice(0, 80);
     const lastName = String(req.body?.lastName || '').trim().slice(0, 80);
-    const email = String(req.body?.email || '').trim().toLowerCase().slice(0, 254);
     if (!firstName || !lastName) return res.status(400).json({ error: 'Vorname und Nachname erforderlich.' });
-    const id = String(req.body?.id || (email ? email.split('@')[0] : `m_${Date.now()}`)).replace(/[^a-zA-Z0-9_-]/g, '_');
+    const id = String(req.body?.id || `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`).replace(/[^a-zA-Z0-9_-]/g, '_');
     const saved = {
       id,
       firstName,
       lastName,
       fullName: `${firstName} ${lastName}`.trim(),
-      email,
       createdAt: String(req.body?.createdAt || new Date().toISOString())
     };
     localPlanungMembers.set(id, saved);
@@ -431,6 +494,7 @@ const ALLOWED_PLANUNG_ROUTES = new Set([
   'auth-status',
   'setup',
   'login',
+  'admin-verify',
   'bootstrap',
   'lists/save',
   'lists/delete',
@@ -453,7 +517,7 @@ app.all(/^\/api\/planung\/(.+)$/, async (req, res) => {
   // Wenn lokaler Vorschau-Code gesetzt ist (und upstream noch nicht aktualisiert oder Token lokal ist), prüfe zuerst lokal bei aktivem Local-Token
   const authHeader = req.headers.authorization || '';
   if (authHeader.startsWith('Bearer ') && verifyLocalToken(req)) {
-    return handleLocalPlanung(subPath, req, res);
+    return handleLocalPlanungAsync(subPath, req, res);
   }
 
   const targetUrl = `${WORKER_BASE}/planung/${subPath}`;
@@ -465,6 +529,9 @@ app.all(/^\/api\/planung\/(.+)$/, async (req, res) => {
     };
     if (req.headers.authorization) {
       upstreamHeaders['Authorization'] = req.headers.authorization;
+    }
+    if (req.headers['x-admin-token']) {
+      upstreamHeaders['X-Admin-Token'] = req.headers['x-admin-token'];
     }
 
     const fetchOptions = {

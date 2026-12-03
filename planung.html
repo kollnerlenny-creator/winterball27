@@ -8,7 +8,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <style>
   :root {
     --bg: #070b16;
@@ -213,7 +212,7 @@
   /* ---------- App Shell ---------- */
   .app-shell {
     display: none;
-    max-width: 1440px;
+    max-width: 1400px;
     margin: 0 auto;
     padding: 18px 20px 64px;
   }
@@ -430,7 +429,7 @@
     color: var(--accent);
   }
 
-  /* ---------- List Cards (Dienstpläne & Tabellen) ---------- */
+  /* ---------- List Cards ---------- */
   .list-stack {
     display: flex;
     flex-direction: column;
@@ -490,15 +489,18 @@
     font-weight: 700;
     color: var(--accent);
     letter-spacing: 0.01em;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
   }
 
   .table-scroll {
     width: 100%;
     overflow-x: auto;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
   }
 
   .data-table {
@@ -599,105 +601,16 @@
     padding: 8px 10px;
   }
 
-  /* ---------- KPI Strip & Admin Views ---------- */
-  .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-    gap: 12px;
-    margin-bottom: 18px;
-  }
-
-  .kpi-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px 16px;
-  }
-
-  .kpi-label {
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--text-dim);
-  }
-
-  .kpi-val {
-    margin-top: 6px;
-    font-size: 23px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .kpi-sub {
-    margin-top: 3px;
-    font-size: 11.5px;
-    color: var(--text-muted);
-  }
-
-  .subtabs {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-    margin-bottom: 16px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px 18px;
-  }
-
-  .charts-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-    gap: 16px;
-    margin-top: 16px;
-  }
-
-  .chart-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px 18px;
-  }
-
-  .chart-title {
-    font-size: 13.5px;
-    font-weight: 700;
-    margin: 0 0 4px;
-  }
-
-  .chart-sub {
-    font-size: 12px;
-    color: var(--text-dim);
-    margin: 0 0 12px;
-  }
-
-  .chart-box {
-    position: relative;
-    height: 220px;
-  }
-
-  .status-txt-ok { color: var(--success); font-weight: 700; }
-  .status-txt-warn { color: var(--warn); font-weight: 700; }
-  .status-txt-err { color: var(--danger); font-weight: 700; }
-
-  /* ---------- Mobile Cards Fallback ---------- */
-  .mobile-cards {
+  .admin-only {
     display: none;
-    flex-direction: column;
-    gap: 10px;
   }
 
-  .mobile-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px;
+  body.is-admin .admin-only {
+    display: inline-flex;
+  }
+
+  body.is-admin .admin-only-block {
+    display: block;
   }
 
   /* ---------- Modals ---------- */
@@ -730,7 +643,7 @@
   }
 
   .modal-box.narrow {
-    max-width: 460px;
+    max-width: 440px;
   }
 
   .modal-head {
@@ -799,13 +712,11 @@
   @media (max-width: 820px) {
     .grid-2 { grid-template-columns: 1fr; }
     .editor-row { grid-template-columns: 1fr 1fr; }
-    .desktop-only-table { display: none; }
-    .mobile-cards { display: flex; }
   }
 
   @media print {
     body { background: #fff !important; color: #000 !important; }
-    .topbar, .toolbar, .plan-actions, .no-print, .gate-wrap { display: none !important; }
+    .topbar, .toolbar, .plan-actions, .gate-wrap { display: none !important; }
     .app-shell { display: block !important; padding: 0; }
     .plan-card, .panel { border: 1px solid #ccc; background: #fff !important; color: #000 !important; }
     .data-table th, .data-table td { color: #000 !important; border-color: #ddd !important; }
@@ -819,7 +730,7 @@
     <div class="gate-card">
       <div class="gate-eyebrow">Winter Ball 2027 · Gymnasium Wilsdruff</div>
       <h1 class="gate-title" id="gateTitle">Planungshub</h1>
-      <p class="gate-sub" id="gateSub">Bitte gib den internen Zugangscode ein, um Dienstpläne, Listen und Auswertungen zu öffnen.</p>
+      <p class="gate-sub" id="gateSub">Bitte gib den internen Zugangscode ein, um Dienstpläne und Listen zu öffnen.</p>
 
       <form id="authForm">
         <label class="field-label" for="accessCodeInput" id="accessCodeLabel">Zugangscode</label>
@@ -849,11 +760,7 @@
         </button>
         <button type="button" class="nav-tab" data-main-tab="members">
           <span>Mitglieder</span>
-          <span class="nav-count" id="navMembersCount">44</span>
-        </button>
-        <button type="button" class="nav-tab" data-main-tab="guests">
-          <span>Gäste &amp; Admin-Daten</span>
-          <span class="nav-count" id="navGuestsCount">0</span>
+          <span class="nav-count" id="navMembersCount">0</span>
         </button>
       </nav>
 
@@ -861,6 +768,7 @@
         <select id="activeMemberSelect" class="identity-select" title="Dein Name für 1-Klick-Diensteintragung">
           <option value="">Ich bin: (Name wählen)</option>
         </select>
+        <button type="button" class="btn btn-sm" id="adminAuthBtn" title="Mit Admin-Zugang anmelden, um Listen zu erstellen oder zu bearbeiten">Admin-Login</button>
         <button type="button" class="btn btn-sm" id="refreshAllBtn" title="Daten neu laden">Aktualisieren</button>
         <button type="button" class="btn btn-sm" id="logoutBtn">Sperren</button>
       </div>
@@ -871,12 +779,12 @@
       <div class="section-head">
         <div>
           <h1>Dienstpläne &amp; Planungslisten</h1>
-          <p>Erstelle Überschriften, Tabellen und Schichten mit Uhrzeit sowie Personenlimit. Jedes Mitglied kann sich direkt eintragen.</p>
+          <p>Trage dich mit deinem Namen in Schichten ein. Neue Listen und Tabellen können über den Admin-Login angelegt werden.</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn" id="newTemplateShiftBtn">+ Vorlage: Abend-Schichten</button>
-          <button type="button" class="btn" id="newTableListBtn">+ Neue Tabelle</button>
-          <button type="button" class="btn btn-primary" id="newShiftListBtn">+ Neuer Dienstplan</button>
+          <button type="button" class="btn admin-only" id="newTemplateShiftBtn">+ Vorlage: Abend-Schichten</button>
+          <button type="button" class="btn admin-only" id="newTableListBtn">+ Neue Tabelle</button>
+          <button type="button" class="btn btn-primary admin-only" id="newShiftListBtn">+ Neuer Dienstplan</button>
         </div>
       </div>
 
@@ -900,18 +808,17 @@
       <div class="section-head">
         <div>
           <h1>Team-Mitglieder</h1>
-          <p>Alle eingetragenen Mitglieder inklusive zugewiesener Dienste und LernSax-Adressen.</p>
+          <p>Alle Mitglieder der Klassenstufe und ihre aktuell eingetragenen Dienste.</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn" id="copyEmailsBtn">Alle E-Mails kopieren</button>
-          <button type="button" class="btn btn-primary" id="addMemberBtn">+ Mitglied hinzufügen</button>
+          <button type="button" class="btn btn-primary admin-only" id="addMemberBtn">+ Mitglied hinzufügen</button>
         </div>
       </div>
 
       <div class="toolbar">
         <div class="search-wrap">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input type="text" class="search-input" id="memberSearchInput" placeholder="Name oder E-Mail suchen...">
+          <input type="text" class="search-input" id="memberSearchInput" placeholder="Name suchen...">
         </div>
         <div class="filter-bar">
           <button type="button" class="filter-chip active" data-member-filter="all">Alle (<span id="mCountAll">0</span>)</button>
@@ -927,7 +834,6 @@
               <tr>
                 <th>Nachname</th>
                 <th>Vorname</th>
-                <th>LernSax-E-Mail</th>
                 <th>Eingeteilte Dienste</th>
                 <th style="text-align:right;">Aktionen</th>
               </tr>
@@ -937,266 +843,34 @@
         </div>
       </div>
     </section>
+  </div>
 
-    <!-- TAB 3: GÄSTE & ADMIN-ANSICHTEN -->
-    <section class="view-panel" data-main-panel="guests">
-      <div class="section-head">
+  <!-- Modal: Admin-Anmeldung (Firebase Login wie bei admin.html) -->
+  <div class="modal-backdrop" id="adminLoginModal">
+    <div class="modal-box narrow">
+      <div class="modal-head">
+        <h2>Admin-Anmeldung</h2>
+        <button type="button" class="btn btn-sm" id="adminLoginCloseBtn">Schließen</button>
+      </div>
+      <p style="margin:0 0 14px; font-size:13px; color:var(--text-dim);">
+        Nur berechtigte Admin-Accounts dürfen neue Listen erstellen, bearbeiten oder Mitglieder verwalten.
+      </p>
+      <form id="adminLoginForm">
         <div>
-          <h1>Gästedaten &amp; Admin-Auswertung</h1>
-          <p>Live-Auswertung aller Bestellungen, Tickets, Kassensturz-Werte, Insights und Bewertungen.</p>
+          <label class="field-label" for="adminEmailInput">Admin E-Mail</label>
+          <input type="email" class="input" id="adminEmailInput" autocomplete="username" placeholder="admin@winterball27.de" required>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn" id="guestExportCsvBtn">Bestellungen CSV</button>
-          <button type="button" class="btn" id="guestPrintBtn">Notfall-Gästeliste drucken</button>
+        <div style="margin-top:12px;">
+          <label class="field-label" for="adminPasswordInput">Passwort</label>
+          <input type="password" class="input" id="adminPasswordInput" autocomplete="current-password" required>
         </div>
-      </div>
-
-      <!-- 7 Global KPIs (analog admin.html) -->
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label">Bestellungen</div>
-          <div class="kpi-val" style="color:var(--accent);" id="kpiOrders">0</div>
-          <div class="kpi-sub">Buchungen gesamt</div>
+        <div class="error-banner" id="adminLoginError"></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px;">
+          <button type="button" class="btn" id="adminLoginCancelBtn">Abbrechen</button>
+          <button type="submit" class="btn btn-primary" id="adminLoginSubmitBtn">Anmelden</button>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Tickets gesamt</div>
-          <div class="kpi-val" id="kpiTickets">0</div>
-          <div class="kpi-sub">Inkl. Begleitungen</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Bezahlt</div>
-          <div class="kpi-val" style="color:var(--success);" id="kpiPaid">0</div>
-          <div class="kpi-sub" id="kpiPaidSub">0 noch unbezahlt</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Eingecheckt</div>
-          <div class="kpi-val" id="kpiCheckedIn">0</div>
-          <div class="kpi-sub" id="kpiCheckedInSub">0% anwesend</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Umsatz (bezahlt)</div>
-          <div class="kpi-val" style="color:var(--warn);" id="kpiRevenue">0,00 €</div>
-          <div class="kpi-sub">Bereits eingenommen</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Vorauss. Umsatz</div>
-          <div class="kpi-val" style="color:var(--success);" id="kpiProjected">0,00 €</div>
-          <div class="kpi-sub">Tickets + Spenden</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Altersgruppen</div>
-          <div class="kpi-val" id="kpiAgeRatio">0 / 0</div>
-          <div class="kpi-sub">U18 / Ü18 Gäste</div>
-        </div>
-      </div>
-
-      <!-- Sub-Navigation -->
-      <div class="subtabs">
-        <button type="button" class="filter-chip active" data-guest-subtab="orders">Bestellungen</button>
-        <button type="button" class="filter-chip" data-guest-subtab="guestlist">Gästeliste &amp; Einlass</button>
-        <button type="button" class="filter-chip" data-guest-subtab="kassensturz">Kassensturz</button>
-        <button type="button" class="filter-chip" data-guest-subtab="insights">Insights &amp; Statistik</button>
-        <button type="button" class="filter-chip" data-guest-subtab="ratings">Bewertungen</button>
-      </div>
-
-      <!-- Subtab: Bestellungen -->
-      <div class="guest-subpanel" data-guest-panel="orders">
-        <div class="toolbar">
-          <div class="search-wrap">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="text" class="search-input" id="ordersSearchInput" placeholder="Besteller, Begleitung, E-Mail, Klasse oder Ticket-ID...">
-          </div>
-          <div class="filter-bar">
-            <button type="button" class="filter-chip active" data-orders-filter="all">Alle (<span id="oCountAll">0</span>)</button>
-            <button type="button" class="filter-chip" data-orders-filter="unpaid">Unbezahlt (<span id="oCountUnpaid">0</span>)</button>
-            <button type="button" class="filter-chip" data-orders-filter="paid">Bezahlt (<span id="oCountPaid">0</span>)</button>
-            <button type="button" class="filter-chip" data-orders-filter="checkedin">Eingecheckt (<span id="oCountChecked">0</span>)</button>
-            <button type="button" class="filter-chip" data-orders-filter="notcheckedin">Noch offen (<span id="oCountOpen">0</span>)</button>
-          </div>
-        </div>
-
-        <div class="panel desktop-only-table">
-          <div class="table-scroll">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Besteller</th>
-                  <th>Begleitungen</th>
-                  <th>E-Mail</th>
-                  <th>Tickets &amp; Einlass</th>
-                  <th>Bezahlt / Betrag</th>
-                  <th>Zeiten</th>
-                </tr>
-              </thead>
-              <tbody id="ordersTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-        <div class="mobile-cards" id="ordersMobileCards"></div>
-      </div>
-
-      <!-- Subtab: Gästeliste & Einlass -->
-      <div class="guest-subpanel" data-guest-panel="guestlist" style="display:none;">
-        <div class="toolbar">
-          <div class="search-wrap">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="text" class="search-input" id="guestSearchInput" placeholder="Gast, Rolle, Klasse oder Ticket-ID suchen...">
-          </div>
-          <div class="filter-bar">
-            <button type="button" class="filter-chip active" data-glist-filter="all">Alle (<span id="gCountAll">0</span>)</button>
-            <button type="button" class="filter-chip" data-glist-filter="open">Noch offen (<span id="gCountOpen">0</span>)</button>
-            <button type="button" class="filter-chip" data-glist-filter="checkedin">Eingecheckt (<span id="gCountChecked">0</span>)</button>
-            <button type="button" class="filter-chip" data-glist-filter="u18">U18 (<span id="gCountU18">0</span>)</button>
-            <button type="button" class="filter-chip" data-glist-filter="ue18">Ü18 (<span id="gCountUe18">0</span>)</button>
-            <button type="button" class="filter-chip" data-glist-filter="unpaid">Unbezahlt (<span id="gCountUnpaid">0</span>)</button>
-          </div>
-        </div>
-        <div class="panel desktop-only-table">
-          <div class="table-scroll">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Rolle</th>
-                  <th>Altersgruppe</th>
-                  <th>Zahlstatus</th>
-                  <th>Ticket-ID</th>
-                  <th>Einlass</th>
-                </tr>
-              </thead>
-              <tbody id="guestListTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-        <div class="mobile-cards" id="guestListMobileCards"></div>
-      </div>
-
-      <!-- Subtab: Kassensturz -->
-      <div class="guest-subpanel" data-guest-panel="kassensturz" style="display:none;">
-        <div class="toolbar">
-          <div class="filter-bar">
-            <button type="button" class="filter-chip active" data-kasse-period="today">Heute</button>
-            <button type="button" class="filter-chip" data-kasse-period="last30">Letzte Pause (30 Min.)</button>
-            <button type="button" class="filter-chip" data-kasse-period="yesterday">Gestern</button>
-            <button type="button" class="filter-chip" data-kasse-period="all">Gesamter Vorverkauf</button>
-          </div>
-          <div class="mono" style="font-size:12px; color:var(--text-dim);" id="kassePeriodSummary">0 Zahlungen</div>
-        </div>
-
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-label" id="kasseLabel">Einnahmen Heute</div>
-            <div class="kpi-val" style="color:var(--warn);" id="kasseTotal">0,00 €</div>
-            <div class="kpi-sub" id="kasseBreakdown">0 Tickets (0× U18 · 0× Ü18)</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Ticket-Einnahmen</div>
-            <div class="kpi-val" id="kasseTicketAmount">0,00 €</div>
-            <div class="kpi-sub" id="kasseOrderCount">0 Bestellungen bezahlt</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Spenden im Zeitraum</div>
-            <div class="kpi-val" style="color:var(--success);" id="kasseDonationAmount">0,00 €</div>
-            <div class="kpi-sub">Freiwillige Abikasse-Spenden</div>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="table-scroll">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Uhrzeit / Datum</th>
-                  <th>Besteller</th>
-                  <th>Tickets</th>
-                  <th>Spende</th>
-                  <th>Betrag gesamt</th>
-                </tr>
-              </thead>
-              <tbody id="kasseTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- Subtab: Insights & Statistik -->
-      <div class="guest-subpanel" data-guest-panel="insights" style="display:none;">
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-label">Hallen-Auslastung</div>
-            <div class="kpi-val" id="insCapacityVal">0 / 250</div>
-            <div class="kpi-sub" id="insCapacitySub">0% der Kapazität belegt</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Bezahlquote</div>
-            <div class="kpi-val" style="color:var(--success);" id="insPayRate">0%</div>
-            <div class="kpi-sub" id="insPayRateSub">0 von 0 Tickets bezahlt</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Spenden gesamt (bezahlt)</div>
-            <div class="kpi-val" style="color:var(--warn);" id="insDonations">0,00 €</div>
-            <div class="kpi-sub" id="insDonationsSub">Erwartet: 0,00 €</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Website-Aufrufe</div>
-            <div class="kpi-val" style="color:var(--accent);" id="insPageviews">0</div>
-            <div class="kpi-sub" id="insPageviewsSub">Erfasste Seitenaufrufe</div>
-          </div>
-        </div>
-
-        <div class="charts-grid">
-          <div class="chart-card">
-            <h3 class="chart-title">Anmeldungen pro Tag</h3>
-            <p class="chart-sub">Zeitlicher Verlauf eingegangener Bestellungen</p>
-            <div class="chart-box"><canvas id="chartDailyOrders"></canvas></div>
-          </div>
-          <div class="chart-card">
-            <h3 class="chart-title">Klassenstufen &amp; Externe</h3>
-            <p class="chart-sub">Verteilung der Gäste nach Klassenstufe</p>
-            <div class="chart-box"><canvas id="chartClasses"></canvas></div>
-          </div>
-          <div class="chart-card">
-            <h3 class="chart-title">Altersgruppen (U18 vs. Ü18)</h3>
-            <p class="chart-sub">Verhältnis aller Tickets</p>
-            <div class="chart-box"><canvas id="chartAgeSplit"></canvas></div>
-          </div>
-          <div class="chart-card">
-            <h3 class="chart-title">Bezahlstatus &amp; Geräte</h3>
-            <p class="chart-sub">Bezahlte vs. offene Tickets</p>
-            <div class="chart-box"><canvas id="chartPayStatus"></canvas></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Subtab: Bewertungen -->
-      <div class="guest-subpanel" data-guest-panel="ratings" style="display:none;">
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-label">Durchschnitt</div>
-            <div class="kpi-val" style="color:var(--warn);" id="ratAvg">–</div>
-            <div class="kpi-sub">von 5,0 Sternen</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Bewertungen gesamt</div>
-            <div class="kpi-val" id="ratCount">0</div>
-            <div class="kpi-sub">Abgegebene Stimmen</div>
-          </div>
-        </div>
-
-        <div class="charts-grid">
-          <div class="chart-card">
-            <h3 class="chart-title">Sterne-Verteilung</h3>
-            <p class="chart-sub">Anzahl je Bewertung (1 bis 5 Sterne)</p>
-            <div class="chart-box"><canvas id="chartRatings"></canvas></div>
-          </div>
-          <div class="chart-card">
-            <h3 class="chart-title">Kommentare &amp; Feedback</h3>
-            <p class="chart-sub">Aktuelle Rückmeldungen der Gäste</p>
-            <div id="ratingsList" style="max-height:220px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;"></div>
-          </div>
-        </div>
-      </div>
-    </section>
+      </form>
+    </div>
   </div>
 
   <!-- Modal: Liste / Dienstplan bearbeiten -->
@@ -1276,7 +950,7 @@
     </div>
   </div>
 
-  <!-- Modal: Mitglied anlegen / bearbeiten -->
+  <!-- Modal: Mitglied anlegen / bearbeiten (nur Admins) -->
   <div class="modal-backdrop" id="memberModal">
     <div class="modal-box narrow">
       <div class="modal-head">
@@ -1295,10 +969,6 @@
             <input type="text" class="input" id="editMemberLast" required>
           </div>
         </div>
-        <div style="margin-top:12px;">
-          <label class="field-label" for="editMemberEmail">LernSax-E-Mail</label>
-          <input type="email" class="input" id="editMemberEmail" placeholder="name2019@gymwilsdruff.lernsax.de">
-        </div>
         <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px;">
           <button type="button" class="btn" id="memberCancelBtn">Abbrechen</button>
           <button type="submit" class="btn btn-primary">Speichern</button>
@@ -1309,9 +979,21 @@
 
   <div class="toast" id="toast"></div>
 
-<script>
-(() => {
-  'use strict';
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDQaRxga3bFrNkyU6E_sQpp5_0G4ApInOg",
+    authDomain: "winterball-27.firebaseapp.com",
+    projectId: "winterball-27",
+    storageBucket: "winterball-27.firebasestorage.app",
+    messagingSenderId: "487160103602",
+    appId: "1:487160103602:web:961a10f85bfdf77d3f7fab"
+  };
+
+  const fbApp = initializeApp(firebaseConfig);
+  const auth = getAuth(fbApp);
 
   const WORKER_PLANUNG_BASE = 'https://winterball-worker.kollnerlenny.workers.dev/planung';
   const IS_PROD_DOMAIN = /(^|\.)winterball27\.de$/i.test(window.location.hostname);
@@ -1324,26 +1006,14 @@
   const state = {
     members: [],
     lists: [],
-    guestData: {
-      registrations: [],
-      tickets: [],
-      settings: {},
-      ratings: [],
-      vorabstimmung: []
-    },
     activeMemberId: '',
+    isAdmin: false,
+    adminEmail: '',
     mainTab: 'lists',
     listSearch: '',
     listFilter: 'all',
     memberSearch: '',
-    memberFilter: 'all',
-    guestSubTab: 'orders',
-    ordersSearch: '',
-    ordersFilter: 'all',
-    guestSearch: '',
-    guestFilter: 'all',
-    kassePeriod: 'today',
-    charts: {}
+    memberFilter: 'all'
   };
 
   // ---------- Helpers ----------
@@ -1384,40 +1054,28 @@
       ' · ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
   }
 
-  function formatTimeOnly(ts) {
-    const d = parseDateVal(ts);
-    if (!d) return '';
-    return d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+  async function getFreshAdminToken() {
+    if (!auth.currentUser) return null;
+    try {
+      return await auth.currentUser.getIdToken();
+    } catch {
+      return null;
+    }
   }
 
-  function parseMoneyNumber(val, fallback = 0) {
-    if (val === null || val === undefined || val === '') return fallback;
-    if (typeof val === 'number') return isFinite(val) ? val : fallback;
-    const cleaned = String(val).replace(',', '.').replace(/[^\d.-]/g, '');
-    const n = parseFloat(cleaned);
-    return isFinite(n) ? n : fallback;
-  }
-
-  function parseMoneyCents(val, fallback = 0) {
-    const n = parseMoneyNumber(val, NaN);
-    return isFinite(n) ? Math.round(n * 100) : fallback;
-  }
-
-  function formatCents(cents) {
-    return (Number(cents || 0) / 100).toFixed(2).replace('.', ',') + ' €';
-  }
-
-  function categoryLabel(cat) {
-    return cat === 'u18' ? 'U18' : 'Ü18';
-  }
-
-  async function apiRequest(path, options = {}) {
+  async function apiRequest(path, options = {}, withAdminToken = false) {
     const headers = { ...(options.headers || {}) };
     if (options.body && !headers['Content-Type']) {
       headers['Content-Type'] = 'application/json';
     }
     if (sessionToken) {
       headers['Authorization'] = `Bearer ${sessionToken}`;
+    }
+    if (withAdminToken) {
+      const idTok = await getFreshAdminToken();
+      if (idTok) {
+        headers['X-Admin-Token'] = `Bearer ${idTok}`;
+      }
     }
     const res = await fetch(`${API_BASE}/${path}`, { ...options, headers });
     const data = await res.json().catch(() => ({}));
@@ -1431,7 +1089,99 @@
     return data;
   }
 
-  // ---------- Auth Gate ----------
+  // ---------- Admin Status & UI Sync ----------
+  function applyAdminUi() {
+    document.body.classList.toggle('is-admin', state.isAdmin);
+    const btn = document.getElementById('adminAuthBtn');
+    if (btn) {
+      if (state.isAdmin) {
+        btn.textContent = 'Admin aktiv · Abmelden';
+        btn.classList.add('btn-success');
+      } else {
+        btn.textContent = 'Admin-Login';
+        btn.classList.remove('btn-success');
+      }
+    }
+  }
+
+  async function verifyAdminSession() {
+    if (!sessionToken || !auth.currentUser) {
+      state.isAdmin = false;
+      state.adminEmail = '';
+      applyAdminUi();
+      return false;
+    }
+    try {
+      const res = await apiRequest('admin-verify', { method: 'GET' }, true);
+      state.isAdmin = Boolean(res && res.isAdmin);
+      state.adminEmail = res?.email || '';
+      applyAdminUi();
+      return state.isAdmin;
+    } catch {
+      state.isAdmin = false;
+      state.adminEmail = '';
+      applyAdminUi();
+      return false;
+    }
+  }
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      state.isAdmin = false;
+      state.adminEmail = '';
+      applyAdminUi();
+      return;
+    }
+    if (sessionToken) {
+      await verifyAdminSession();
+    }
+  });
+
+  document.getElementById('adminAuthBtn').addEventListener('click', async () => {
+    if (state.isAdmin) {
+      await signOut(auth).catch(() => {});
+      state.isAdmin = false;
+      state.adminEmail = '';
+      applyAdminUi();
+      showToast('Admin-Modus beendet');
+      return;
+    }
+    document.getElementById('adminLoginError').style.display = 'none';
+    document.getElementById('adminPasswordInput').value = '';
+    document.getElementById('adminLoginModal').classList.add('open');
+    setTimeout(() => document.getElementById('adminEmailInput').focus(), 40);
+  });
+
+  document.getElementById('adminLoginCloseBtn').addEventListener('click', () => document.getElementById('adminLoginModal').classList.remove('open'));
+  document.getElementById('adminLoginCancelBtn').addEventListener('click', () => document.getElementById('adminLoginModal').classList.remove('open'));
+
+  document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('adminEmailInput').value.trim();
+    const pass = document.getElementById('adminPasswordInput').value;
+    const errEl = document.getElementById('adminLoginError');
+    const submitBtn = document.getElementById('adminLoginSubmitBtn');
+    errEl.style.display = 'none';
+    submitBtn.disabled = true;
+
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+      const ok = await verifyAdminSession();
+      if (!ok) {
+        await signOut(auth).catch(() => {});
+        throw new Error('Dieser Account hat keine Admin-Berechtigung.');
+      }
+      document.getElementById('adminLoginModal').classList.remove('open');
+      showToast('Admin-Modus aktiviert');
+    } catch (err) {
+      errEl.textContent = err.message || 'Admin-Anmeldung fehlgeschlagen.';
+      errEl.style.display = 'block';
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  // ---------- Hub Code Gate ----------
   async function checkAuthStatus() {
     const errEl = document.getElementById('authError');
     try {
@@ -1448,7 +1198,7 @@
         btn.textContent = 'Code speichern & öffnen';
       } else {
         title.textContent = 'Planungshub';
-        sub.textContent = 'Bitte gib den internen Zugangscode ein, um Dienstpläne, Listen und Auswertungen zu öffnen.';
+        sub.textContent = 'Bitte gib den internen Zugangscode ein, um Dienstpläne und Listen zu öffnen.';
         label.textContent = 'Zugangscode';
         btn.textContent = 'Öffnen';
       }
@@ -1496,7 +1246,7 @@
       input.value = '';
       document.getElementById('authGate').style.display = 'none';
       document.getElementById('appShell').style.display = 'block';
-      await loadAllData(true);
+      await Promise.all([loadAllData(true), verifyAdminSession()]);
     } catch (err) {
       errEl.textContent = err.message || 'Anmeldung fehlgeschlagen.';
       errEl.style.display = 'block';
@@ -1517,10 +1267,10 @@
       const data = await apiRequest('bootstrap', { method: 'GET' });
       state.members = Array.isArray(data.members) ? data.members : [];
       state.lists = Array.isArray(data.lists) ? data.lists : [];
-      state.guestData = data.guestData || { registrations: [], tickets: [], settings: {}, ratings: [], vorabstimmung: [] };
 
       populateMemberSelector();
-      renderAll();
+      renderLists();
+      renderMembers();
       if (syncEl) {
         const nowStr = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
         syncEl.textContent = (data.previewMode ? 'Vorschau-Modus · ' : 'Live synchronisiert · ') + nowStr + ' Uhr';
@@ -1567,16 +1317,10 @@
       state.mainTab = target;
       document.querySelectorAll('[data-main-tab]').forEach(b => b.classList.toggle('active', b.dataset.mainTab === target));
       document.querySelectorAll('[data-main-panel]').forEach(p => p.classList.toggle('active', p.dataset.mainPanel === target));
-      if (target === 'guests' && state.guestSubTab === 'insights') {
-        renderInsightsCharts();
-      }
-      if (target === 'guests' && state.guestSubTab === 'ratings') {
-        renderRatings();
-      }
     });
   });
 
-  // ---------- Render Lists (Tab 1) ----------
+  // ---------- Render Lists ----------
   function getMemberShiftMap() {
     const map = new Map();
     state.lists.forEach(list => {
@@ -1584,7 +1328,7 @@
       (list.sections || []).forEach(sec => {
         (sec.rows || []).forEach(row => {
           (row.signups || []).forEach(s => {
-            const key = (s.email || s.memberId || s.name || '').toLowerCase();
+            const key = (s.memberId || s.name || '').toLowerCase();
             if (!key) return;
             if (!map.has(key)) map.set(key, []);
             const timeTxt = (row.timeFrom || row.timeTo) ? `${row.timeFrom || '?'}–${row.timeTo || '?'}` : '';
@@ -1599,9 +1343,7 @@
   function isMemberInSignups(signups, member) {
     if (!member || !Array.isArray(signups)) return false;
     const mName = (member.fullName || `${member.firstName} ${member.lastName}`.trim()).toLowerCase();
-    const mEmail = (member.email || '').toLowerCase();
     return signups.some(s =>
-      (mEmail && s.email && s.email.toLowerCase() === mEmail) ||
       (member.id && s.memberId && s.memberId === member.id) ||
       String(s.name || '').trim().toLowerCase() === mName
     );
@@ -1650,8 +1392,8 @@
     if (filtered.length === 0) {
       container.innerHTML = `
         <div class="empty-box">
-          <strong style="color:var(--text); display:block; margin-bottom:6px;">Noch keine passenden Listen vorhanden</strong>
-          <span>Klicke oben auf „+ Neuer Dienstplan“, „+ Vorlage: Abend-Schichten“ oder „+ Neue Tabelle“, um zu starten.</span>
+          <strong style="color:var(--text); display:block; margin-bottom:6px;">Noch keine Listen vorhanden</strong>
+          <span>${state.isAdmin ? 'Klicke oben auf „+ Neuer Dienstplan“, „+ Vorlage: Abend-Schichten“ oder „+ Neue Tabelle“.' : 'Sobald ein Admin Dienstpläne oder Listen erstellt, erscheinen sie hier.'}</span>
         </div>
       `;
       return;
@@ -1677,7 +1419,7 @@
             const tagsHtml = signups.length
               ? `<div class="assignee-list">${signups.map(s => {
                   const isMeTag = activeMe && (
-                    (activeMe.email && s.email && s.email.toLowerCase() === activeMe.email.toLowerCase()) ||
+                    (activeMe.id && s.memberId && s.memberId === activeMe.id) ||
                     s.name.toLowerCase() === meName.toLowerCase()
                   );
                   return `<span class="assignee-tag ${isMeTag ? 'me' : ''}">
@@ -1688,8 +1430,7 @@
                       data-section-id="${escapeHtml(sec.id)}"
                       data-row-id="${escapeHtml(row.id)}"
                       data-member-id="${escapeHtml(s.memberId || '')}"
-                      data-member-name="${escapeHtml(s.name)}"
-                      data-member-email="${escapeHtml(s.email || '')}">×</button>
+                      data-member-name="${escapeHtml(s.name)}">×</button>
                   </span>`;
                 }).join('')}</div>`
               : '<span style="color:var(--text-muted); font-size:12px;">Noch niemand eingetragen</span>';
@@ -1777,8 +1518,8 @@
             </div>
             <div class="plan-actions">
               <button type="button" class="btn btn-sm" data-export-list="${escapeHtml(list.id)}">CSV</button>
-              <button type="button" class="btn btn-sm" data-edit-list="${escapeHtml(list.id)}">Bearbeiten</button>
-              <button type="button" class="btn btn-sm btn-danger" data-delete-list="${escapeHtml(list.id)}">Löschen</button>
+              <button type="button" class="btn btn-sm admin-only" data-edit-list="${escapeHtml(list.id)}">Bearbeiten</button>
+              <button type="button" class="btn btn-sm btn-danger admin-only" data-delete-list="${escapeHtml(list.id)}">Löschen</button>
             </div>
           </div>
           ${bodyHtml}
@@ -1811,8 +1552,7 @@
           action,
           member: {
             id: memberObj.id || '',
-            name: memberObj.fullName || memberObj.name || `${memberObj.firstName || ''} ${memberObj.lastName || ''}`.trim(),
-            email: memberObj.email || ''
+            name: memberObj.fullName || memberObj.name || `${memberObj.firstName || ''} ${memberObj.lastName || ''}`.trim()
           }
         })
       });
@@ -1861,8 +1601,7 @@
         'leave',
         {
           id: remBtn.dataset.memberId,
-          name: remBtn.dataset.memberName,
-          email: remBtn.dataset.memberEmail
+          name: remBtn.dataset.memberName
         }
       );
       return;
@@ -1891,6 +1630,10 @@
 
     const editBtn = e.target.closest('[data-edit-list]');
     if (editBtn) {
+      if (!state.isAdmin) {
+        showToast('Bitte zuerst als Admin anmelden.');
+        return;
+      }
       const list = state.lists.find(l => l.id === editBtn.dataset.editList);
       if (list) openListModal(list);
       return;
@@ -1898,6 +1641,10 @@
 
     const delBtn = e.target.closest('[data-delete-list]');
     if (delBtn) {
+      if (!state.isAdmin) {
+        showToast('Bitte zuerst als Admin anmelden.');
+        return;
+      }
       const listId = delBtn.dataset.deleteList;
       const list = state.lists.find(l => l.id === listId);
       if (!list) return;
@@ -1906,7 +1653,7 @@
         await apiRequest('lists/delete', {
           method: 'POST',
           body: JSON.stringify({ listId })
-        });
+        }, true);
         state.lists = state.lists.filter(l => l.id !== listId);
         renderLists();
         renderMembers();
@@ -1971,10 +1718,14 @@
     URL.revokeObjectURL(url);
   }
 
-  // ---------- List Editor Modal ----------
+  // ---------- List Editor Modal (Admins Only) ----------
   let editorDraft = null;
 
   function openListModal(existingList = null, forcedType = 'shifts', presetTemplate = false) {
+    if (!state.isAdmin) {
+      showToast('Nur Admins dürfen Listen erstellen oder bearbeiten.');
+      return;
+    }
     if (existingList) {
       editorDraft = JSON.parse(JSON.stringify(existingList));
     } else if (presetTemplate) {
@@ -2179,7 +1930,7 @@
     editorDraft.subtitle = document.getElementById('editListSubtitle').value.trim();
     editorDraft.type = document.getElementById('editListType').value;
     const me = getActiveMember();
-    const actorName = me ? (me.fullName || `${me.firstName} ${me.lastName}`.trim()) : 'Orga-Team';
+    const actorName = me ? (me.fullName || `${me.firstName} ${me.lastName}`.trim()) : (state.adminEmail || 'Admin');
     if (!editorDraft.id) editorDraft.createdBy = actorName;
     editorDraft.updatedBy = actorName;
 
@@ -2193,7 +1944,7 @@
       const res = await apiRequest('lists/save', {
         method: 'POST',
         body: JSON.stringify(editorDraft)
-      });
+      }, true);
       if (res && res.list) {
         const idx = state.lists.findIndex(l => l.id === res.list.id);
         if (idx !== -1) state.lists[idx] = res.list;
@@ -2216,7 +1967,7 @@
   document.getElementById('listModalCloseBtn').addEventListener('click', () => document.getElementById('listModal').classList.remove('open'));
   document.getElementById('listEditorCancelBtn').addEventListener('click', () => document.getElementById('listModal').classList.remove('open'));
 
-  // ---------- Members Tab (Tab 2) ----------
+  // ---------- Members Tab (Nur Namen, keine E-Mails) ----------
   function renderMembers() {
     const tbody = document.getElementById('membersTableBody');
     const shiftMap = getMemberShiftMap();
@@ -2225,8 +1976,7 @@
     const term = state.memberSearch.trim().toLowerCase();
     const enriched = state.members.map(m => {
       const fullName = m.fullName || `${m.firstName} ${m.lastName}`.trim();
-      const emailKey = (m.email || '').toLowerCase();
-      const shifts = shiftMap.get(emailKey) || shiftMap.get((m.id || '').toLowerCase()) || shiftMap.get(fullName.toLowerCase()) || [];
+      const shifts = shiftMap.get((m.id || '').toLowerCase()) || shiftMap.get(fullName.toLowerCase()) || [];
       return { ...m, fullName, shifts };
     });
 
@@ -2239,11 +1989,11 @@
       if (state.memberFilter === 'assigned' && m.shifts.length === 0) return false;
       if (state.memberFilter === 'unassigned' && m.shifts.length > 0) return false;
       if (!term) return true;
-      return m.fullName.toLowerCase().includes(term) || (m.email || '').toLowerCase().includes(term);
+      return m.fullName.toLowerCase().includes(term);
     });
 
     if (rows.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--text-dim);">Keine passenden Mitglieder gefunden.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:24px; color:var(--text-dim);">Keine passenden Mitglieder gefunden.</td></tr>';
       return;
     }
 
@@ -2256,12 +2006,11 @@
         <tr>
           <td><strong>${escapeHtml(m.lastName)}</strong></td>
           <td>${escapeHtml(m.firstName)}</td>
-          <td class="mono" style="font-size:12px; color:var(--text-dim);">${escapeHtml(m.email || '—')}</td>
           <td>${shiftHtml}</td>
           <td style="text-align:right; white-space:nowrap;">
             <button type="button" class="btn btn-sm" data-set-me="${escapeHtml(m.id)}">Als ich wählen</button>
-            <button type="button" class="btn btn-sm" data-edit-member="${escapeHtml(m.id)}">Bearbeiten</button>
-            <button type="button" class="btn btn-sm btn-danger" data-del-member="${escapeHtml(m.id)}">×</button>
+            <button type="button" class="btn btn-sm admin-only" data-edit-member="${escapeHtml(m.id)}">Bearbeiten</button>
+            <button type="button" class="btn btn-sm btn-danger admin-only" data-del-member="${escapeHtml(m.id)}">×</button>
           </td>
         </tr>
       `;
@@ -2281,22 +2030,15 @@
     });
   });
 
-  document.getElementById('copyEmailsBtn').addEventListener('click', async () => {
-    const emails = state.members.map(m => m.email).filter(Boolean).join('; ');
-    try {
-      await navigator.clipboard.writeText(emails);
-      showToast(`${state.members.length} LernSax-Adressen kopiert`);
-    } catch {
-      showToast('Kopieren in Zwischenablage nicht erlaubt');
-    }
-  });
-
   function openMemberModal(member = null) {
+    if (!state.isAdmin) {
+      showToast('Nur Admins dürfen Mitglieder verwalten.');
+      return;
+    }
     document.getElementById('memberModalTitle').textContent = member ? 'Mitglied bearbeiten' : 'Mitglied hinzufügen';
     document.getElementById('editMemberId').value = member ? member.id : '';
     document.getElementById('editMemberFirst').value = member ? member.firstName : '';
     document.getElementById('editMemberLast').value = member ? member.lastName : '';
-    document.getElementById('editMemberEmail').value = member ? (member.email || '') : '';
     document.getElementById('memberModal').classList.add('open');
   }
 
@@ -2309,12 +2051,11 @@
     const id = document.getElementById('editMemberId').value;
     const firstName = document.getElementById('editMemberFirst').value.trim();
     const lastName = document.getElementById('editMemberLast').value.trim();
-    const email = document.getElementById('editMemberEmail').value.trim();
     try {
       const res = await apiRequest('members/save', {
         method: 'POST',
-        body: JSON.stringify({ id: id || undefined, firstName, lastName, email })
-      });
+        body: JSON.stringify({ id: id || undefined, firstName, lastName })
+      }, true);
       if (res && res.member) {
         const idx = state.members.findIndex(m => m.id === res.member.id);
         if (idx !== -1) state.members[idx] = res.member;
@@ -2349,7 +2090,7 @@
     if (delBtn) {
       const id = delBtn.dataset.delMember;
       try {
-        await apiRequest('members/delete', { method: 'POST', body: JSON.stringify({ memberId: id }) });
+        await apiRequest('members/delete', { method: 'POST', body: JSON.stringify({ memberId: id }) }, true);
         state.members = state.members.filter(x => x.id !== id);
         populateMemberSelector();
         renderMembers();
@@ -2360,594 +2101,7 @@
     }
   });
 
-  // ---------- Tab 3: Gäste & Admin-Ansichten (Parität mit admin.html) ----------
-  function getTicketPrice(category) {
-    const pricing = state.guestData?.settings?.pricing || {};
-    const pU18 = parseMoneyNumber(pricing.u18, 10) || 10;
-    const pUe18 = parseMoneyNumber(pricing.ue18, 15) || 15;
-    if (category === 'u18') return pU18;
-    if (category === 'ue18') return pUe18;
-    return parseMoneyNumber(pricing[category], pUe18);
-  }
-
-  function calculateRevenueStats() {
-    const regs = state.guestData.registrations || [];
-    const tickets = state.guestData.tickets || [];
-    const pU18 = getTicketPrice('u18');
-    const pUe18 = getTicketPrice('ue18');
-    const regMap = new Map(regs.map(r => [r.id, r]));
-
-    let projectedTicketCents = 0;
-    let actualTicketCents = 0;
-    let u18Count = 0;
-    let ue18Count = 0;
-    let u18PaidCount = 0;
-    let ue18PaidCount = 0;
-
-    tickets.forEach(t => {
-      if (!t) return;
-      const def = t.category === 'u18' ? pU18 : pUe18;
-      const price = (t.price !== undefined && t.price !== null && t.price !== '') ? parseMoneyNumber(t.price, def) : def;
-      const cents = Math.round(price * 100);
-      if (!isFinite(cents)) return;
-      projectedTicketCents += cents;
-
-      const parentReg = regMap.get(t.registrationId);
-      const isPaid = t.paid === true || (parentReg && parentReg.paid === true);
-      if (t.category === 'u18') {
-        u18Count++;
-        if (isPaid) u18PaidCount++;
-      } else {
-        ue18Count++;
-        if (isPaid) ue18PaidCount++;
-      }
-      if (isPaid) actualTicketCents += cents;
-    });
-
-    let projectedDonationCents = 0;
-    let actualDonationCents = 0;
-    regs.forEach(r => {
-      const d = parseMoneyCents(r.donation, 0);
-      if (d > 0) {
-        projectedDonationCents += d;
-        if (r.paid) actualDonationCents += d;
-      }
-    });
-
-    return {
-      totalActualCents: actualTicketCents + actualDonationCents,
-      totalProjectedCents: projectedTicketCents + projectedDonationCents,
-      actualDonationCents,
-      projectedDonationCents,
-      u18Count,
-      ue18Count,
-      u18PaidCount,
-      ue18PaidCount
-    };
-  }
-
-  function ticketsForReg(regId) {
-    return (state.guestData.tickets || []).filter(t => t.registrationId === regId);
-  }
-
-  function renderGuestKpis() {
-    const regs = state.guestData.registrations || [];
-    const tickets = state.guestData.tickets || [];
-    const rev = calculateRevenueStats();
-
-    const paidOrders = regs.filter(r => r.paid).length;
-    const unpaidOrders = regs.length - paidOrders;
-    const checkedIn = tickets.filter(t => t.checkedIn).length;
-    const pct = tickets.length > 0 ? Math.round((checkedIn / tickets.length) * 100) : 0;
-
-    document.getElementById('navGuestsCount').textContent = tickets.length;
-    document.getElementById('kpiOrders').textContent = regs.length;
-    document.getElementById('kpiTickets').textContent = tickets.length;
-    document.getElementById('kpiPaid').textContent = paidOrders;
-    document.getElementById('kpiPaidSub').textContent = `${unpaidOrders} noch unbezahlt`;
-    document.getElementById('kpiCheckedIn').textContent = checkedIn;
-    document.getElementById('kpiCheckedInSub').textContent = `${pct}% anwesend (${checkedIn}/${tickets.length})`;
-    document.getElementById('kpiRevenue').textContent = formatCents(rev.totalActualCents);
-    document.getElementById('kpiProjected').textContent = formatCents(rev.totalProjectedCents);
-    document.getElementById('kpiAgeRatio').textContent = `${rev.u18Count} / ${rev.ue18Count}`;
-  }
-
-  function renderOrders() {
-    const regs = [...(state.guestData.registrations || [])];
-    regs.sort((a, b) => (parseDateVal(b.createdAt)?.getTime() || 0) - (parseDateVal(a.createdAt)?.getTime() || 0));
-
-    const ticketsAll = state.guestData.tickets || [];
-    const countUnpaid = regs.filter(r => !r.paid).length;
-    const countPaid = regs.filter(r => r.paid).length;
-    const countChecked = regs.filter(r => ticketsForReg(r.id).some(t => t.checkedIn)).length;
-    const countOpen = regs.filter(r => ticketsForReg(r.id).some(t => !t.checkedIn)).length;
-
-    document.getElementById('oCountAll').textContent = regs.length;
-    document.getElementById('oCountUnpaid').textContent = countUnpaid;
-    document.getElementById('oCountPaid').textContent = countPaid;
-    document.getElementById('oCountChecked').textContent = countChecked;
-    document.getElementById('oCountOpen').textContent = countOpen;
-
-    const term = state.ordersSearch.trim().toLowerCase();
-    const rows = regs.filter(r => {
-      const tkts = ticketsForReg(r.id);
-      const matchSearch = !term ||
-        (r.name || '').toLowerCase().includes(term) ||
-        (r.email || '').toLowerCase().includes(term) ||
-        (r.schoolClass || '').toLowerCase().includes(term) ||
-        (r.companions || []).some(c => (c.name || '').toLowerCase().includes(term) || (c.schoolClass || '').toLowerCase().includes(term)) ||
-        tkts.some(t => (t.name || '').toLowerCase().includes(term) || (t.ticketId || '').toLowerCase().includes(term));
-      if (!matchSearch) return false;
-      if (state.ordersFilter === 'unpaid') return !r.paid;
-      if (state.ordersFilter === 'paid') return !!r.paid;
-      if (state.ordersFilter === 'checkedin') return tkts.some(t => t.checkedIn);
-      if (state.ordersFilter === 'notcheckedin') return tkts.some(t => !t.checkedIn);
-      return true;
-    });
-
-    const tbody = document.getElementById('ordersTableBody');
-    const mob = document.getElementById('ordersMobileCards');
-
-    if (rows.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-dim);">Keine Bestellungen gefunden.</td></tr>';
-      mob.innerHTML = '<div class="empty-box">Keine Bestellungen gefunden.</div>';
-      return;
-    }
-
-    tbody.innerHTML = rows.map(r => {
-      const tkts = ticketsForReg(r.id);
-      const dueCents = tkts.filter(t => !t.paid).reduce((sum, t) => sum + Math.round(getTicketPrice(t.category) * 100), 0);
-      const donCents = parseMoneyCents(r.donation, 0);
-      const sal = (r.salutation === 'sie' || r.anrede === 'Sie') ? 'Sie' : 'Du';
-      const meta = [sal, categoryLabel(r.category)];
-      if (r.category === 'u18' && r.schoolClass) meta.push(`Kl. ${r.schoolClass}`);
-
-      const compHtml = (r.companions || []).length
-        ? r.companions.map(c => `<div>${escapeHtml(c.name)} <span style="color:var(--text-dim);">(${categoryLabel(c.category)}${c.category === 'u18' && c.schoolClass ? ' · Kl. ' + escapeHtml(c.schoolClass) : ''})</span></div>`).join('')
-        : '<span style="color:var(--text-muted);">—</span>';
-
-      const tktHtml = tkts.length
-        ? tkts.map(t => `<div style="margin-bottom:3px;">${escapeHtml(t.name)} · <span class="${t.checkedIn ? 'status-txt-ok' : ''}" style="color:${t.checkedIn ? 'var(--success)' : 'var(--text-dim)'};">${t.checkedIn ? 'Eingecheckt' : 'Offen'}</span></div>`).join('')
-        : '—';
-
-      const payHtml = r.paid
-        ? `<span class="status-txt-ok">Bezahlt</span>${donCents > 0 ? `<div style="font-size:11.5px; color:var(--warn);">+${formatCents(donCents)} Spende</div>` : ''}`
-        : `<span class="status-txt-err">Offen (${formatCents(dueCents)})</span>`;
-
-      return `
-        <tr>
-          <td>
-            <strong>${escapeHtml(r.name || '')}</strong>
-            <div style="font-size:11.5px; color:var(--text-dim);">${escapeHtml(meta.join(' · '))}</div>
-          </td>
-          <td style="font-size:12.5px;">${compHtml}</td>
-          <td style="font-size:12.5px;">${escapeHtml(r.email || '—')}</td>
-          <td style="font-size:12.5px;">${tktHtml}</td>
-          <td>${payHtml}</td>
-          <td style="font-size:11.5px; color:var(--text-dim);">
-            <div>Ang.: ${escapeHtml(formatDateTime(r.createdAt))}</div>
-            ${r.paid ? `<div>Bez.: ${escapeHtml(formatDateTime(r.paidAt || r.createdAt))}</div>` : ''}
-          </td>
-        </tr>
-      `;
-    }).join('');
-
-    mob.innerHTML = rows.map(r => {
-      const tkts = ticketsForReg(r.id);
-      const dueCents = tkts.filter(t => !t.paid).reduce((sum, t) => sum + Math.round(getTicketPrice(t.category) * 100), 0);
-      return `
-        <div class="mobile-card">
-          <div style="display:flex; justify-content:space-between; gap:8px;">
-            <strong>${escapeHtml(r.name || '')}</strong>
-            <span class="${r.paid ? 'status-txt-ok' : 'status-txt-err'}">${r.paid ? 'Bezahlt' : 'Offen (' + formatCents(dueCents) + ')'}</span>
-          </div>
-          <div style="font-size:12px; color:var(--text-dim); margin-top:3px;">${escapeHtml(r.email || '')} · ${tkts.length} Ticket(s)</div>
-          <div style="font-size:12px; margin-top:8px;">
-            ${tkts.map(t => `<div>${escapeHtml(t.name)} — ${t.checkedIn ? 'Eingecheckt' : 'Offen'}</div>`).join('')}
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function renderGuestList() {
-    const regs = state.guestData.registrations || [];
-    const tickets = state.guestData.tickets || [];
-    const regMap = new Map(regs.map(r => [r.id, r]));
-
-    const list = tickets.map(t => {
-      const reg = regMap.get(t.registrationId);
-      const isOrderer = reg && reg.name && t.name && t.name.trim().toLowerCase() === reg.name.trim().toLowerCase();
-      return {
-        name: t.name || 'Unbekannt',
-        email: reg?.email || '',
-        role: isOrderer ? 'Besteller' : (reg?.name ? `Begleitung von ${reg.name}` : 'Begleitung'),
-        category: t.category || reg?.category || 'u18',
-        schoolClass: t.schoolClass || (isOrderer && reg ? reg.schoolClass : ''),
-        paid: t.paid === true || Boolean(reg && reg.paid),
-        checkedIn: Boolean(t.checkedIn),
-        checkedInAt: t.checkedInAt,
-        ticketId: t.ticketId || t.id
-      };
-    });
-
-    document.getElementById('gCountAll').textContent = list.length;
-    document.getElementById('gCountOpen').textContent = list.filter(g => !g.checkedIn).length;
-    document.getElementById('gCountChecked').textContent = list.filter(g => g.checkedIn).length;
-    document.getElementById('gCountU18').textContent = list.filter(g => g.category === 'u18').length;
-    document.getElementById('gCountUe18').textContent = list.filter(g => g.category === 'ue18').length;
-    document.getElementById('gCountUnpaid').textContent = list.filter(g => !g.paid).length;
-
-    const term = state.guestSearch.trim().toLowerCase();
-    const filtered = list.filter(g => {
-      const m = !term ||
-        g.name.toLowerCase().includes(term) ||
-        g.role.toLowerCase().includes(term) ||
-        g.ticketId.toLowerCase().includes(term) ||
-        (g.schoolClass || '').toLowerCase().includes(term) ||
-        g.email.toLowerCase().includes(term);
-      if (!m) return false;
-      if (state.guestFilter === 'open') return !g.checkedIn;
-      if (state.guestFilter === 'checkedin') return g.checkedIn;
-      if (state.guestFilter === 'u18') return g.category === 'u18';
-      if (state.guestFilter === 'ue18') return g.category === 'ue18';
-      if (state.guestFilter === 'unpaid') return !g.paid;
-      return true;
-    }).sort((a, b) => a.name.localeCompare(b.name, 'de', { sensitivity: 'base' }));
-
-    const tbody = document.getElementById('guestListTableBody');
-    const mob = document.getElementById('guestListMobileCards');
-    if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-dim);">Keine Gäste gefunden.</td></tr>';
-      mob.innerHTML = '<div class="empty-box">Keine Gäste gefunden.</div>';
-      return;
-    }
-
-    tbody.innerHTML = filtered.map(g => {
-      const tStr = g.checkedIn && g.checkedInAt ? ` (${formatTimeOnly(g.checkedInAt)})` : '';
-      return `
-        <tr>
-          <td>
-            <strong>${escapeHtml(g.name)}</strong>
-            ${g.email ? `<div style="font-size:11.5px; color:var(--text-dim);">${escapeHtml(g.email)}</div>` : ''}
-          </td>
-          <td style="font-size:12.5px; color:var(--text-dim);">${escapeHtml(g.role)}</td>
-          <td>${categoryLabel(g.category)}${g.category === 'u18' && g.schoolClass ? ` · Kl. ${escapeHtml(g.schoolClass)}` : ''}</td>
-          <td><span class="${g.paid ? 'status-txt-ok' : 'status-txt-err'}">${g.paid ? 'Bezahlt' : 'Unbezahlt'}</span></td>
-          <td class="mono" style="font-size:12px; color:var(--accent);">${escapeHtml(g.ticketId)}</td>
-          <td><span style="color:${g.checkedIn ? 'var(--success)' : 'var(--text-dim)'}; font-weight:600;">${g.checkedIn ? 'Eingecheckt' + escapeHtml(tStr) : 'Noch offen'}</span></td>
-        </tr>
-      `;
-    }).join('');
-
-    mob.innerHTML = filtered.map(g => `
-      <div class="mobile-card">
-        <div style="display:flex; justify-content:space-between;">
-          <strong>${escapeHtml(g.name)}</strong>
-          <span class="${g.checkedIn ? 'status-txt-ok' : ''}">${g.checkedIn ? 'Eingecheckt' : 'Offen'}</span>
-        </div>
-        <div style="font-size:12px; color:var(--text-dim); margin-top:4px;">${escapeHtml(g.role)} · ${categoryLabel(g.category)} · ${g.paid ? 'Bezahlt' : 'Unbezahlt'}</div>
-        <div class="mono" style="font-size:11.5px; color:var(--accent); margin-top:4px;">${escapeHtml(g.ticketId)}</div>
-      </div>
-    `).join('');
-  }
-
-  function renderKassensturz() {
-    const regs = (state.guestData.registrations || []).filter(r => r.paid);
-    const now = new Date();
-    const yesterday = new Date(now);
-    yesterday.setDate(now.getDate() - 1);
-
-    const sameDay = (d1, d2) => d1 && d2 && d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();
-
-    const matched = regs.filter(r => {
-      const d = parseDateVal(r.paidAt || r.createdAt);
-      if (!d) return state.kassePeriod === 'all';
-      if (state.kassePeriod === 'today') return sameDay(d, now);
-      if (state.kassePeriod === 'yesterday') return sameDay(d, yesterday);
-      if (state.kassePeriod === 'last30') return (now.getTime() - d.getTime()) <= 30 * 60 * 1000;
-      return true;
-    }).sort((a, b) => (parseDateVal(b.paidAt || b.createdAt)?.getTime() || 0) - (parseDateVal(a.paidAt || a.createdAt)?.getTime() || 0));
-
-    let ticketCents = 0;
-    let donationCents = 0;
-    let u18 = 0;
-    let ue18 = 0;
-
-    const rowsHtml = matched.map(r => {
-      const tkts = ticketsForReg(r.id);
-      let rowTktCents = 0;
-      tkts.forEach(t => {
-        if (t.category === 'u18') u18++;
-        else ue18++;
-        const def = getTicketPrice(t.category);
-        const p = (t.price !== undefined && t.price !== null && t.price !== '') ? parseMoneyNumber(t.price, def) : def;
-        rowTktCents += Math.round(p * 100);
-      });
-      const don = parseMoneyCents(r.donation, 0);
-      ticketCents += rowTktCents;
-      donationCents += don;
-      return `
-        <tr>
-          <td class="mono" style="font-size:12px;">${escapeHtml(formatDateTime(r.paidAt || r.createdAt))}</td>
-          <td><strong>${escapeHtml(r.name || '')}</strong></td>
-          <td>${tkts.length} Ticket(s)</td>
-          <td>${don > 0 ? formatCents(don) : '—'}</td>
-          <td class="mono" style="font-weight:700; color:var(--warn);">${formatCents(rowTktCents + don)}</td>
-        </tr>
-      `;
-    }).join('');
-
-    const labels = {
-      today: 'Einnahmen Heute',
-      last30: 'Einnahmen (Letzte 30 Min.)',
-      yesterday: 'Einnahmen Gestern',
-      all: 'Einnahmen (Gesamter Vorverkauf)'
-    };
-    document.getElementById('kasseLabel').textContent = labels[state.kassePeriod] || 'Einnahmen';
-    document.getElementById('kasseTotal').textContent = formatCents(ticketCents + donationCents);
-    document.getElementById('kasseBreakdown').textContent = `${u18 + ue18} Tickets (${u18}× U18 · ${ue18}× Ü18)`;
-    document.getElementById('kasseTicketAmount').textContent = formatCents(ticketCents);
-    document.getElementById('kasseOrderCount').textContent = `${matched.length} Bestellungen bezahlt`;
-    document.getElementById('kasseDonationAmount').textContent = formatCents(donationCents);
-    document.getElementById('kassePeriodSummary').textContent = `${matched.length} Zahlungen`;
-    document.getElementById('kasseTableBody').innerHTML = rowsHtml || '<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--text-dim);">Keine Barzahlungen im gewählten Zeitraum.</td></tr>';
-  }
-
-  function destroyChart(key) {
-    if (state.charts[key]) {
-      state.charts[key].destroy();
-      state.charts[key] = null;
-    }
-  }
-
-  function renderInsightsCharts() {
-    const regs = state.guestData.registrations || [];
-    const tickets = state.guestData.tickets || [];
-    const vorab = state.guestData.vorabstimmung || [];
-    const rev = calculateRevenueStats();
-    const cap = Number(state.guestData?.settings?.pricing?.capacity || 250) || 250;
-
-    const totalTickets = tickets.length;
-    const paidTickets = rev.u18PaidCount + rev.ue18PaidCount;
-    const openTickets = Math.max(0, totalTickets - paidTickets);
-    const payRate = totalTickets > 0 ? Math.round((paidTickets / totalTickets) * 100) : 0;
-    const capPct = Math.round((totalTickets / cap) * 100);
-    const pageviews = vorab.filter(v => v.type === 'pageview').length;
-
-    document.getElementById('insCapacityVal').textContent = `${totalTickets} / ${cap}`;
-    document.getElementById('insCapacitySub').textContent = `${capPct}% der Hallenkapazität belegt`;
-    document.getElementById('insPayRate').textContent = `${payRate}%`;
-    document.getElementById('insPayRateSub').textContent = `${paidTickets} von ${totalTickets} Tickets bezahlt`;
-    document.getElementById('insDonations').textContent = formatCents(rev.actualDonationCents);
-    document.getElementById('insDonationsSub').textContent = `Erwartet: ${formatCents(rev.projectedDonationCents)}`;
-    document.getElementById('insPageviews').textContent = pageviews;
-
-    if (typeof Chart === 'undefined') return;
-
-    // 1. Anmeldungen pro Tag
-    const byDay = {};
-    regs.forEach(r => {
-      const d = parseDateVal(r.createdAt);
-      if (!d) return;
-      const k = d.toISOString().slice(0, 10);
-      byDay[k] = (byDay[k] || 0) + 1;
-    });
-    const days = Object.keys(byDay).sort();
-    destroyChart('daily');
-    state.charts.daily = new Chart(document.getElementById('chartDailyOrders'), {
-      type: 'line',
-      data: {
-        labels: days.map(k => k.slice(8, 10) + '.' + k.slice(5, 7) + '.'),
-        datasets: [{
-          label: 'Bestellungen',
-          data: days.map(k => byDay[k]),
-          borderColor: '#8fb4ff',
-          backgroundColor: 'rgba(143,180,255,0.18)',
-          fill: true,
-          tension: 0.35
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-          y: { beginAtZero: true, ticks: { color: '#9aa7c2', precision: 0 }, grid: { color: 'rgba(255,255,255,0.06)' } },
-          x: { ticks: { color: '#9aa7c2' }, grid: { display: false } }
-        }
-      }
-    });
-
-    // 2. Klassenverteilung
-    const clsMap = {};
-    tickets.forEach(t => {
-      const reg = regs.find(r => r.id === t.registrationId);
-      const rawCls = t.schoolClass || (reg && t.name === reg.name ? reg.schoolClass : '');
-      const label = rawCls ? `Kl. ${rawCls}` : 'Ohne Angabe / Extern';
-      clsMap[label] = (clsMap[label] || 0) + 1;
-    });
-    const clsKeys = Object.keys(clsMap).sort();
-    destroyChart('classes');
-    state.charts.classes = new Chart(document.getElementById('chartClasses'), {
-      type: 'bar',
-      data: {
-        labels: clsKeys,
-        datasets: [{
-          label: 'Gäste',
-          data: clsKeys.map(k => clsMap[k]),
-          backgroundColor: '#8fb4ff',
-          borderRadius: 5
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-          y: { beginAtZero: true, ticks: { color: '#9aa7c2', precision: 0 }, grid: { color: 'rgba(255,255,255,0.06)' } },
-          x: { ticks: { color: '#9aa7c2' }, grid: { display: false } }
-        }
-      }
-    });
-
-    // 3. Altersgruppen
-    destroyChart('age');
-    state.charts.age = new Chart(document.getElementById('chartAgeSplit'), {
-      type: 'doughnut',
-      data: {
-        labels: ['U18', 'Ü18'],
-        datasets: [{ data: [rev.u18Count, rev.ue18Count], backgroundColor: ['#8fb4ff', '#7fe0a8'], borderColor: '#11192d', borderWidth: 2 }]
-      },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#eef2fb' } } }, cutout: '62%' }
-    });
-
-    // 4. Bezahlstatus
-    destroyChart('pay');
-    state.charts.pay = new Chart(document.getElementById('chartPayStatus'), {
-      type: 'doughnut',
-      data: {
-        labels: ['Bezahlt', 'Offen'],
-        datasets: [{ data: [paidTickets, openTickets], backgroundColor: ['#7fe0a8', '#ffd27f'], borderColor: '#11192d', borderWidth: 2 }]
-      },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#eef2fb' } } }, cutout: '62%' }
-    });
-  }
-
-  function renderRatings() {
-    const valid = (state.guestData.ratings || []).filter(r =>
-      r && r.context !== 'vorabstimmung' && r.type !== 'vorabstimmung' && r.type !== 'pageview' && Number(r.rating || r.stars || 0) > 0
-    );
-    const counts = [0, 0, 0, 0, 0];
-    let sum = 0;
-    valid.forEach(r => {
-      const val = Math.max(1, Math.min(5, Math.round(Number(r.rating || r.stars || 0))));
-      counts[val - 1]++;
-      sum += val;
-    });
-    document.getElementById('ratCount').textContent = valid.length;
-    document.getElementById('ratAvg').textContent = valid.length > 0 ? (sum / valid.length).toFixed(1).replace('.', ',') : '–';
-
-    const listEl = document.getElementById('ratingsList');
-    const comments = valid.filter(r => r.comment && String(r.comment).trim());
-    listEl.innerHTML = comments.length
-      ? comments.map(r => `
-          <div style="padding:10px; border:1px solid var(--border); border-radius:8px; background:rgba(255,255,255,0.02);">
-            <div style="font-size:12px; color:var(--warn); font-weight:700;">${Number(r.rating || r.stars || 0)} / 5 Sterne</div>
-            <div style="font-size:13px; margin-top:4px;">${escapeHtml(r.comment)}</div>
-          </div>
-        `).join('')
-      : '<div style="color:var(--text-dim); font-size:13px;">Noch keine Kommentare vorhanden.</div>';
-
-    if (typeof Chart !== 'undefined') {
-      destroyChart('ratings');
-      state.charts.ratings = new Chart(document.getElementById('chartRatings'), {
-        type: 'bar',
-        data: {
-          labels: ['1 ★', '2 ★', '3 ★', '4 ★', '5 ★'],
-          datasets: [{ data: counts, backgroundColor: '#ffd27f', borderRadius: 5 }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            y: { beginAtZero: true, ticks: { color: '#9aa7c2', precision: 0 }, grid: { color: 'rgba(255,255,255,0.06)' } },
-            x: { ticks: { color: '#9aa7c2' }, grid: { display: false } }
-          }
-        }
-      });
-    }
-  }
-
-  // Sub-Tab Listeners
-  document.querySelectorAll('[data-guest-subtab]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const target = btn.dataset.guestSubtab;
-      state.guestSubTab = target;
-      document.querySelectorAll('[data-guest-subtab]').forEach(b => b.classList.toggle('active', b.dataset.guestSubtab === target));
-      document.querySelectorAll('[data-guest-panel]').forEach(p => { p.style.display = p.dataset.guestPanel === target ? 'block' : 'none'; });
-      if (target === 'insights') renderInsightsCharts();
-      if (target === 'ratings') renderRatings();
-      if (target === 'kassensturz') renderKassensturz();
-    });
-  });
-
-  document.getElementById('ordersSearchInput').addEventListener('input', (e) => {
-    state.ordersSearch = e.target.value;
-    renderOrders();
-  });
-  document.querySelectorAll('[data-orders-filter]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.ordersFilter = btn.dataset.ordersFilter;
-      document.querySelectorAll('[data-orders-filter]').forEach(b => b.classList.toggle('active', b.dataset.ordersFilter === state.ordersFilter));
-      renderOrders();
-    });
-  });
-
-  document.getElementById('guestSearchInput').addEventListener('input', (e) => {
-    state.guestSearch = e.target.value;
-    renderGuestList();
-  });
-  document.querySelectorAll('[data-glist-filter]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.guestFilter = btn.dataset.glistFilter;
-      document.querySelectorAll('[data-glist-filter]').forEach(b => b.classList.toggle('active', b.dataset.glistFilter === state.guestFilter));
-      renderGuestList();
-    });
-  });
-
-  document.querySelectorAll('[data-kasse-period]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.kassePeriod = btn.dataset.kassePeriod;
-      document.querySelectorAll('[data-kasse-period]').forEach(b => b.classList.toggle('active', b.dataset.kassePeriod === state.kassePeriod));
-      renderKassensturz();
-    });
-  });
-
-  document.getElementById('guestExportCsvBtn').addEventListener('click', () => {
-    const regs = state.guestData.registrations || [];
-    const header = ['Besteller', 'Anrede', 'Kategorie', 'Klasse', 'Begleitungen', 'E-Mail', 'Tickets', 'Bezahlt', 'Spende (€)', 'Angemeldet'];
-    const rows = regs.map(r => {
-      const tkts = ticketsForReg(r.id);
-      return [
-        r.name || '',
-        r.salutation === 'sie' ? 'Sie' : 'Du',
-        categoryLabel(r.category),
-        r.schoolClass || '',
-        (r.companions || []).map(c => `${c.name} (${categoryLabel(c.category)})`).join('; '),
-        r.email || '',
-        tkts.length,
-        r.paid ? 'ja' : 'nein',
-        parseMoneyNumber(r.donation, 0).toFixed(2).replace('.', ','),
-        formatDateTime(r.createdAt)
-      ];
-    });
-    const csv = [header, ...rows].map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'winterball-bestellungen.csv';
-    a.click();
-    URL.revokeObjectURL(url);
-  });
-
-  document.getElementById('guestPrintBtn').addEventListener('click', () => window.print());
-
-  function renderAll() {
-    renderLists();
-    renderMembers();
-    renderGuestKpis();
-    renderOrders();
-    renderGuestList();
-    renderKassensturz();
-    if (state.mainTab === 'guests' && state.guestSubTab === 'insights') renderInsightsCharts();
-    if (state.mainTab === 'guests' && state.guestSubTab === 'ratings') renderRatings();
-  }
-
   checkAuthStatus();
-})();
 </script>
 </body>
 </html>

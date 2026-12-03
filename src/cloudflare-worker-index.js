@@ -31,7 +31,7 @@ function corsHeaders() {
   return {
     "Access-Control-Allow-Origin": allowOrigin,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Admin-Token",
     "Vary": "Origin",
   };
 }
@@ -1154,25 +1154,114 @@ async function firestoreDeleteDoc(collectionName, docId, accessToken) {
   }
 }
 
+const PLANUNG_ADMIN_EMAILS = new Set([
+  "admin@winterball27.de",
+  "charlotte@winterball27.de",
+  "gruenbergel2019@gymwilsdruff.lernsax.de",
+  "lenny.koellner@gmail.com",
+  "pauline@winterball27.de",
+]);
+
+const PLANUNG_ADMIN_UIDS = new Set([
+  "ylF8dIY0PXgl9Zellmj5APIUTzn2",
+]);
+
+async function requirePlanungAdmin(request) {
+  const rawHeader = request.headers.get("X-Admin-Token") || "";
+  const idToken = rawHeader.startsWith("Bearer ") ? rawHeader.slice(7).trim() : rawHeader.trim();
+  if (!idToken) {
+    const err = new Error("Nur Admins dürfen Listen erstellen oder bearbeiten.");
+    err.statusCode = 403;
+    throw err;
+  }
+  await verifyFirebaseIdToken(idToken, FIREBASE_PROJECT_ID);
+  const parts = idToken.split(".");
+  if (parts.length !== 3) {
+    const err = new Error("Ungültiger Admin-Token.");
+    err.statusCode = 403;
+    throw err;
+  }
+  const claims = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[1])));
+  const email = String(claims?.email || "").trim().toLowerCase();
+  const uid = String(claims?.user_id || claims?.sub || "").trim();
+  if (!PLANUNG_ADMIN_EMAILS.has(email) && !PLANUNG_ADMIN_UIDS.has(uid)) {
+    const err = new Error("Dieser Account hat keine Admin-Berechtigung.");
+    err.statusCode = 403;
+    throw err;
+  }
+  return { email, uid };
+}
+
+async function firestoreBatchWriteDocs(collectionName, entries, accessToken) {
+  if (!entries || entries.length === 0) return;
+  const commitUrl = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents:commit`;
+  for (let i = 0; i < entries.length; i += 400) {
+    const chunk = entries.slice(i, i + 400);
+    const writes = chunk.map(({ id, data }) => {
+      const cleanData = { ...data };
+      delete cleanData.id;
+      return {
+        update: {
+          name: `projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/${collectionName}/${id}`,
+          fields: toFirestoreFields(cleanData),
+        },
+      };
+    });
+    const res = await fetch(commitUrl, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ writes }),
+    });
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      throw new Error(`Firestore batchWrite ${collectionName} Fehler (${res.status}): ${errText}`);
+    }
+  }
+}
+
 async function ensureDefaultPlanungMembers(accessToken) {
   const existing = await firestoreListCollection("planning_members", accessToken);
-  if (existing.length > 0) return existing;
+  const existingKeys = new Set();
+  existing.forEach(m => {
+    if (m.id) existingKeys.add(String(m.id).toLowerCase());
+    if (m.email) existingKeys.add(String(m.email).toLowerCase());
+    const fn = String(m.fullName || `${m.firstName || ""} ${m.lastName || ""}`.trim()).toLowerCase();
+    if (fn) existingKeys.add(fn);
+  });
+
   const nowIso = new Date().toISOString();
-  const created = [];
+  const toCreate = [];
   for (let i = 0; i < DEFAULT_PLANUNG_MEMBERS.length; i++) {
     const m = DEFAULT_PLANUNG_MEMBERS[i];
     const id = String(m.email.split("@")[0] || `member_${i}`).replace(/[^a-z0-9_-]/gi, "_");
-    const docData = {
-      firstName: m.firstName,
-      lastName: m.lastName,
-      fullName: `${m.firstName} ${m.lastName}`.trim(),
-      email: m.email,
-      createdAt: nowIso,
-    };
-    const saved = await firestoreSaveDoc("planning_members", id, docData, accessToken);
-    if (saved) created.push(saved);
+    const fullName = `${m.firstName} ${m.lastName}`.trim();
+    if (
+      existingKeys.has(id.toLowerCase()) ||
+      existingKeys.has(m.email.toLowerCase()) ||
+      existingKeys.has(fullName.toLowerCase())
+    ) {
+      continue;
+    }
+    toCreate.push({
+      id,
+      data: {
+        firstName: m.firstName,
+        lastName: m.lastName,
+        fullName,
+        email: m.email,
+        createdAt: nowIso,
+      },
+    });
   }
-  return created;
+
+  if (toCreate.length > 0) {
+    await firestoreBatchWriteDocs("planning_members", toCreate, accessToken);
+    return [...existing, ...toCreate.map(e => ({ id: e.id, ...e.data }))];
+  }
+  return existing;
 }
 
 function sanitizePlanningListPayload(raw = {}, existingCreatedAt = null) {
@@ -1296,33 +1385,55 @@ export default {
       }
     }
 
+    if (url.pathname === "/planung/admin-verify" && request.method === "GET") {
+      try {
+        await requirePlanungAuth(request, env);
+        const adminInfo = await requirePlanungAdmin(request);
+        return json({ isAdmin: true, email: adminInfo.email });
+      } catch (err) {
+        return json({ isAdmin: false, error: err?.message || "Keine Admin-Berechtigung" }, err?.statusCode || 403);
+      }
+    }
+
     if (url.pathname === "/planung/bootstrap" && request.method === "GET") {
       try {
         await requirePlanungAuth(request, env);
         const accessToken = await requireServiceAccountToken(env);
 
-        const [
-          members,
-          lists,
-          registrations,
-          tickets,
-          settingsDocs,
-          ratings,
-          vorabstimmung,
-        ] = await Promise.all([
+        const [rawMembers, rawLists] = await Promise.all([
           ensureDefaultPlanungMembers(accessToken),
           firestoreListCollection("planning_lists", accessToken),
-          firestoreListCollection("registrations", accessToken),
-          firestoreListCollection("tickets", accessToken),
-          firestoreListCollection("settings", accessToken),
-          firestoreListCollection("ratings", accessToken),
-          firestoreListCollection("vorabstimmung", accessToken),
         ]);
 
-        const settingsMap = {};
-        settingsDocs.forEach(d => {
-          if (d && d.id) settingsMap[d.id] = d;
-        });
+        // Nur Namen zurückgeben (keine LernSax-E-Mail-Adressen an Clients)
+        const members = rawMembers.map(m => ({
+          id: m.id,
+          firstName: m.firstName || "",
+          lastName: m.lastName || "",
+          fullName: m.fullName || `${m.firstName || ""} ${m.lastName || ""}`.trim(),
+          createdAt: m.createdAt || "",
+        }));
+
+        const lists = rawLists.map(l => ({
+          ...l,
+          sections: Array.isArray(l.sections)
+            ? l.sections.map(sec => ({
+                ...sec,
+                rows: Array.isArray(sec.rows)
+                  ? sec.rows.map(r => ({
+                      ...r,
+                      signups: Array.isArray(r.signups)
+                        ? r.signups.map(s => ({
+                            memberId: s.memberId || "",
+                            name: s.name || "",
+                            signedAt: s.signedAt || "",
+                          }))
+                        : [],
+                    }))
+                  : [],
+              }))
+            : [],
+        }));
 
         members.sort((a, b) => String(a.lastName || "").localeCompare(String(b.lastName || ""), "de", { sensitivity: "base" }) || String(a.firstName || "").localeCompare(String(b.firstName || ""), "de", { sensitivity: "base" }));
         lists.sort((a, b) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")));
@@ -1330,13 +1441,6 @@ export default {
         return json({
           members,
           lists,
-          guestData: {
-            registrations,
-            tickets,
-            settings: settingsMap,
-            ratings,
-            vorabstimmung,
-          },
           generatedAt: new Date().toISOString(),
         });
       } catch (err) {
@@ -1350,6 +1454,7 @@ export default {
     if (url.pathname === "/planung/lists/save" && request.method === "POST") {
       try {
         await requirePlanungAuth(request, env);
+        await requirePlanungAdmin(request);
         const accessToken = await requireServiceAccountToken(env);
         const payload = await request.json();
 
@@ -1368,7 +1473,7 @@ export default {
       } catch (err) {
         console.error("planung/lists/save error:", err);
         const msg = err?.message || "";
-        const status = (msg.includes("eingeloggt") || msg.includes("Token") || msg.includes("Sitzung")) ? 401 : 500;
+        const status = err?.statusCode || ((msg.includes("eingeloggt") || msg.includes("Token") || msg.includes("Sitzung")) ? 401 : 500);
         return json({ error: msg || "Liste konnte nicht gespeichert werden" }, status);
       }
     }
@@ -1376,6 +1481,7 @@ export default {
     if (url.pathname === "/planung/lists/delete" && request.method === "POST") {
       try {
         await requirePlanungAuth(request, env);
+        await requirePlanungAdmin(request);
         const accessToken = await requireServiceAccountToken(env);
         const payload = await request.json();
         const listId = String(payload?.listId || "").replace(/[^a-zA-Z0-9_-]/g, "");
@@ -1385,7 +1491,7 @@ export default {
       } catch (err) {
         console.error("planung/lists/delete error:", err);
         const msg = err?.message || "";
-        const status = (msg.includes("eingeloggt") || msg.includes("Token") || msg.includes("Sitzung")) ? 401 : 500;
+        const status = err?.statusCode || ((msg.includes("eingeloggt") || msg.includes("Token") || msg.includes("Sitzung")) ? 401 : 500);
         return json({ error: msg || "Löschen fehlgeschlagen" }, status);
       }
     }
@@ -1401,7 +1507,6 @@ export default {
         const rowId = String(payload?.rowId || "").trim();
         const action = payload?.action === "leave" ? "leave" : "join";
         const memberName = String(payload?.member?.name || "").trim().slice(0, 120);
-        const memberEmail = String(payload?.member?.email || "").trim().toLowerCase().slice(0, 254);
         const memberId = String(payload?.member?.id || "").trim().slice(0, 80);
 
         if (!listId || !sectionId || !rowId || !memberName) {
@@ -1424,7 +1529,6 @@ export default {
 
           const signups = Array.isArray(row.signups) ? [...row.signups] : [];
           const matchIdx = signups.findIndex(s =>
-            (memberEmail && s.email && s.email.toLowerCase() === memberEmail) ||
             (memberId && s.memberId && s.memberId === memberId) ||
             (String(s.name || "").trim().toLowerCase() === memberName.toLowerCase())
           );
@@ -1440,7 +1544,6 @@ export default {
             signups.push({
               memberId,
               name: memberName,
-              email: memberEmail,
               signedAt: new Date().toISOString(),
             });
           } else {
@@ -1475,23 +1578,22 @@ export default {
     if (url.pathname === "/planung/members/save" && request.method === "POST") {
       try {
         await requirePlanungAuth(request, env);
+        await requirePlanungAdmin(request);
         const accessToken = await requireServiceAccountToken(env);
         const payload = await request.json();
 
         const firstName = String(payload?.firstName || "").trim().slice(0, 80);
         const lastName = String(payload?.lastName || "").trim().slice(0, 80);
-        const email = String(payload?.email || "").trim().toLowerCase().slice(0, 254);
         if (!firstName || !lastName) {
           return json({ error: "Vorname und Nachname sind erforderlich." }, 400);
         }
-        const id = String(payload?.id || (email ? email.split("@")[0] : `m_${Date.now()}`))
+        const id = String(payload?.id || `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`)
           .replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 64);
 
         const memberData = {
           firstName,
           lastName,
           fullName: `${firstName} ${lastName}`.trim(),
-          email,
           createdAt: String(payload?.createdAt || new Date().toISOString()).slice(0, 40),
         };
         const saved = await firestoreSaveDoc("planning_members", id, memberData, accessToken);
@@ -1499,7 +1601,7 @@ export default {
       } catch (err) {
         console.error("planung/members/save error:", err);
         const msg = err?.message || "";
-        const status = (msg.includes("eingeloggt") || msg.includes("Token") || msg.includes("Sitzung")) ? 401 : 500;
+        const status = err?.statusCode || ((msg.includes("eingeloggt") || msg.includes("Token") || msg.includes("Sitzung")) ? 401 : 500);
         return json({ error: msg || "Mitglied konnte nicht gespeichert werden" }, status);
       }
     }
@@ -1507,6 +1609,7 @@ export default {
     if (url.pathname === "/planung/members/delete" && request.method === "POST") {
       try {
         await requirePlanungAuth(request, env);
+        await requirePlanungAdmin(request);
         const accessToken = await requireServiceAccountToken(env);
         const payload = await request.json();
         const memberId = String(payload?.memberId || "").replace(/[^a-zA-Z0-9_-]/g, "");
@@ -1516,7 +1619,7 @@ export default {
       } catch (err) {
         console.error("planung/members/delete error:", err);
         const msg = err?.message || "";
-        const status = (msg.includes("eingeloggt") || msg.includes("Token") || msg.includes("Sitzung")) ? 401 : 500;
+        const status = err?.statusCode || ((msg.includes("eingeloggt") || msg.includes("Token") || msg.includes("Sitzung")) ? 401 : 500);
         return json({ error: msg || "Löschen fehlgeschlagen" }, status);
       }
     }
