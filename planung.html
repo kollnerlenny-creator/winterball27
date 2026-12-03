@@ -601,7 +601,8 @@
     padding: 8px 10px;
   }
 
-  .admin-only {
+  .admin-only,
+  .admin-only-block {
     display: none;
   }
 
@@ -611,6 +612,118 @@
 
   body.is-admin .admin-only-block {
     display: block;
+  }
+
+  /* ---------- Mini-Buttons & Admin Overview ---------- */
+  .list-quick-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .mini-list-btn {
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-dim);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 260px;
+    white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+
+  .mini-list-btn:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .mini-list-btn.active {
+    background: var(--accent-bg);
+    border-color: rgba(143, 180, 255, 0.45);
+    color: var(--accent);
+  }
+
+  .mini-list-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mini-list-sub {
+    color: var(--text-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .mini-list-btn.active .mini-list-sub {
+    color: var(--accent);
+    opacity: 0.85;
+  }
+
+  .admin-overview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .unassigned-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .unassigned-btn {
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .unassigned-btn:hover {
+    border-color: rgba(143, 180, 255, 0.45);
+    background: var(--accent-bg);
+    color: var(--accent);
+  }
+
+  .conflict-note {
+    margin-top: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--warn);
+  }
+
+  .btn-warn {
+    background: var(--warn-bg);
+    border-color: rgba(255, 210, 127, 0.4);
+    color: var(--warn);
+  }
+
+  .btn-warn:hover:not(:disabled) {
+    background: rgba(255, 210, 127, 0.22);
+  }
+
+  .date-preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
   }
 
   /* ---------- Modals ---------- */
@@ -746,6 +859,423 @@
     .editor-row { grid-template-columns: 1fr 1fr; }
   }
 
+  @media (max-width: 760px) {
+    .app-shell {
+      padding: 10px 10px 40px;
+    }
+
+    .topbar {
+      position: static;
+      padding: 10px 12px;
+      gap: 10px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+    }
+
+    .brand-zone {
+      width: 100%;
+      gap: 9px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      font-size: 12px;
+    }
+
+    .brand-title {
+      font-size: 14px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+    }
+
+    .nav-tabs {
+      order: 3;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .nav-tab {
+      justify-content: center;
+      padding: 8px 6px;
+      font-size: 12.5px;
+      min-height: 38px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .utility-zone {
+      order: 2;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .identity-select {
+      grid-column: 1 / -1;
+      max-width: none;
+      width: 100%;
+      min-height: 40px;
+      font-size: 14px;
+    }
+
+    .utility-zone .btn-sm {
+      width: 100%;
+      min-height: 36px;
+      padding: 6px 6px;
+      font-size: 11.5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .section-head {
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .section-head h1 {
+      font-size: 18px;
+    }
+
+    .section-head p {
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .section-head > div:last-child {
+      width: 100%;
+    }
+
+    .section-head .admin-only {
+      flex: 1 1 auto;
+      min-height: 38px;
+      font-size: 12px;
+    }
+
+    .toolbar {
+      padding: 10px;
+      gap: 8px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+    }
+
+    .search-wrap {
+      max-width: none;
+      flex: 1 1 100%;
+    }
+
+    .search-input {
+      font-size: 14px;
+      min-height: 38px;
+    }
+
+    .filter-bar {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .filter-chip {
+      text-align: center;
+      padding: 7px 4px;
+      font-size: 11.5px;
+      min-height: 36px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .list-quick-nav {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+      margin-bottom: 10px;
+    }
+
+    .list-quick-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mini-list-btn {
+      flex-shrink: 0;
+      min-height: 34px;
+      padding: 5px 10px;
+      max-width: 200px;
+    }
+
+    .panel {
+      padding: 11px 12px;
+      border-radius: 12px;
+    }
+
+    .unassigned-grid {
+      max-height: 148px;
+      overflow-y: auto;
+      margin-top: 8px;
+      gap: 5px;
+    }
+
+    .unassigned-btn {
+      font-size: 11.5px;
+      padding: 5px 8px;
+    }
+
+    .list-stack {
+      gap: 12px;
+    }
+
+    .plan-card {
+      border-radius: 12px;
+    }
+
+    .plan-card-head {
+      padding: 12px;
+      gap: 8px;
+    }
+
+    .plan-title {
+      font-size: 16px;
+    }
+
+    .plan-meta {
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+
+    .plan-section {
+      padding: 12px;
+    }
+
+    .plan-section-heading {
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    /* Shift rows become zero-scroll stacked mobile cards */
+    .shift-table thead {
+      display: none;
+    }
+
+    .shift-table,
+    .shift-table tbody {
+      display: block;
+      width: 100%;
+    }
+
+    .shift-table tbody {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .shift-table tbody tr:not(.empty-table-row) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "task cap"
+        "time area"
+        "signups signups"
+        "actions actions";
+      gap: 5px 10px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+    }
+
+    .shift-table tbody tr:not(.empty-table-row):hover td {
+      background: transparent;
+    }
+
+    .shift-table tbody tr:not(.empty-table-row) td {
+      display: block;
+      padding: 0;
+      border: none;
+      white-space: normal !important;
+      min-width: 0;
+    }
+
+    .shift-table td.col-task {
+      grid-area: task;
+      font-size: 13.5px;
+      line-height: 1.3;
+    }
+
+    .shift-table td.col-cap {
+      grid-area: cap;
+      text-align: right;
+    }
+
+    .shift-table td.col-cap .cap-bar {
+      width: 52px;
+      margin-left: auto;
+    }
+
+    .shift-table td.col-time {
+      grid-area: time;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .shift-table td.col-area {
+      grid-area: area;
+      font-size: 12px;
+      text-align: right;
+      color: var(--text-dim);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .shift-table td.col-signups {
+      grid-area: signups;
+      padding-top: 3px;
+    }
+
+    .shift-table td.col-actions {
+      grid-area: actions;
+      display: grid !important;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      padding-top: 7px;
+      margin-top: 2px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      text-align: left !important;
+    }
+
+    .shift-table td.col-actions .btn {
+      min-height: 38px;
+      font-size: 12.5px;
+      justify-content: center;
+    }
+
+    /* Members rows become zero-scroll stacked mobile cards */
+    .members-table thead {
+      display: none;
+    }
+
+    .members-table,
+    .members-table tbody {
+      display: block;
+      width: 100%;
+    }
+
+    .members-table tbody {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .members-table tbody tr:not(.empty-table-row) {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas:
+        "first last"
+        "shifts shifts"
+        "actions actions";
+      gap: 6px 6px;
+      align-items: center;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+    }
+
+    .members-table tbody tr:not(.empty-table-row):hover td {
+      background: transparent;
+    }
+
+    .members-table tbody tr:not(.empty-table-row) td {
+      display: block;
+      padding: 0;
+      border: none;
+      white-space: normal !important;
+      min-width: 0;
+    }
+
+    .members-table td.col-first {
+      grid-area: first;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .members-table td.col-last {
+      grid-area: last;
+      font-size: 14px;
+    }
+
+    .members-table td.col-shifts {
+      grid-area: shifts;
+      padding-top: 2px;
+    }
+
+    .members-table td.col-actions {
+      grid-area: actions;
+      display: flex !important;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      margin-top: 2px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .members-table td.col-actions .btn-sm {
+      min-height: 34px;
+      padding: 5px 9px;
+    }
+
+    /* Free tables compact on mobile */
+    .free-table th,
+    .free-table td {
+      padding: 8px 8px;
+      font-size: 12px;
+    }
+
+    /* Modals & Editor mobile polish */
+    .modal-backdrop {
+      padding: 8px;
+      align-items: flex-end;
+    }
+
+    .modal-box {
+      padding: 16px 14px;
+      max-height: 92vh;
+      border-radius: 16px 16px 12px 12px;
+    }
+
+    .input,
+    .code-input {
+      font-size: 16px;
+    }
+
+    .editor-row {
+      grid-template-columns: 1fr 1fr;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+    }
+
+    .editor-row [data-r-field="task"],
+    .editor-row [data-r-field="area"] {
+      grid-column: 1 / -1;
+    }
+
+    .toast {
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      text-align: center;
+    }
+  }
+
   @media print {
     body { background: #fff !important; color: #000 !important; }
     .topbar, .toolbar, .plan-actions, .gate-wrap { display: none !important; }
@@ -832,6 +1362,10 @@
         </div>
       </div>
 
+      <div id="adminOverviewPanel" class="panel admin-only-block" style="margin-bottom:16px;"></div>
+
+      <div id="listQuickNav" class="list-quick-nav" style="display:none;"></div>
+
       <div class="list-stack" id="listsContainer"></div>
     </section>
 
@@ -861,7 +1395,7 @@
 
       <div class="panel">
         <div class="table-scroll">
-          <table class="data-table">
+          <table class="data-table members-table">
             <thead>
               <tr>
                 <th>Nachname</th>
@@ -927,9 +1461,21 @@
             </select>
           </div>
         </div>
-        <div style="margin-top:12px;">
-          <label class="field-label" for="editListSubtitle">Beschreibung / Untertitel (optional)</label>
-          <input type="text" class="input" id="editListSubtitle" placeholder="z. B. Bitte jeder für mindestens 1 Schicht eintragen.">
+        <div class="grid-2" style="margin-top:12px;">
+          <div>
+            <label class="field-label" for="editListDate">Datum / Bezugstag (für Überschneidungs-Prüfung)</label>
+            <input type="date" class="input mono" id="editListDate">
+            <div class="date-preset-row">
+              <button type="button" class="filter-chip" data-date-preset="2027-01-29">29.01. Aufbau</button>
+              <button type="button" class="filter-chip" data-date-preset="2027-01-30">30.01. Ballabend</button>
+              <button type="button" class="filter-chip" data-date-preset="2027-01-31">31.01. Abbau</button>
+              <button type="button" class="filter-chip" data-date-preset="">Kein Tag</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="editListSubtitle">Beschreibung / Untertitel (optional)</label>
+            <input type="text" class="input" id="editListSubtitle" placeholder="z. B. Bitte jeder für mindestens 1 Schicht eintragen.">
+          </div>
         </div>
 
         <!-- Shift Builder -->
@@ -975,6 +1521,7 @@
       <p style="margin:0 0 12px; font-size:13px; color:var(--text-dim);" id="assignShiftInfo"></p>
       <label class="field-label" for="assignMemberSelect">Mitglied auswählen</label>
       <select class="input" id="assignMemberSelect"></select>
+      <div class="error-banner" id="assignConflictError"></div>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px;">
         <button type="button" class="btn" id="assignCancelBtn">Abbrechen</button>
         <button type="button" class="btn btn-primary" id="assignConfirmBtn">Eintragen</button>
@@ -1042,6 +1589,8 @@
     isAdmin: false,
     adminEmail: '',
     mainTab: 'lists',
+    selectedListId: '',
+    adminOverviewCollapsed: false,
     listSearch: '',
     listFilter: 'all',
     memberSearch: '',
@@ -1134,6 +1683,7 @@
         btn.classList.remove('btn-success');
       }
     }
+    if (typeof renderAdminOverview === 'function') renderAdminOverview();
   }
 
   async function verifyAdminSession() {
@@ -1381,7 +1931,155 @@
     );
   }
 
+  function normalizeIsoDate(raw) {
+    const s = String(raw || '').trim().slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+  }
+
+  function formatDeDate(isoDate) {
+    const d = normalizeIsoDate(isoDate);
+    if (!d) return '';
+    const [y, m, day] = d.split('-');
+    return `${day}.${m}.${y}`;
+  }
+
+  function formatShortDeDate(isoDate) {
+    const d = normalizeIsoDate(isoDate);
+    if (!d) return '';
+    const [, m, day] = d.split('-');
+    return `${day}.${m}.`;
+  }
+
+  function getShiftIntervalAbsClient(dateStr, timeFrom, timeTo) {
+    const s = parseTimeMins(timeFrom);
+    let e = parseTimeMins(timeTo);
+    if (s === null || e === null) return null;
+    if (e <= s) e += 1440;
+    const d = normalizeIsoDate(dateStr);
+    const dayOffset = d ? Math.floor(Date.parse(`${d}T00:00:00Z`) / 86400000) * 1440 : null;
+    return { date: d, dayOffset, start: (dayOffset ?? 0) + s, end: (dayOffset ?? 0) + e };
+  }
+
+  function findShiftConflictClient(targetList, targetSec, targetRow, memberObj) {
+    if (!memberObj || !targetList || !targetSec || !targetRow) return null;
+    const candDate = normalizeIsoDate(targetSec.day) || normalizeIsoDate(targetList.eventDate);
+    const candInt = getShiftIntervalAbsClient(candDate, targetRow.timeFrom, targetRow.timeTo);
+    if (!candInt) return null;
+
+    for (const list of state.lists) {
+      if (!list || list.type !== 'shifts') continue;
+      for (const sec of (list.sections || [])) {
+        for (const row of (sec.rows || [])) {
+          if (list.id === targetList.id && sec.id === targetSec.id && row.id === targetRow.id) continue;
+          if (!isMemberInSignups(row.signups, memberObj)) continue;
+
+          const otherDate = normalizeIsoDate(sec.day) || normalizeIsoDate(list.eventDate);
+          const otherInt = getShiftIntervalAbsClient(otherDate, row.timeFrom, row.timeTo);
+          if (!otherInt) continue;
+
+          const comparable = (candInt.dayOffset !== null && otherInt.dayOffset !== null) ||
+            (candInt.dayOffset === null && otherInt.dayOffset === null && list.id === targetList.id);
+          if (!comparable) continue;
+
+          if (candInt.start < otherInt.end && otherInt.start < candInt.end) {
+            return {
+              listTitle: list.title || 'Liste',
+              task: row.task || 'Dienst',
+              timeFrom: row.timeFrom || '',
+              timeTo: row.timeTo || '',
+              date: candDate || otherDate || ''
+            };
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  function renderAdminOverview() {
+    const panel = document.getElementById('adminOverviewPanel');
+    if (!panel) return;
+    if (!state.isAdmin) {
+      panel.innerHTML = '';
+      return;
+    }
+
+    const shiftMap = getMemberShiftMap();
+    const unassigned = [];
+    let assignedCount = 0;
+    state.members.forEach(m => {
+      const fullName = m.fullName || `${m.firstName} ${m.lastName}`.trim();
+      const shifts = shiftMap.get((m.id || '').toLowerCase()) || shiftMap.get(fullName.toLowerCase()) || [];
+      if (shifts.length === 0) unassigned.push({ ...m, fullName });
+      else assignedCount++;
+    });
+
+    const total = state.members.length;
+    const isCollapsed = state.adminOverviewCollapsed;
+
+    panel.innerHTML = `
+      <div class="admin-overview-head">
+        <div>
+          <strong style="font-size:14px;">Auf einen Blick · Noch ohne Dienst</strong>
+          <span class="num-tabular" style="margin-left:10px; font-size:12.5px; color:${unassigned.length > 0 ? 'var(--warn)' : 'var(--success)'}; font-weight:700;">
+            ${unassigned.length} von ${total} ohne Dienst
+          </span>
+          <span class="num-tabular" style="font-size:12.5px; color:var(--text-dim);"> · ${assignedCount} eingeteilt</span>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" id="jumpUnassignedTabBtn">Im Mitglieder-Tab öffnen</button>
+          <button type="button" class="btn btn-sm" id="toggleAdminOverviewBtn">${isCollapsed ? 'Anzeigen' : 'Ausblenden'}</button>
+        </div>
+      </div>
+      ${isCollapsed ? '' : (
+        unassigned.length === 0
+          ? `<div style="margin-top:10px; font-size:13px; color:var(--success); font-weight:600;">Alle ${total} Mitglieder sind bereits in mindestens einem Dienst eingetragen.</div>`
+          : `<div class="unassigned-grid">
+              ${unassigned.map(m => `<button type="button" class="unassigned-btn" data-pick-unassigned="${escapeHtml(m.id)}" title="Als aktiven Namen auswählen, um direkt einzutragen">${escapeHtml(m.fullName)}</button>`).join('')}
+            </div>
+            <div style="margin-top:8px; font-size:11.5px; color:var(--text-muted);">Klick auf einen Namen wählt die Person oben rechts direkt zum Eintragen aus.</div>`
+      )}
+    `;
+  }
+
+  function renderListQuickNav() {
+    const nav = document.getElementById('listQuickNav');
+    if (!nav) return;
+    if (state.lists.length === 0) {
+      nav.style.display = 'none';
+      nav.innerHTML = '';
+      return;
+    }
+    if (state.selectedListId && !state.lists.some(l => l.id === state.selectedListId)) {
+      state.selectedListId = '';
+    }
+
+    const buttons = [
+      `<button type="button" class="mini-list-btn ${state.selectedListId === '' ? 'active' : ''}" data-quick-list="">
+        <span class="mini-list-label">Alle Listen</span>
+        <span class="mini-list-sub">${state.lists.length}</span>
+      </button>`
+    ];
+
+    state.lists.forEach(list => {
+      const shortDate = formatShortDeDate(list.eventDate);
+      const isActive = state.selectedListId === list.id;
+      buttons.push(`
+        <button type="button" class="mini-list-btn ${isActive ? 'active' : ''}" data-quick-list="${escapeHtml(list.id)}" title="${escapeHtml(list.title)}">
+          <span class="mini-list-label">${escapeHtml(list.title)}</span>
+          ${shortDate ? `<span class="mini-list-sub">${escapeHtml(shortDate)}</span>` : ''}
+        </button>
+      `);
+    });
+
+    nav.innerHTML = buttons.join('');
+    nav.style.display = 'flex';
+  }
+
   function renderLists() {
+    renderAdminOverview();
+    renderListQuickNav();
+
     const container = document.getElementById('listsContainer');
     const countEl = document.getElementById('navListsCount');
     if (countEl) countEl.textContent = state.lists.length;
@@ -1390,6 +2088,7 @@
     const activeMe = getActiveMember();
 
     const filtered = state.lists.filter(list => {
+      if (state.selectedListId && list.id !== state.selectedListId) return false;
       if (state.listFilter === 'open') {
         if (list.type !== 'shifts') return false;
         const hasOpen = (list.sections || []).some(sec =>
@@ -1424,8 +2123,8 @@
     if (filtered.length === 0) {
       container.innerHTML = `
         <div class="empty-box">
-          <strong style="color:var(--text); display:block; margin-bottom:6px;">Noch keine Listen vorhanden</strong>
-          <span>${state.isAdmin ? 'Klicke oben auf „+ Neuer Dienstplan“, „+ Vorlage: Abend-Schichten“ oder „+ Neue Tabelle“.' : 'Sobald ein Admin Dienstpläne oder Listen erstellt, erscheinen sie hier.'}</span>
+          <strong style="color:var(--text); display:block; margin-bottom:6px;">${state.lists.length ? 'Keine passenden Listen für diesen Filter' : 'Noch keine Listen vorhanden'}</strong>
+          <span>${state.lists.length ? 'Wähle oben einen anderen Filter oder klicke auf „Alle Listen“.' : (state.isAdmin ? 'Klicke oben auf „+ Neuer Dienstplan“, „+ Vorlage: Abend-Schichten“ oder „+ Neue Tabelle“.' : 'Sobald ein Admin Dienstpläne oder Listen erstellt, erscheinen sie hier.')}</span>
         </div>
       `;
       return;
@@ -1434,12 +2133,16 @@
     container.innerHTML = filtered.map(list => {
       const updatedStr = formatDateTime(list.updatedAt);
       const typeLabel = list.type === 'table' ? 'Tabelle' : 'Dienstplan';
-      const metaParts = [typeLabel, `Aktualisiert: ${updatedStr}`];
+      const listDateDe = formatDeDate(list.eventDate);
+      const metaParts = [typeLabel];
+      if (listDateDe) metaParts.push(`Tag: ${listDateDe}`);
+      metaParts.push(`Aktualisiert: ${updatedStr}`);
       if (list.updatedBy) metaParts.push(`von ${list.updatedBy}`);
 
       let bodyHtml = '';
       if (list.type === 'shifts') {
         bodyHtml = (list.sections || []).map(sec => {
+          const secDayDe = formatDeDate(sec.day);
           const rowsHtml = (sec.rows || []).map(row => {
             const signups = Array.isArray(row.signups) ? row.signups : [];
             const maxP = Math.max(1, Number(row.maxPeople || 1));
@@ -1447,6 +2150,7 @@
             const isFull = signups.length >= maxP;
             const meIn = isMemberInSignups(signups, activeMe);
             const meName = activeMe ? (activeMe.fullName || `${activeMe.firstName} ${activeMe.lastName}`.trim()) : '';
+            const conflict = (!meIn && !isFull && activeMe) ? findShiftConflictClient(list, sec, row, activeMe) : null;
 
             const tagsHtml = signups.length
               ? `<div class="assignee-list">${signups.map(s => {
@@ -1471,23 +2175,38 @@
               ? `${escapeHtml(row.timeFrom || '–')} – ${escapeHtml(row.timeTo || '–')} Uhr`
               : 'Flexibel';
 
+            const conflictHtml = conflict
+              ? `<div class="conflict-note">Überschneidung (${escapeHtml(formatDeDate(conflict.date) || 'gleiche Zeit')}): bereits bei „${escapeHtml(conflict.task)}“ (${escapeHtml(conflict.timeFrom)}–${escapeHtml(conflict.timeTo)})</div>`
+              : '';
+
+            let meBtnHtml = '';
+            if (meIn) {
+              meBtnHtml = `<button type="button" class="btn btn-sm btn-danger" data-me-toggle="leave" data-list-id="${escapeHtml(list.id)}" data-section-id="${escapeHtml(sec.id)}" data-row-id="${escapeHtml(row.id)}">Mich austragen</button>`;
+            } else if (isFull) {
+              meBtnHtml = `<button type="button" class="btn btn-sm btn-success" disabled>Voll</button>`;
+            } else if (conflict) {
+              meBtnHtml = `<button type="button" class="btn btn-sm btn-warn" data-me-toggle="join" data-list-id="${escapeHtml(list.id)}" data-section-id="${escapeHtml(sec.id)}" data-row-id="${escapeHtml(row.id)}" title="Zeit-Überschneidung mit „${escapeHtml(conflict.task)}“">Überschneidung</button>`;
+            } else {
+              meBtnHtml = `<button type="button" class="btn btn-sm btn-success" data-me-toggle="join" data-list-id="${escapeHtml(list.id)}" data-section-id="${escapeHtml(sec.id)}" data-row-id="${escapeHtml(row.id)}">Mich eintragen</button>`;
+            }
+
             return `
               <tr>
-                <td><strong>${escapeHtml(row.task || 'Dienst')}</strong></td>
-                <td style="color:var(--text-dim);">${escapeHtml(row.area || '—')}</td>
-                <td class="mono" style="white-space:nowrap;">${timeLabel}</td>
-                <td>
+                <td class="col-task">
+                  <strong>${escapeHtml(row.task || 'Dienst')}</strong>
+                  ${conflictHtml}
+                </td>
+                <td class="col-area" style="color:var(--text-dim);">${escapeHtml(row.area || '—')}</td>
+                <td class="col-time mono" style="white-space:nowrap;">${timeLabel}</td>
+                <td class="col-cap">
                   <div class="num-tabular" style="font-weight:700; color:${isFull ? 'var(--success)' : 'var(--text)'};">
                     ${signups.length} / ${maxP}
                   </div>
                   <div class="cap-bar"><div class="cap-bar-fill ${isFull ? 'full' : ''}" style="width:${pct}%;"></div></div>
                 </td>
-                <td>${tagsHtml}</td>
-                <td style="text-align:right; white-space:nowrap;">
-                  ${meIn
-                    ? `<button type="button" class="btn btn-sm btn-danger" data-me-toggle="leave" data-list-id="${escapeHtml(list.id)}" data-section-id="${escapeHtml(sec.id)}" data-row-id="${escapeHtml(row.id)}">Mich austragen</button>`
-                    : `<button type="button" class="btn btn-sm btn-success" ${isFull ? 'disabled' : ''} data-me-toggle="join" data-list-id="${escapeHtml(list.id)}" data-section-id="${escapeHtml(sec.id)}" data-row-id="${escapeHtml(row.id)}">${isFull ? 'Voll' : 'Mich eintragen'}</button>`
-                  }
+                <td class="col-signups">${tagsHtml}</td>
+                <td class="col-actions" style="text-align:right; white-space:nowrap;">
+                  ${meBtnHtml}
                   <button type="button" class="btn btn-sm" ${isFull ? 'disabled' : ''} data-assign-other="1" data-list-id="${escapeHtml(list.id)}" data-section-id="${escapeHtml(sec.id)}" data-row-id="${escapeHtml(row.id)}" title="Anderes Mitglied eintragen">+ Person</button>
                 </td>
               </tr>
@@ -1496,9 +2215,9 @@
 
           return `
             <div class="plan-section">
-              <h3 class="plan-section-heading">${escapeHtml(sec.heading || 'Dienste')}</h3>
+              <h3 class="plan-section-heading">${escapeHtml(sec.heading || 'Dienste')}${secDayDe ? ` <span class="mono" style="font-size:12px; color:var(--text-dim); font-weight:600;">· ${escapeHtml(secDayDe)}</span>` : ''}</h3>
               <div class="table-scroll">
-                <table class="data-table">
+                <table class="data-table shift-table">
                   <thead>
                     <tr>
                       <th>Aufgabe / Dienst</th>
@@ -1509,7 +2228,7 @@
                       <th style="text-align:right;">Eintragung</th>
                     </tr>
                   </thead>
-                  <tbody>${rowsHtml || '<tr><td colspan="6" style="color:var(--text-muted);">Keine Zeilen</td></tr>'}</tbody>
+                  <tbody>${rowsHtml || '<tr class="empty-table-row"><td colspan="6" style="color:var(--text-muted);">Keine Zeilen</td></tr>'}</tbody>
                 </table>
               </div>
             </div>
@@ -1532,9 +2251,9 @@
         bodyHtml = `
           <div class="plan-section">
             <div class="table-scroll">
-              <table class="data-table">
+              <table class="data-table free-table">
                 <thead><tr>${cols.map(c => `<th>${escapeHtml(c)}</th>`).join('')}</tr></thead>
-                <tbody>${bodyRows || `<tr><td colspan="${cols.length}" style="color:var(--text-muted);">Keine Einträge</td></tr>`}</tbody>
+                <tbody>${bodyRows || `<tr class="empty-table-row"><td colspan="${cols.length}" style="color:var(--text-muted);">Keine Einträge</td></tr>`}</tbody>
               </table>
             </div>
           </div>
@@ -1560,6 +2279,39 @@
     }).join('');
   }
 
+  document.getElementById('listQuickNav').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-quick-list]');
+    if (!btn) return;
+    const id = btn.dataset.quickList || '';
+    state.selectedListId = (id && state.selectedListId === id) ? '' : id;
+    renderLists();
+  });
+
+  document.getElementById('adminOverviewPanel').addEventListener('click', (e) => {
+    if (e.target.closest('#toggleAdminOverviewBtn')) {
+      state.adminOverviewCollapsed = !state.adminOverviewCollapsed;
+      renderAdminOverview();
+      return;
+    }
+    if (e.target.closest('#jumpUnassignedTabBtn')) {
+      state.mainTab = 'members';
+      state.memberFilter = 'unassigned';
+      document.querySelectorAll('[data-main-tab]').forEach(b => b.classList.toggle('active', b.dataset.mainTab === 'members'));
+      document.querySelectorAll('[data-main-panel]').forEach(p => p.classList.toggle('active', p.dataset.mainPanel === 'members'));
+      document.querySelectorAll('[data-member-filter]').forEach(b => b.classList.toggle('active', b.dataset.memberFilter === 'unassigned'));
+      renderMembers();
+      return;
+    }
+    const pickBtn = e.target.closest('[data-pick-unassigned]');
+    if (pickBtn) {
+      state.activeMemberId = pickBtn.dataset.pickUnassigned;
+      document.getElementById('activeMemberSelect').value = state.activeMemberId;
+      const m = getActiveMember();
+      renderLists();
+      if (m) showToast(`${m.fullName || m.firstName} ausgewählt — jetzt Schicht anklicken`);
+    }
+  });
+
   document.getElementById('listSearchInput').addEventListener('input', (e) => {
     state.listSearch = e.target.value;
     renderLists();
@@ -1574,6 +2326,17 @@
   });
 
   async function submitShiftToggle(listId, sectionId, rowId, action, memberObj) {
+    if (action === 'join') {
+      const targetList = state.lists.find(l => l.id === listId);
+      const targetSec = targetList && (targetList.sections || []).find(s => s.id === sectionId);
+      const targetRow = targetSec && (targetSec.rows || []).find(r => r.id === rowId);
+      const conflict = findShiftConflictClient(targetList, targetSec, targetRow, memberObj);
+      if (conflict) {
+        const mName = memberObj.fullName || memberObj.name || `${memberObj.firstName || ''} ${memberObj.lastName || ''}`.trim();
+        showToast(`Zeit-Überschneidung: ${mName} ist schon bei „${conflict.task}“ (${conflict.timeFrom}–${conflict.timeTo} Uhr)`);
+        return false;
+      }
+    }
     try {
       const res = await apiRequest('shifts/signup', {
         method: 'POST',
@@ -1595,13 +2358,50 @@
       renderLists();
       renderMembers();
       showToast(action === 'leave' ? 'Aus Dienst ausgetragen' : 'Für Dienst eingetragen');
+      return true;
     } catch (err) {
       showToast(err.message || 'Änderung fehlgeschlagen');
       await loadAllData(false);
+      return false;
     }
   }
 
   let pendingAssignTarget = null;
+
+  function syncAssignConflictPreview() {
+    const errEl = document.getElementById('assignConflictError');
+    const confirmBtn = document.getElementById('assignConfirmBtn');
+    const mid = document.getElementById('assignMemberSelect').value;
+    const member = state.members.find(m => m.id === mid);
+    if (!pendingAssignTarget || !member) {
+      errEl.style.display = 'none';
+      confirmBtn.disabled = false;
+      return;
+    }
+    const list = state.lists.find(l => l.id === pendingAssignTarget.listId);
+    const sec = list && (list.sections || []).find(s => s.id === pendingAssignTarget.sectionId);
+    const row = sec && (sec.rows || []).find(r => r.id === pendingAssignTarget.rowId);
+    if (!row) return;
+
+    if (isMemberInSignups(row.signups, member)) {
+      errEl.textContent = 'Diese Person ist bereits in genau diesem Dienst eingetragen.';
+      errEl.style.display = 'block';
+      confirmBtn.disabled = true;
+      return;
+    }
+    const conflict = findShiftConflictClient(list, sec, row, member);
+    if (conflict) {
+      const dateStr = formatDeDate(conflict.date) || 'gleichen Tag';
+      errEl.textContent = `Zeit-Überschneidung am ${dateStr}: Bereits eingetragen bei „${conflict.task}“ (${conflict.timeFrom}–${conflict.timeTo} Uhr · ${conflict.listTitle}).`;
+      errEl.style.display = 'block';
+      confirmBtn.disabled = true;
+      return;
+    }
+    errEl.style.display = 'none';
+    confirmBtn.disabled = false;
+  }
+
+  document.getElementById('assignMemberSelect').addEventListener('change', syncAssignConflictPreview);
 
   document.getElementById('listsContainer').addEventListener('click', async (e) => {
     const meBtn = e.target.closest('[data-me-toggle]');
@@ -1620,6 +2420,7 @@
         meBtn.dataset.meToggle,
         activeMe
       );
+      if (meBtn.isConnected) meBtn.disabled = false;
       return;
     }
 
@@ -1650,12 +2451,17 @@
         sectionId: sec.id,
         rowId: row.id
       };
-      document.getElementById('assignShiftInfo').textContent = `${row.task || 'Dienst'} (${row.timeFrom || '–'} – ${row.timeTo || '–'})`;
+      const shiftDayDe = formatDeDate(sec.day || list.eventDate);
+      document.getElementById('assignShiftInfo').textContent = `${row.task || 'Dienst'} (${row.timeFrom || '–'} – ${row.timeTo || '–'})${shiftDayDe ? ` · ${shiftDayDe}` : ''}`;
       const sel = document.getElementById('assignMemberSelect');
       sel.innerHTML = state.members.map(m => {
         const nm = m.fullName || `${m.firstName} ${m.lastName}`.trim();
-        return `<option value="${escapeHtml(m.id)}">${escapeHtml(nm)}</option>`;
+        const already = isMemberInSignups(row.signups, m);
+        const c = already ? null : findShiftConflictClient(list, sec, row, m);
+        const suffix = already ? ' — Bereits eingetragen' : (c ? ` — Überschneidung (${c.timeFrom}–${c.timeTo})` : '');
+        return `<option value="${escapeHtml(m.id)}">${escapeHtml(nm + suffix)}</option>`;
       }).join('');
+      syncAssignConflictPreview();
       document.getElementById('assignModal').classList.add('open');
       return;
     }
@@ -1687,6 +2493,7 @@
           body: JSON.stringify({ listId })
         }, true);
         state.lists = state.lists.filter(l => l.id !== listId);
+        if (state.selectedListId === listId) state.selectedListId = '';
         renderLists();
         renderMembers();
         showToast(`Liste „${list.title}“ gelöscht`);
@@ -1711,9 +2518,11 @@
     const mid = document.getElementById('assignMemberSelect').value;
     const member = state.members.find(m => m.id === mid);
     if (!member) return;
-    document.getElementById('assignModal').classList.remove('open');
-    await submitShiftToggle(pendingAssignTarget.listId, pendingAssignTarget.sectionId, pendingAssignTarget.rowId, 'join', member);
-    pendingAssignTarget = null;
+    const ok = await submitShiftToggle(pendingAssignTarget.listId, pendingAssignTarget.sectionId, pendingAssignTarget.rowId, 'join', member);
+    if (ok) {
+      document.getElementById('assignModal').classList.remove('open');
+      pendingAssignTarget = null;
+    }
   });
 
   function exportSingleListCsv(list) {
@@ -1765,11 +2574,13 @@
         id: '',
         title: 'Abend-Dienstplan Winterball 2027',
         subtitle: 'Aufbau, Einlass, Garderobe, Bar und Abbau (30.01.2027)',
+        eventDate: '2027-01-30',
         type: 'shifts',
         sections: [
           {
             id: uid('sec'),
             heading: '1. Aufbau (Nachmittag)',
+            day: '',
             rows: [
               { id: uid('row'), task: 'Tische, Stühle & Dekoration', area: 'Aula / Foyer', timeFrom: '13:30', timeTo: '16:30', maxPeople: 8, signups: [] },
               { id: uid('row'), task: 'Technik- & Lichtcheck', area: 'Bühne', timeFrom: '14:30', timeTo: '17:00', maxPeople: 3, signups: [] }
@@ -1778,6 +2589,7 @@
           {
             id: uid('sec'),
             heading: '2. Einlass & Garderobe',
+            day: '',
             rows: [
               { id: uid('row'), task: 'Ticket-Scanner & Ausweiskontrolle (Schicht 1)', area: 'Haupteingang', timeFrom: '17:15', timeTo: '19:00', maxPeople: 4, signups: [] },
               { id: uid('row'), task: 'Garderobe (Schicht 1)', area: 'Foyer links', timeFrom: '17:15', timeTo: '19:30', maxPeople: 3, signups: [] },
@@ -1787,6 +2599,7 @@
           {
             id: uid('sec'),
             heading: '3. Bar, Kasse & Abbau',
+            day: '',
             rows: [
               { id: uid('row'), task: 'Getränke-Ausschank (Schicht 1)', area: 'Bar', timeFrom: '18:00', timeTo: '20:30', maxPeople: 4, signups: [] },
               { id: uid('row'), task: 'Getränke-Ausschank (Schicht 2)', area: 'Bar', timeFrom: '20:30', timeTo: '23:00', maxPeople: 4, signups: [] },
@@ -1802,8 +2615,9 @@
         id: '',
         title: '',
         subtitle: '',
+        eventDate: forcedType === 'shifts' ? '2027-01-30' : '',
         type: forcedType,
-        sections: [{ id: uid('sec'), heading: 'Allgemeine Schichten', rows: [{ id: uid('row'), task: '', area: '', timeFrom: '17:30', timeTo: '19:30', maxPeople: 2, signups: [] }] }],
+        sections: [{ id: uid('sec'), heading: 'Allgemeine Schichten', day: '', rows: [{ id: uid('row'), task: '', area: '', timeFrom: '17:30', timeTo: '19:30', maxPeople: 2, signups: [] }] }],
         columns: ['Aufgabe', 'Zuständig', 'Info / Menge', 'Status'],
         tableRows: [{ id: uid('tr'), sectionHeading: '', cells: ['', '', '', ''] }]
       };
@@ -1813,14 +2627,32 @@
     document.getElementById('editListId').value = editorDraft.id || '';
     document.getElementById('editListTitle').value = editorDraft.title || '';
     document.getElementById('editListType').value = editorDraft.type || 'shifts';
+    document.getElementById('editListDate').value = normalizeIsoDate(editorDraft.eventDate);
     document.getElementById('editListSubtitle').value = editorDraft.subtitle || '';
     document.getElementById('editTableColumns').value = (editorDraft.columns || []).join(', ');
+    syncDatePresetChips();
 
     toggleBuilderView();
     renderShiftBuilder();
     renderTableBuilder();
     document.getElementById('listModal').classList.add('open');
   }
+
+  function syncDatePresetChips() {
+    const cur = normalizeIsoDate(document.getElementById('editListDate').value);
+    document.querySelectorAll('[data-date-preset]').forEach(btn => {
+      btn.classList.toggle('active', (btn.dataset.datePreset || '') === cur);
+    });
+  }
+
+  document.getElementById('editListDate').addEventListener('input', syncDatePresetChips);
+  document.getElementById('editListDate').addEventListener('change', syncDatePresetChips);
+  document.querySelectorAll('[data-date-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('editListDate').value = btn.dataset.datePreset || '';
+      syncDatePresetChips();
+    });
+  });
 
   function toggleBuilderView() {
     const t = document.getElementById('editListType').value;
@@ -1886,6 +2718,7 @@
       <div class="editor-section">
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
           <input type="text" class="input" style="flex:1; min-width:200px;" data-sec-heading="${sIdx}" value="${escapeHtml(sec.heading)}" placeholder="Überschrift (z. B. Aufbau, Einlass, Bar)">
+          <input type="date" class="input mono" style="width:150px;" data-sec-day="${sIdx}" value="${escapeHtml(normalizeIsoDate(sec.day))}" title="Optional: anderer Tag als Listen-Datum">
           <button type="button" class="btn btn-sm ${gen.open ? 'btn-primary' : ''}" data-toggle-gen="${sIdx}">Schichten automatisch</button>
           <button type="button" class="btn btn-sm" data-add-shift-row="${sIdx}">+ Nächste Schicht</button>
           <button type="button" class="btn btn-sm btn-danger" data-del-sec="${sIdx}">×</button>
@@ -1990,6 +2823,8 @@
   document.getElementById('sectionsEditorContainer').addEventListener('input', (e) => {
     if (e.target.dataset.secHeading !== undefined) {
       editorDraft.sections[Number(e.target.dataset.secHeading)].heading = e.target.value;
+    } else if (e.target.dataset.secDay !== undefined) {
+      editorDraft.sections[Number(e.target.dataset.secDay)].day = normalizeIsoDate(e.target.value);
     } else if (e.target.dataset.genField) {
       const sIdx = Number(e.target.dataset.s);
       const gen = editorDraft.sections[sIdx]._gen || {};
@@ -2026,7 +2861,9 @@
   });
 
   document.getElementById('sectionsEditorContainer').addEventListener('change', (e) => {
-    if (e.target.dataset.rDur) {
+    if (e.target.dataset.secDay !== undefined) {
+      editorDraft.sections[Number(e.target.dataset.secDay)].day = normalizeIsoDate(e.target.value);
+    } else if (e.target.dataset.rDur) {
       const [sIdx, rIdx] = e.target.dataset.rDur.split(':').map(Number);
       const row = editorDraft.sections[sIdx].rows[rIdx];
       const val = e.target.value;
@@ -2140,6 +2977,7 @@
     editorDraft.sections.push({
       id: uid('sec'),
       heading: 'Neuer Abschnitt',
+      day: '',
       _gen: { open: true, task: '', area: '', start: '18:00', end: '23:00', duration: 90, maxPeople: 2 },
       rows: []
     });
@@ -2185,6 +3023,7 @@
     const saveBtn = document.getElementById('listEditorSaveBtn');
     editorDraft.title = document.getElementById('editListTitle').value.trim();
     editorDraft.subtitle = document.getElementById('editListSubtitle').value.trim();
+    editorDraft.eventDate = normalizeIsoDate(document.getElementById('editListDate').value);
     editorDraft.type = document.getElementById('editListType').value;
     const me = getActiveMember();
     const actorName = me ? (me.fullName || `${me.firstName} ${me.lastName}`.trim()) : (state.adminEmail || 'Admin');
@@ -2226,6 +3065,7 @@
 
   // ---------- Members Tab (Nur Namen, keine E-Mails) ----------
   function renderMembers() {
+    renderAdminOverview();
     const tbody = document.getElementById('membersTableBody');
     const shiftMap = getMemberShiftMap();
     document.getElementById('navMembersCount').textContent = state.members.length;
@@ -2250,7 +3090,7 @@
     });
 
     if (rows.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:24px; color:var(--text-dim);">Keine passenden Mitglieder gefunden.</td></tr>';
+      tbody.innerHTML = '<tr class="empty-table-row"><td colspan="4" style="text-align:center; padding:24px; color:var(--text-dim);">Keine passenden Mitglieder gefunden.</td></tr>';
       return;
     }
 
@@ -2261,10 +3101,10 @@
 
       return `
         <tr>
-          <td><strong>${escapeHtml(m.lastName)}</strong></td>
-          <td>${escapeHtml(m.firstName)}</td>
-          <td>${shiftHtml}</td>
-          <td style="text-align:right; white-space:nowrap;">
+          <td class="col-last"><strong>${escapeHtml(m.lastName)}</strong></td>
+          <td class="col-first">${escapeHtml(m.firstName)}</td>
+          <td class="col-shifts">${shiftHtml}</td>
+          <td class="col-actions" style="text-align:right; white-space:nowrap;">
             <button type="button" class="btn btn-sm" data-set-me="${escapeHtml(m.id)}">Als ich wählen</button>
             <button type="button" class="btn btn-sm admin-only" data-edit-member="${escapeHtml(m.id)}">Bearbeiten</button>
             <button type="button" class="btn btn-sm btn-danger admin-only" data-del-member="${escapeHtml(m.id)}">×</button>

@@ -230,15 +230,88 @@ function verifyLocalPasscode(submitted) {
   return crypto.timingSafeEqual(derived, localCodeRecord.hash);
 }
 
+function normalizeLocalIsoDate(raw) {
+  const s = String(raw || '').trim().slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+}
+
+function formatLocalDeDate(isoDate) {
+  const d = normalizeLocalIsoDate(isoDate);
+  if (!d) return 'gleichem Tag';
+  const [y, m, day] = d.split('-');
+  return `${day}.${m}.${y}`;
+}
+
+function parseLocalTimeMins(raw) {
+  const clean = String(raw || '').trim();
+  const m = clean.match(/^(\d{1,2})(?::(\d{1,2}))?/);
+  if (!m) return null;
+  const hh = Math.min(23, Math.max(0, Number(m[1])));
+  const mm = Math.min(59, Math.max(0, Number(m[2] || 0)));
+  return hh * 60 + mm;
+}
+
+function getLocalShiftIntervalAbs(dateStr, timeFrom, timeTo) {
+  const s = parseLocalTimeMins(timeFrom);
+  let e = parseLocalTimeMins(timeTo);
+  if (s === null || e === null) return null;
+  if (e <= s) e += 1440;
+  const d = normalizeLocalIsoDate(dateStr);
+  const dayOffset = d ? Math.floor(Date.parse(`${d}T00:00:00Z`) / 86400000) * 1440 : null;
+  return { date: d, dayOffset, start: (dayOffset ?? 0) + s, end: (dayOffset ?? 0) + e };
+}
+
+function findLocalShiftConflict(targetList, targetSec, targetRow, memberId, memberName) {
+  const candDate = normalizeLocalIsoDate(targetSec?.day) || normalizeLocalIsoDate(targetList?.eventDate);
+  const candInt = getLocalShiftIntervalAbs(candDate, targetRow?.timeFrom, targetRow?.timeTo);
+  if (!candInt) return null;
+
+  for (const list of localPlanungLists.values()) {
+    if (!list || list.type !== 'shifts') continue;
+    for (const sec of (Array.isArray(list.sections) ? list.sections : [])) {
+      for (const row of (Array.isArray(sec.rows) ? sec.rows : [])) {
+        if (list.id === targetList.id && sec.id === targetSec.id && row.id === targetRow.id) continue;
+        const signups = Array.isArray(row.signups) ? row.signups : [];
+        const hasMember = signups.some(s =>
+          (memberId && s.memberId && String(s.memberId).trim() === memberId) ||
+          (String(s.name || '').trim().toLowerCase() === memberName.toLowerCase())
+        );
+        if (!hasMember) continue;
+
+        const otherDate = normalizeLocalIsoDate(sec?.day) || normalizeLocalIsoDate(list?.eventDate);
+        const otherInt = getLocalShiftIntervalAbs(otherDate, row.timeFrom, row.timeTo);
+        if (!otherInt) continue;
+
+        const comparable = (candInt.dayOffset !== null && otherInt.dayOffset !== null) ||
+          (candInt.dayOffset === null && otherInt.dayOffset === null && list.id === targetList.id);
+        if (!comparable) continue;
+
+        if (candInt.start < otherInt.end && otherInt.start < candInt.end) {
+          return {
+            listTitle: list.title || 'Liste',
+            task: row.task || 'Dienst',
+            timeFrom: row.timeFrom || '',
+            timeTo: row.timeTo || '',
+            date: candDate || otherDate || ''
+          };
+        }
+      }
+    }
+  }
+  return null;
+}
+
 function sanitizeLocalList(raw = {}, existingCreatedAt = null) {
   const nowIso = new Date().toISOString();
   const id = String(raw.id || `list_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
   const type = raw.type === 'table' ? 'table' : 'shifts';
   const title = String(raw.title || 'Unbenannte Liste').trim().slice(0, 140) || 'Unbenannte Liste';
   const subtitle = String(raw.subtitle || '').trim().slice(0, 240);
+  const eventDate = normalizeLocalIsoDate(raw.eventDate);
   const sections = (Array.isArray(raw.sections) ? raw.sections.slice(0, 25) : []).map((sec, sIdx) => ({
     id: String(sec?.id || `sec_${sIdx}_${Date.now().toString(36)}`).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64),
     heading: String(sec?.heading || 'Abschnitt').trim().slice(0, 140),
+    day: normalizeLocalIsoDate(sec?.day),
     rows: (Array.isArray(sec?.rows) ? sec.rows.slice(0, 60) : []).map((r, rIdx) => ({
       id: String(r?.id || `row_${rIdx}_${Date.now().toString(36)}`).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64),
       task: String(r?.task || '').trim().slice(0, 140),
@@ -270,6 +343,7 @@ function sanitizeLocalList(raw = {}, existingCreatedAt = null) {
     id,
     title,
     subtitle,
+    eventDate,
     type,
     createdBy: String(raw.createdBy || 'Orga-Team').trim().slice(0, 100),
     updatedBy: String(raw.updatedBy || 'Orga-Team').trim().slice(0, 100),
@@ -454,6 +528,13 @@ function handleLocalPlanung(subPath, req, res) {
       if (idx === -1) {
         if (signups.length >= Number(row.maxPeople || 1)) {
           return res.status(409).json({ error: `Dieser Dienst ist bereits voll (${signups.length}/${row.maxPeople}).` });
+        }
+        const conflict = findLocalShiftConflict(list, sec, row, mId, mName);
+        if (conflict) {
+          return res.status(409).json({
+            error: `Zeit-Überschneidung am ${formatLocalDeDate(conflict.date)}: ${mName} ist bereits von ${conflict.timeFrom}–${conflict.timeTo} Uhr bei „${conflict.task}“ (${conflict.listTitle}) eingetragen.`,
+            conflict
+          });
         }
         signups.push({ memberId: mId, name: mName, signedAt: new Date().toISOString() });
       }

@@ -1264,12 +1264,101 @@ async function ensureDefaultPlanungMembers(accessToken) {
   return existing;
 }
 
+function normalizeIsoDate(raw) {
+  const s = String(raw || "").trim().slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : "";
+}
+
+function formatDeDate(isoDate) {
+  const d = normalizeIsoDate(isoDate);
+  if (!d) return "gleichem Tag";
+  const [y, m, day] = d.split("-");
+  return `${day}.${m}.${y}`;
+}
+
+function normalizePlanTimeStr(raw) {
+  const clean = String(raw || "").trim();
+  if (!clean) return "";
+  const m = clean.match(/^(\d{1,2})(?::(\d{1,2}))?/);
+  if (!m) return "";
+  const hh = Math.min(23, Math.max(0, Number(m[1])));
+  const mm = Math.min(59, Math.max(0, Number(m[2] || 0)));
+  return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+}
+
+function parsePlanTimeMins(raw) {
+  const norm = normalizePlanTimeStr(raw);
+  if (!norm) return null;
+  const [h, m] = norm.split(":").map(Number);
+  return h * 60 + m;
+}
+
+function getShiftIntervalAbs(dateStr, timeFrom, timeTo) {
+  const s = parsePlanTimeMins(timeFrom);
+  let e = parsePlanTimeMins(timeTo);
+  if (s === null || e === null) return null;
+  if (e <= s) e += 1440;
+  const d = normalizeIsoDate(dateStr);
+  const dayOffset = d ? Math.floor(Date.parse(`${d}T00:00:00Z`) / 86400000) * 1440 : null;
+  return {
+    date: d,
+    dayOffset,
+    start: (dayOffset ?? 0) + s,
+    end: (dayOffset ?? 0) + e,
+  };
+}
+
+function isSamePlanMember(signup, memberId, memberName) {
+  if (!signup) return false;
+  if (memberId && signup.memberId && String(signup.memberId).trim() === memberId) return true;
+  const sn = String(signup.name || "").trim().toLowerCase();
+  const mn = String(memberName || "").trim().toLowerCase();
+  return Boolean(sn && mn && sn === mn);
+}
+
+function findShiftConflictAcrossLists(allLists, targetList, targetSec, targetRow, memberId, memberName) {
+  const candDate = normalizeIsoDate(targetSec?.day) || normalizeIsoDate(targetList?.eventDate);
+  const candInt = getShiftIntervalAbs(candDate, targetRow?.timeFrom, targetRow?.timeTo);
+  if (!candInt) return null;
+
+  for (const list of (allLists || [])) {
+    if (!list || list.type !== "shifts") continue;
+    for (const sec of (Array.isArray(list.sections) ? list.sections : [])) {
+      for (const row of (Array.isArray(sec.rows) ? sec.rows : [])) {
+        if (list.id === targetList.id && sec.id === targetSec.id && row.id === targetRow.id) continue;
+        const signups = Array.isArray(row.signups) ? row.signups : [];
+        if (!signups.some(s => isSamePlanMember(s, memberId, memberName))) continue;
+
+        const otherDate = normalizeIsoDate(sec?.day) || normalizeIsoDate(list?.eventDate);
+        const otherInt = getShiftIntervalAbs(otherDate, row.timeFrom, row.timeTo);
+        if (!otherInt) continue;
+
+        const comparable = (candInt.dayOffset !== null && otherInt.dayOffset !== null) ||
+          (candInt.dayOffset === null && otherInt.dayOffset === null && list.id === targetList.id);
+        if (!comparable) continue;
+
+        if (candInt.start < otherInt.end && otherInt.start < candInt.end) {
+          return {
+            listTitle: list.title || "Liste",
+            task: row.task || "Dienst",
+            timeFrom: row.timeFrom || "",
+            timeTo: row.timeTo || "",
+            date: candDate || otherDate || "",
+          };
+        }
+      }
+    }
+  }
+  return null;
+}
+
 function sanitizePlanningListPayload(raw = {}, existingCreatedAt = null) {
   const nowIso = new Date().toISOString();
   const id = String(raw.id || `list_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
   const type = raw.type === "table" ? "table" : "shifts";
   const title = String(raw.title || "Unbenannte Liste").trim().slice(0, 140) || "Unbenannte Liste";
   const subtitle = String(raw.subtitle || "").trim().slice(0, 240);
+  const eventDate = normalizeIsoDate(raw.eventDate);
   const createdBy = String(raw.createdBy || "Orga-Team").trim().slice(0, 100);
   const updatedBy = String(raw.updatedBy || createdBy).trim().slice(0, 100);
 
@@ -1277,6 +1366,7 @@ function sanitizePlanningListPayload(raw = {}, existingCreatedAt = null) {
   const sections = sectionsRaw.map((sec, sIdx) => ({
     id: String(sec?.id || `sec_${sIdx}_${Date.now().toString(36)}`).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64),
     heading: String(sec?.heading || "Abschnitt").trim().slice(0, 140),
+    day: normalizeIsoDate(sec?.day),
     rows: (Array.isArray(sec?.rows) ? sec.rows.slice(0, 60) : []).map((r, rIdx) => {
       const maxPeople = Math.max(1, Math.min(50, Math.round(Number(r?.maxPeople || 1))));
       const signupsRaw = Array.isArray(r?.signups) ? r.signups.slice(0, 50) : [];
@@ -1315,6 +1405,7 @@ function sanitizePlanningListPayload(raw = {}, existingCreatedAt = null) {
     id,
     title,
     subtitle,
+    eventDate,
     type,
     createdBy,
     updatedBy,
@@ -1540,6 +1631,14 @@ export default {
             const maxP = Math.max(1, Number(row.maxPeople || 1));
             if (signups.length >= maxP) {
               return json({ error: `Dieser Dienst ist bereits voll (${signups.length}/${maxP} Personen).` }, 409);
+            }
+            const allLists = await firestoreListCollection("planning_lists", accessToken);
+            const conflict = findShiftConflictAcrossLists(allLists, listData, sec, row, memberId, memberName);
+            if (conflict) {
+              return json({
+                error: `Zeit-Überschneidung am ${formatDeDate(conflict.date)}: ${memberName} ist bereits von ${conflict.timeFrom}–${conflict.timeTo} Uhr bei „${conflict.task}“ (${conflict.listTitle}) eingetragen.`,
+                conflict,
+              }, 409);
             }
             signups.push({
               memberId,
