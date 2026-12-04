@@ -1037,6 +1037,35 @@
     white-space: nowrap;
   }
 
+  .overview-date-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .overview-date-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-right: 4px;
+  }
+
+  .members-date-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: -6px 0 14px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
   @media (max-width: 760px) {
     .app-shell {
       padding: 10px 10px 96px;
@@ -1223,6 +1252,31 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .overview-date-bar,
+    .members-date-bar {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .overview-date-bar::-webkit-scrollbar,
+    .members-date-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .overview-date-bar .overview-date-label,
+    .members-date-bar .overview-date-label {
+      flex-shrink: 0;
+    }
+
+    .overview-date-bar .filter-chip,
+    .members-date-bar .filter-chip {
+      flex-shrink: 0;
+      padding: 6px 11px;
+      min-height: 34px;
     }
 
     .list-quick-nav {
@@ -1636,6 +1690,7 @@
           <p>Alle Mitglieder der Klassenstufe und ihre aktuell eingetragenen Dienste.</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn" id="copyFilteredMembersBtn" title="Aktuell gefilterte Namen in die Zwischenablage kopieren">Liste kopieren</button>
           <button type="button" class="btn btn-primary admin-only" id="addMemberBtn">+ Mitglied hinzufügen</button>
         </div>
       </div>
@@ -1651,6 +1706,8 @@
           <button type="button" class="filter-chip" data-member-filter="unassigned">Ohne Dienst (<span id="mCountUnassigned">0</span>)</button>
         </div>
       </div>
+
+      <div id="membersDateFilterBar" class="members-date-bar" style="display:none;"></div>
 
       <div class="panel">
         <div class="table-scroll">
@@ -1852,10 +1909,12 @@
     mainTab: 'lists',
     selectedListId: '',
     adminOverviewCollapsed: false,
+    adminOverviewDate: '',
     listSearch: '',
     listFilter: 'all',
     memberSearch: '',
-    memberFilter: 'all'
+    memberFilter: 'all',
+    memberDateFilter: ''
   };
 
   function isMobileViewport() {
@@ -2270,23 +2329,116 @@
   });
 
   // ---------- Render Lists ----------
-  function getMemberShiftMap() {
+  function getAvailableShiftDates() {
     const map = new Map();
     state.lists.forEach(list => {
       if (list.type !== 'shifts') return;
+      const listDate = normalizeIsoDate(list.eventDate);
+      if (listDate) {
+        if (!map.has(listDate)) map.set(listDate, new Set());
+        if (list.title) map.get(listDate).add(list.title);
+      }
       (list.sections || []).forEach(sec => {
+        const secDate = normalizeIsoDate(sec.day);
+        if (secDate) {
+          if (!map.has(secDate)) map.set(secDate, new Set());
+          if (list.title) map.get(secDate).add(list.title);
+        }
+      });
+    });
+    return Array.from(map.entries())
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([date, titlesSet]) => {
+        const titles = Array.from(titlesSet);
+        const de = formatDeDate(date);
+        const hint = titles.length === 1 ? titles[0] : `${titles.length} Listen`;
+        return {
+          date,
+          deDate: de,
+          shortLabel: formatShortDeDate(date),
+          label: hint ? `${de} · ${hint}` : de
+        };
+      });
+  }
+
+  function getMemberShiftMap(filterDate = '') {
+    const targetDate = normalizeIsoDate(filterDate);
+    const map = new Map();
+    const appendShift = (key, label) => {
+      if (!key) return;
+      if (!map.has(key)) map.set(key, []);
+      map.get(key).push(label);
+    };
+
+    state.lists.forEach(list => {
+      if (list.type !== 'shifts') return;
+      const listDate = normalizeIsoDate(list.eventDate);
+      (list.sections || []).forEach(sec => {
+        const effDate = normalizeIsoDate(sec.day) || listDate;
+        if (targetDate && effDate !== targetDate) return;
         (sec.rows || []).forEach(row => {
           (row.signups || []).forEach(s => {
-            const key = (s.memberId || s.name || '').toLowerCase();
-            if (!key) return;
-            if (!map.has(key)) map.set(key, []);
             const timeTxt = (row.timeFrom || row.timeTo) ? `${row.timeFrom || '?'}–${row.timeTo || '?'}` : '';
-            map.get(key).push(`${row.task || 'Dienst'}${timeTxt ? ` (${timeTxt})` : ''}`);
+            const label = `${row.task || 'Dienst'}${timeTxt ? ` (${timeTxt})` : ''}`;
+            const idKey = String(s.memberId || '').trim().toLowerCase();
+            const nameKey = String(s.name || '').trim().toLowerCase();
+            appendShift(idKey, label);
+            if (nameKey && nameKey !== idKey) appendShift(nameKey, label);
           });
         });
       });
     });
     return map;
+  }
+
+  function getMemberShiftsFromMap(shiftMap, member) {
+    const fullName = member.fullName || `${member.firstName} ${member.lastName}`.trim();
+    const byId = member.id ? shiftMap.get(String(member.id).toLowerCase()) : null;
+    if (byId && byId.length) return byId;
+    return shiftMap.get(fullName.toLowerCase()) || [];
+  }
+
+  function getUnassignedMembersForDate(filterDate = '') {
+    const shiftMap = getMemberShiftMap(filterDate);
+    const unassigned = [];
+    let assignedCount = 0;
+    state.members.forEach(m => {
+      const fullName = m.fullName || `${m.firstName} ${m.lastName}`.trim();
+      const shifts = getMemberShiftsFromMap(shiftMap, m);
+      if (shifts.length === 0) unassigned.push({ ...m, fullName });
+      else assignedCount++;
+    });
+    return { unassigned, assignedCount, total: state.members.length };
+  }
+
+  async function copyMemberNamesList(membersList, contextLabel = '') {
+    if (!membersList || membersList.length === 0) {
+      showToast('Keine Namen in dieser Auswahl zum Kopieren.');
+      return;
+    }
+    const text = membersList
+      .map(m => m.fullName || `${m.firstName || ''} ${m.lastName || ''}`.trim())
+      .filter(Boolean)
+      .join('\n');
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        throw new Error('Clipboard API unavailable');
+      }
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    const suffix = contextLabel ? ` (${contextLabel})` : '';
+    showToast(`${membersList.length} ${membersList.length === 1 ? 'Name' : 'Namen'} kopiert${suffix}`);
   }
 
   function isMemberInSignups(signups, member) {
@@ -2371,40 +2523,49 @@
       return;
     }
 
-    const shiftMap = getMemberShiftMap();
-    const unassigned = [];
-    let assignedCount = 0;
-    state.members.forEach(m => {
-      const fullName = m.fullName || `${m.firstName} ${m.lastName}`.trim();
-      const shifts = shiftMap.get((m.id || '').toLowerCase()) || shiftMap.get(fullName.toLowerCase()) || [];
-      if (shifts.length === 0) unassigned.push({ ...m, fullName });
-      else assignedCount++;
-    });
+    const availableDates = getAvailableShiftDates();
+    if (state.adminOverviewDate && !availableDates.some(d => d.date === state.adminOverviewDate)) {
+      state.adminOverviewDate = '';
+    }
 
-    const total = state.members.length;
+    const { unassigned, assignedCount, total } = getUnassignedMembersForDate(state.adminOverviewDate);
     const isCollapsed = state.adminOverviewCollapsed;
+    const activeDateInfo = availableDates.find(d => d.date === state.adminOverviewDate);
+    const dateSuffix = activeDateInfo ? ` am ${activeDateInfo.deDate}` : '';
+
+    const dateChipsHtml = availableDates.length > 0
+      ? `<div class="overview-date-bar">
+          <span class="overview-date-label">Tag-Filter:</span>
+          <button type="button" class="filter-chip ${state.adminOverviewDate === '' ? 'active' : ''}" data-overview-date="">Alle Tage</button>
+          ${availableDates.map(d => `
+            <button type="button" class="filter-chip ${state.adminOverviewDate === d.date ? 'active' : ''}" data-overview-date="${escapeHtml(d.date)}" title="${escapeHtml(d.label)}">${escapeHtml(d.label)}</button>
+          `).join('')}
+        </div>`
+      : '';
 
     panel.innerHTML = `
       <div class="admin-overview-head">
         <div>
-          <strong style="font-size:14px;">Auf einen Blick · Noch ohne Dienst</strong>
+          <strong style="font-size:14px;">Auf einen Blick · Noch ohne Dienst${escapeHtml(dateSuffix)}</strong>
           <span class="num-tabular" style="margin-left:10px; font-size:12.5px; color:${unassigned.length > 0 ? 'var(--warn)' : 'var(--success)'}; font-weight:700;">
             ${unassigned.length} von ${total} ohne Dienst
           </span>
           <span class="num-tabular" style="font-size:12.5px; color:var(--text-dim);"> · ${assignedCount} eingeteilt</span>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          ${unassigned.length > 0 ? `<button type="button" class="btn btn-sm btn-primary" id="copyUnassignedBtn">Liste kopieren (${unassigned.length})</button>` : ''}
           <button type="button" class="btn btn-sm" id="jumpUnassignedTabBtn">Im Mitglieder-Tab öffnen</button>
           <button type="button" class="btn btn-sm" id="toggleAdminOverviewBtn">${isCollapsed ? 'Anzeigen' : 'Ausblenden'}</button>
         </div>
       </div>
+      ${dateChipsHtml}
       ${isCollapsed ? '' : (
         unassigned.length === 0
-          ? `<div style="margin-top:10px; font-size:13px; color:var(--success); font-weight:600;">Alle ${total} Mitglieder sind bereits in mindestens einem Dienst eingetragen.</div>`
+          ? `<div style="margin-top:10px; font-size:13px; color:var(--success); font-weight:600;">Alle ${total} Mitglieder sind${escapeHtml(dateSuffix)} bereits in mindestens einem Dienst eingetragen.</div>`
           : `<div class="unassigned-grid">
               ${unassigned.map(m => `<button type="button" class="unassigned-btn" data-pick-unassigned="${escapeHtml(m.id)}" title="Als aktiven Namen auswählen, um direkt einzutragen">${escapeHtml(m.fullName)}</button>`).join('')}
             </div>
-            <div style="margin-top:8px; font-size:11.5px; color:var(--text-muted);">Klick auf einen Namen wählt die Person oben rechts direkt zum Eintragen aus.</div>`
+            <div style="margin-top:8px; font-size:11.5px; color:var(--text-muted);">Klick auf einen Namen wählt die Person oben direkt zum Eintragen aus.</div>`
       )}
     `;
   }
@@ -2806,6 +2967,18 @@
   });
 
   document.getElementById('adminOverviewPanel').addEventListener('click', (e) => {
+    const dateBtn = e.target.closest('[data-overview-date]');
+    if (dateBtn) {
+      state.adminOverviewDate = dateBtn.dataset.overviewDate || '';
+      renderAdminOverview();
+      return;
+    }
+    if (e.target.closest('#copyUnassignedBtn')) {
+      const { unassigned } = getUnassignedMembersForDate(state.adminOverviewDate);
+      const label = state.adminOverviewDate ? formatDeDate(state.adminOverviewDate) : 'Alle Tage';
+      copyMemberNamesList(unassigned, label);
+      return;
+    }
     if (e.target.closest('#toggleAdminOverviewBtn')) {
       state.adminOverviewCollapsed = !state.adminOverviewCollapsed;
       renderAdminOverview();
@@ -2814,6 +2987,7 @@
     if (e.target.closest('#jumpUnassignedTabBtn')) {
       state.mainTab = 'members';
       state.memberFilter = 'unassigned';
+      state.memberDateFilter = state.adminOverviewDate;
       syncNavigationUi();
       document.querySelectorAll('[data-member-filter]').forEach(b => b.classList.toggle('active', b.dataset.memberFilter === 'unassigned'));
       renderMembers();
@@ -3794,16 +3968,42 @@
   document.getElementById('listEditorCancelBtn').addEventListener('click', () => document.getElementById('listModal').classList.remove('open'));
 
   // ---------- Members Tab (Nur Namen, keine E-Mails) ----------
+  let lastFilteredMemberRows = [];
+
+  function renderMembersDateBar(availableDates) {
+    const bar = document.getElementById('membersDateFilterBar');
+    if (!bar) return;
+    if (!availableDates || availableDates.length === 0) {
+      bar.style.display = 'none';
+      bar.innerHTML = '';
+      return;
+    }
+    bar.style.display = 'flex';
+    bar.innerHTML = `
+      <span class="overview-date-label">Datum der Liste:</span>
+      <button type="button" class="filter-chip ${state.memberDateFilter === '' ? 'active' : ''}" data-member-date="">Alle Tage</button>
+      ${availableDates.map(d => `
+        <button type="button" class="filter-chip ${state.memberDateFilter === d.date ? 'active' : ''}" data-member-date="${escapeHtml(d.date)}">${escapeHtml(d.label)}</button>
+      `).join('')}
+    `;
+  }
+
   function renderMembers() {
     renderAdminOverview();
     const tbody = document.getElementById('membersTableBody');
-    const shiftMap = getMemberShiftMap();
+    const availableDates = getAvailableShiftDates();
+    if (state.memberDateFilter && !availableDates.some(d => d.date === state.memberDateFilter)) {
+      state.memberDateFilter = '';
+    }
+    renderMembersDateBar(availableDates);
+
+    const shiftMap = getMemberShiftMap(state.memberDateFilter);
     document.getElementById('navMembersCount').textContent = state.members.length;
 
     const term = state.memberSearch.trim().toLowerCase();
     const enriched = state.members.map(m => {
       const fullName = m.fullName || `${m.firstName} ${m.lastName}`.trim();
-      const shifts = shiftMap.get((m.id || '').toLowerCase()) || shiftMap.get(fullName.toLowerCase()) || [];
+      const shifts = getMemberShiftsFromMap(shiftMap, m);
       return { ...m, fullName, shifts };
     });
 
@@ -3818,16 +4018,26 @@
       if (!term) return true;
       return m.fullName.toLowerCase().includes(term);
     });
+    lastFilteredMemberRows = rows;
+
+    const copyBtn = document.getElementById('copyFilteredMembersBtn');
+    if (copyBtn) {
+      copyBtn.textContent = `Liste kopieren (${rows.length})`;
+      copyBtn.disabled = rows.length === 0;
+    }
 
     if (rows.length === 0) {
       tbody.innerHTML = '<tr class="empty-table-row"><td colspan="4" style="text-align:center; padding:24px; color:var(--text-dim);">Keine passenden Mitglieder gefunden.</td></tr>';
       return;
     }
 
+    const activeDateDe = state.memberDateFilter ? formatDeDate(state.memberDateFilter) : '';
+    const emptyShiftText = activeDateDe ? `Kein Dienst am ${activeDateDe}` : 'Noch kein Dienst';
+
     tbody.innerHTML = rows.map(m => {
       const shiftHtml = m.shifts.length
         ? `<div class="assignee-list">${m.shifts.map(s => `<span class="assignee-tag me">${escapeHtml(s)}</span>`).join('')}</div>`
-        : '<span style="color:var(--text-muted); font-size:12px;">Noch kein Dienst</span>';
+        : `<span style="color:var(--text-muted); font-size:12px;">${escapeHtml(emptyShiftText)}</span>`;
 
       return `
         <tr>
@@ -3843,6 +4053,20 @@
       `;
     }).join('');
   }
+
+  document.getElementById('copyFilteredMembersBtn').addEventListener('click', () => {
+    const filterLabel = state.memberFilter === 'unassigned'
+      ? (state.memberDateFilter ? `Ohne Dienst ${formatDeDate(state.memberDateFilter)}` : 'Ohne Dienst')
+      : (state.memberDateFilter ? formatDeDate(state.memberDateFilter) : '');
+    copyMemberNamesList(lastFilteredMemberRows, filterLabel);
+  });
+
+  document.getElementById('membersDateFilterBar').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-member-date]');
+    if (!btn) return;
+    state.memberDateFilter = btn.dataset.memberDate || '';
+    renderMembers();
+  });
 
   document.getElementById('memberSearchInput').addEventListener('input', (e) => {
     state.memberSearch = e.target.value;
