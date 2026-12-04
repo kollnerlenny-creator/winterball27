@@ -1502,6 +1502,31 @@
       grid-column: 1 / -1;
     }
 
+    .my-schedule-card {
+      padding: 18px 14px;
+      border-radius: 24px;
+    }
+
+    .my-schedule-header {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+    }
+
+    .my-schedule-header .btn {
+      width: 100%;
+      justify-content: center;
+      min-height: 42px;
+      border-radius: 14px;
+    }
+
+    .my-shift-card {
+      border-radius: 18px;
+      padding: 14px;
+    }
+
     .toast {
       left: 14px;
       right: 14px;
@@ -1793,7 +1818,6 @@
   <div class="toast" id="toast"></div>
 
 <script type="module">
-  import html2canvas from 'html2canvas';
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
   import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
@@ -2465,10 +2489,10 @@
 
       if (!activeMe) {
         container.innerHTML = `
-          <div class="empty-box" style="padding:48px 20px;">
+          <div class="empty-box" style="padding:48px 20px; border-radius:22px;">
             <strong style="font-size:16px; color:var(--text); display:block; margin-bottom:8px;">Kein Name ausgewählt</strong>
-            <span style="font-size:13.5px; display:block; margin-bottom:16px;">Bitte wähle oben rechts zuerst deinen Namen aus, um deine persönlichen Dienste anzuzeigen.</span>
-            <button type="button" class="btn btn-primary" onclick="document.getElementById('activeMemberSelect').focus()">Namen oben auswählen</button>
+            <span style="font-size:13.5px; display:block; margin-bottom:16px;">Bitte wähle oben zuerst deinen Namen aus, um deine persönlichen Dienste anzuzeigen.</span>
+            <button type="button" class="btn btn-primary" data-focus-member-select="1">Namen oben auswählen</button>
           </div>
         `;
         return;
@@ -2491,14 +2515,22 @@
         });
       });
 
+      myShifts.sort((a, b) => {
+        const dCmp = (a.dateStr || '9999-99-99').localeCompare(b.dateStr || '9999-99-99');
+        if (dCmp !== 0) return dCmp;
+        const aMin = parseTimeMins(a.row.timeFrom) ?? 9999;
+        const bMin = parseTimeMins(b.row.timeFrom) ?? 9999;
+        return aMin - bMin;
+      });
+
       const memberFullName = activeMe.fullName || `${activeMe.firstName} ${activeMe.lastName}`.trim();
 
       if (myShifts.length === 0) {
         container.innerHTML = `
-          <div class="empty-box" style="padding:48px 20px;">
+          <div class="empty-box" style="padding:48px 20px; border-radius:22px;">
             <strong style="font-size:16px; color:var(--text); display:block; margin-bottom:8px;">Noch keine Dienste eingetragen</strong>
-            <span style="font-size:13.5px; display:block; margin-bottom:16px;">Hallo ${escapeHtml(memberFullName)}! Du bist aktuell in noch keinen Schichten eingetragen. Wähle unten „Alle Listen“, um dich für Dienste einzutragen.</span>
-            <button type="button" class="btn btn-primary" onclick="state.listFilter='all'; syncNavigationUi(); renderLists();">Zu allen Listen</button>
+            <span style="font-size:13.5px; display:block; margin-bottom:16px;">Hallo ${escapeHtml(memberFullName)}! Du bist aktuell in noch keinen Schichten eingetragen. Öffne „Alle Listen“, um dich für Dienste einzutragen.</span>
+            <button type="button" class="btn btn-primary" data-jump-all-lists="1">Zu allen Listen</button>
           </div>
         `;
         return;
@@ -2541,34 +2573,10 @@
         </div>
       `;
 
-      setTimeout(() => {
-        const exportBtn = document.getElementById('exportMySchedulePngBtn');
-        if (exportBtn) {
-          exportBtn.onclick = async () => {
-            const cardEl = document.getElementById('myScheduleCard');
-            if (!cardEl) return;
-            exportBtn.disabled = true;
-            exportBtn.textContent = 'Erstelle PNG...';
-            try {
-              const canvas = await html2canvas(cardEl, {
-                scale: 2,
-                backgroundColor: '#070b16',
-                useCORS: true
-              });
-              const link = document.createElement('a');
-              link.download = `meine-dienste-${memberFullName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
-              link.href = canvas.toDataURL('image/png');
-              link.click();
-              showToast('Dienste als PNG gespeichert');
-            } catch (err) {
-              showToast('Export fehlgeschlagen: ' + (err.message || ''));
-            } finally {
-              exportBtn.disabled = false;
-              exportBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Als PNG speichern`;
-            }
-          };
-        }
-      }, 50);
+      const exportBtn = document.getElementById('exportMySchedulePngBtn');
+      if (exportBtn) {
+        exportBtn.onclick = () => exportMyScheduleAsPng(memberFullName, myShifts);
+      }
       return;
     }
 
@@ -2913,7 +2921,194 @@
 
   document.getElementById('assignMemberSelect').addEventListener('change', syncAssignConflictPreview);
 
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth) {
+    const words = String(text || '').split(/\s+/).filter(Boolean);
+    if (!words.length) return [''];
+    const lines = [];
+    let current = words[0];
+    for (let i = 1; i < words.length; i++) {
+      const candidate = `${current} ${words[i]}`;
+      if (ctx.measureText(candidate).width <= maxWidth) {
+        current = candidate;
+      } else {
+        lines.push(current);
+        current = words[i];
+      }
+    }
+    lines.push(current);
+    return lines;
+  }
+
+  function exportMyScheduleAsPng(memberFullName, myShifts) {
+    try {
+      const scale = 2;
+      const width = 720;
+      const outerPad = 36;
+      const cardWidth = width - outerPad * 2;
+      const innerPad = 24;
+      const textMaxW = cardWidth - innerPad * 2;
+
+      const probe = document.createElement('canvas').getContext('2d');
+      probe.font = '700 20px "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+
+      const prepared = myShifts.map(({ list, sec, row, dateStr }) => {
+        const taskLines = wrapCanvasText(probe, row.task || 'Dienst', textMaxW - 140);
+        const deDate = formatDeDate(dateStr);
+        const timeLabel = (row.timeFrom || row.timeTo) ? `${row.timeFrom || '–'} – ${row.timeTo || '–'} Uhr` : 'Flexibel';
+        const infoParts = [];
+        if (deDate) infoParts.push(`Tag: ${deDate}`);
+        infoParts.push(`Zeit: ${timeLabel}`);
+        if (row.area) infoParts.push(`Ort: ${row.area}`);
+        const cardH = 38 + taskLines.length * 26 + 24 + 26 + 18;
+        return {
+          taskLines,
+          secTitle: sec.heading || list.title || 'Dienst',
+          listTitle: list.title || 'Plan',
+          infoLine: infoParts.join('   ·   '),
+          cardH
+        };
+      });
+
+      const headerH = 112;
+      const footerH = 38;
+      const gap = 14;
+      const shiftsH = prepared.reduce((acc, item) => acc + item.cardH, 0) + Math.max(0, prepared.length - 1) * gap;
+      const height = outerPad * 2 + headerH + shiftsH + footerH;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      // Background
+      const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+      bgGrad.addColorStop(0, '#070b16');
+      bgGrad.addColorStop(1, '#0d1529');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Header card glow
+      ctx.fillStyle = 'rgba(143, 180, 255, 0.08)';
+      ctx.beginPath();
+      ctx.arc(width - 90, 70, 140, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eyebrow & Title
+      ctx.fillStyle = '#8fb4ff';
+      ctx.font = '700 12px "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText('WINTER BALL 2027 · GYMNASIUM WILSDRUFF', outerPad, outerPad + 16);
+
+      ctx.fillStyle = '#eef2fb';
+      ctx.font = '800 30px "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText('Meine Dienste', outerPad, outerPad + 54);
+
+      ctx.fillStyle = '#9aa7c2';
+      ctx.font = '600 16px "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(`${memberFullName}  ·  ${myShifts.length} ${myShifts.length === 1 ? 'Schicht' : 'Schichten'}`, outerPad, outerPad + 82);
+
+      // Divider
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(outerPad, outerPad + 100);
+      ctx.lineTo(width - outerPad, outerPad + 100);
+      ctx.stroke();
+
+      // Shift cards
+      let y = outerPad + headerH;
+      prepared.forEach((item) => {
+        drawRoundedRect(ctx, outerPad, y, cardWidth, item.cardH, 18);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Badge on top right
+        ctx.font = '600 12px "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+        const badgeText = item.listTitle.length > 22 ? `${item.listTitle.slice(0, 21)}…` : item.listTitle;
+        const badgeW = ctx.measureText(badgeText).width + 20;
+        drawRoundedRect(ctx, outerPad + cardWidth - innerPad - badgeW, y + 18, badgeW, 24, 12);
+        ctx.fillStyle = 'rgba(143, 180, 255, 0.16)';
+        ctx.fill();
+        ctx.fillStyle = '#8fb4ff';
+        ctx.fillText(badgeText, outerPad + cardWidth - innerPad - badgeW + 10, y + 34);
+
+        // Task lines
+        ctx.fillStyle = '#eef2fb';
+        ctx.font = '700 20px "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+        let textY = y + 36;
+        item.taskLines.forEach((line) => {
+          ctx.fillText(line, outerPad + innerPad, textY);
+          textY += 26;
+        });
+
+        // Section
+        ctx.fillStyle = '#9aa7c2';
+        ctx.font = '500 14px "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.fillText(item.secTitle, outerPad + innerPad, textY + 2);
+
+        // Meta line
+        ctx.fillStyle = '#7fe0a8';
+        ctx.font = '600 14px "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.fillText(item.infoLine, outerPad + innerPad, textY + 28);
+
+        y += item.cardH + gap;
+      });
+
+      // Footer
+      ctx.fillStyle = '#6e7c9b';
+      ctx.font = '500 12px "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+      const nowStr = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      ctx.fillText(`Winter Ball 2027 Planungshub · Stand ${nowStr}`, outerPad, height - outerPad + 4);
+
+      const safeSlug = memberFullName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'dienste';
+      const url = canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.download = `meine-dienste-${safeSlug}.png`;
+      link.href = url;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      showToast('Dienste als PNG gespeichert');
+    } catch (err) {
+      showToast('PNG-Export fehlgeschlagen: ' + (err.message || ''));
+    }
+  }
+
   document.getElementById('listsContainer').addEventListener('click', async (e) => {
+    const focusMemberBtn = e.target.closest('[data-focus-member-select]');
+    if (focusMemberBtn) {
+      const sel = document.getElementById('activeMemberSelect');
+      if (sel) {
+        sel.focus();
+        sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      return;
+    }
+
+    const jumpAllBtn = e.target.closest('[data-jump-all-lists]');
+    if (jumpAllBtn) {
+      state.listFilter = 'all';
+      state.selectedListId = '';
+      syncNavigationUi();
+      renderLists();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
     const openDirBtn = e.target.closest('[data-open-mobile-list]');
     if (openDirBtn) {
       state.selectedListId = openDirBtn.dataset.openMobileList || '';

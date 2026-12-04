@@ -9,7 +9,6 @@
     "build": "echo 'Static build ready'"
   },
   "dependencies": {
-    "express": "^4.21.2",
-    "html2canvas": "^1.4.1"
+    "express": "^4.21.2"
   }
 }
