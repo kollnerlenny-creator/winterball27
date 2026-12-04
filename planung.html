@@ -930,6 +930,97 @@
     flex-shrink: 0;
   }
 
+  .my-schedule-card {
+    background: linear-gradient(145deg, rgba(17, 25, 45, 0.96) 0%, rgba(10, 15, 30, 0.99) 100%);
+    border: 1px solid var(--border-strong);
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+  }
+
+  .my-schedule-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .my-schedule-title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .my-schedule-sub {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .my-shifts-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .my-shift-card {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .my-shift-card:hover {
+    background: rgba(255, 255, 255, 0.055);
+    border-color: rgba(143, 180, 255, 0.35);
+  }
+
+  .my-shift-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .my-shift-task {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .my-shift-listbadge {
+    font-size: 11.5px;
+    font-weight: 600;
+    background: var(--accent-bg);
+    color: var(--accent);
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .my-shift-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .my-shift-infoitem {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
   .mobile-detail-backbar {
     display: flex;
     align-items: center;
@@ -1702,6 +1793,7 @@
   <div class="toast" id="toast"></div>
 
 <script type="module">
+  import html2canvas from 'html2canvas';
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
   import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
@@ -2365,6 +2457,120 @@
     if (countEl) countEl.textContent = state.lists.length;
 
     const activeMe = getActiveMember();
+
+    if (state.listFilter === 'mine') {
+      renderAdminOverview();
+      renderListQuickNav(true);
+      syncNavigationUi();
+
+      if (!activeMe) {
+        container.innerHTML = `
+          <div class="empty-box" style="padding:48px 20px;">
+            <strong style="font-size:16px; color:var(--text); display:block; margin-bottom:8px;">Kein Name ausgewählt</strong>
+            <span style="font-size:13.5px; display:block; margin-bottom:16px;">Bitte wähle oben rechts zuerst deinen Namen aus, um deine persönlichen Dienste anzuzeigen.</span>
+            <button type="button" class="btn btn-primary" onclick="document.getElementById('activeMemberSelect').focus()">Namen oben auswählen</button>
+          </div>
+        `;
+        return;
+      }
+
+      const myShifts = [];
+      state.lists.forEach(list => {
+        if (list.type !== 'shifts') return;
+        (list.sections || []).forEach(sec => {
+          (sec.rows || []).forEach(row => {
+            if (isMemberInSignups(row.signups, activeMe)) {
+              myShifts.push({
+                list,
+                sec,
+                row,
+                dateStr: normalizeIsoDate(sec.day) || normalizeIsoDate(list.eventDate)
+              });
+            }
+          });
+        });
+      });
+
+      const memberFullName = activeMe.fullName || `${activeMe.firstName} ${activeMe.lastName}`.trim();
+
+      if (myShifts.length === 0) {
+        container.innerHTML = `
+          <div class="empty-box" style="padding:48px 20px;">
+            <strong style="font-size:16px; color:var(--text); display:block; margin-bottom:8px;">Noch keine Dienste eingetragen</strong>
+            <span style="font-size:13.5px; display:block; margin-bottom:16px;">Hallo ${escapeHtml(memberFullName)}! Du bist aktuell in noch keinen Schichten eingetragen. Wähle unten „Alle Listen“, um dich für Dienste einzutragen.</span>
+            <button type="button" class="btn btn-primary" onclick="state.listFilter='all'; syncNavigationUi(); renderLists();">Zu allen Listen</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="my-schedule-card" id="myScheduleCard">
+          <div class="my-schedule-header">
+            <div>
+              <div class="my-schedule-title">Meine Dienste</div>
+              <div class="my-schedule-sub">${escapeHtml(memberFullName)} · ${myShifts.length} ${myShifts.length === 1 ? 'Schicht' : 'Schichten'} eingetragen</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="exportMySchedulePngBtn" style="gap:6px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Als PNG speichern
+            </button>
+          </div>
+          <div class="my-shifts-grid">
+            ${myShifts.map(({ list, sec, row, dateStr }) => {
+              const deDate = formatDeDate(dateStr);
+              const timeLabel = (row.timeFrom || row.timeTo) ? `${escapeHtml(row.timeFrom || '–')} – ${escapeHtml(row.timeTo || '–')} Uhr` : 'Flexibel';
+              return `
+                <div class="my-shift-card">
+                  <div class="my-shift-top">
+                    <div>
+                      <div class="my-shift-task">${escapeHtml(row.task || 'Dienst')}</div>
+                      <div style="font-size:12.5px; color:var(--text-dim); margin-top:2px;">${escapeHtml(sec.heading || list.title)}</div>
+                    </div>
+                    <span class="my-shift-listbadge">${escapeHtml(list.title)}</span>
+                  </div>
+                  <div class="my-shift-details">
+                    ${deDate ? `<div class="my-shift-infoitem"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>${escapeHtml(deDate)}</div>` : ''}
+                    <div class="my-shift-infoitem"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span class="mono">${timeLabel}</span></div>
+                    ${row.area ? `<div class="my-shift-infoitem"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>${escapeHtml(row.area)}</div>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      setTimeout(() => {
+        const exportBtn = document.getElementById('exportMySchedulePngBtn');
+        if (exportBtn) {
+          exportBtn.onclick = async () => {
+            const cardEl = document.getElementById('myScheduleCard');
+            if (!cardEl) return;
+            exportBtn.disabled = true;
+            exportBtn.textContent = 'Erstelle PNG...';
+            try {
+              const canvas = await html2canvas(cardEl, {
+                scale: 2,
+                backgroundColor: '#070b16',
+                useCORS: true
+              });
+              const link = document.createElement('a');
+              link.download = `meine-dienste-${memberFullName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+              link.href = canvas.toDataURL('image/png');
+              link.click();
+              showToast('Dienste als PNG gespeichert');
+            } catch (err) {
+              showToast('Export fehlgeschlagen: ' + (err.message || ''));
+            } finally {
+              exportBtn.disabled = false;
+              exportBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Als PNG speichern`;
+            }
+          };
+        }
+      }, 50);
+      return;
+    }
 
     const filtered = state.lists.filter(list => {
       if (state.selectedListId && list.id !== state.selectedListId) return false;
