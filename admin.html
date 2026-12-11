@@ -435,7 +435,7 @@
  .pay-btn:disabled{opacity:0.5; cursor:default;}
 
  .action-btn-group{display:inline-flex; align-items:center; gap:6px;}
- .delete-btn, .edit-reg-btn{
+ .delete-btn, .edit-reg-btn, .toggle-dup-btn{
  border-radius:var(--radius-sm); width:34px; height:34px;
  cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
  transition:all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
@@ -454,7 +454,42 @@
  .edit-reg-btn:hover{
  background:rgba(143,180,255,0.22); border-color:var(--accent); transform:translateY(-1px);
  }
- .delete-btn svg, .edit-reg-btn svg{width:15px; height:15px; stroke-width:2;}
+ .toggle-dup-btn{
+ background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.18);
+ color:var(--text-dim); margin-right:4px;
+ }
+ .toggle-dup-btn:hover{
+ background:rgba(255,210,127,0.2); border-color:#ffd27f; color:#ffd27f; transform:translateY(-1px);
+ }
+ .toggle-dup-btn.is-dup{
+ background:rgba(255,100,100,0.18); border-color:rgba(255,100,100,0.45); color:#ff9494;
+ }
+ .toggle-dup-btn.is-dup:hover{
+ background:rgba(255,100,100,0.3); border-color:#ff6b6b; color:#fff;
+ }
+ .delete-btn svg, .edit-reg-btn svg, .toggle-dup-btn svg{width:15px; height:15px; stroke-width:2;}
+
+ tr.is-duplicate-row {
+ background: rgba(255, 100, 100, 0.04) !important;
+ }
+ tr.is-duplicate-row:hover {
+ background: rgba(255, 100, 100, 0.08) !important;
+ }
+ .order-card.is-duplicate-card {
+ border-color: rgba(255, 100, 100, 0.35) !important;
+ background: linear-gradient(145deg, rgba(255, 100, 100, 0.07), rgba(20, 24, 38, 0.95)) !important;
+ }
+ .dup-badge {
+ display: inline-flex; align-items: center; gap: 4px;
+ padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 700;
+ text-transform: uppercase; letter-spacing: 0.4px;
+ background: rgba(255, 100, 100, 0.18); color: #ff9494;
+ border: 1px solid rgba(255, 100, 100, 0.4);
+ }
+ .dup-badge.manual {
+ background: rgba(255, 210, 127, 0.18); color: #ffd27f;
+ border-color: rgba(255, 210, 127, 0.4);
+ }
 
  .attendee-list{list-style:none; font-size:12px; color:var(--text-dim);}
  .attendee-list li{margin-bottom:3px; display:flex; align-items:center; gap:6px;}
@@ -2096,7 +2131,7 @@
  </div>
  </div>
  <div class="num" id="statTickets">0</div>
- <div class="stat-sub">Inkl. Begleitungen</div>
+ <div class="stat-sub" id="statTicketsSub">Inkl. Begleitungen</div>
  </div>
  <div class="stat">
  <div class="stat-header">
@@ -2139,7 +2174,7 @@
  </div>
  </div>
  <div class="num" id="statProjectedRevenue" style="color:#7fe0a8;">0,00 €</div>
- <div class="stat-sub">Alle Reservierungen</div>
+ <div class="stat-sub" id="statProjectedRevenueSub">Alle Reservierungen</div>
  </div>
  <div class="stat">
  <div class="stat-header">
@@ -2295,6 +2330,10 @@
  <button type="button" class="chip" data-filter="notcheckedin">
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
  <span>Noch offen</span> <span class="chip-count" id="chipCountNotCheckedIn">0</span>
+ </button>
+ <button type="button" class="chip" data-filter="duplicate" style="--chip-color:#ff9494;">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+ <span>Duplikate</span> <span class="chip-count" id="chipCountDuplicate">0</span>
  </button>
  <span class="results-badge" id="resultsBadge"></span>
  </div>
@@ -3323,6 +3362,17 @@
  <div id="editRegCompanionsList" style="display:flex; flex-direction:column; gap:8px;"></div>
  <button type="button" class="add-companion-btn" id="editRegAddCompanionBtn" style="margin-top:8px; width:100%;">+ Begleitung hinzufügen</button>
 
+ <div style="display:flex; align-items:center; gap:10px; margin-top:14px; margin-bottom:8px; padding:10px 12px; background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); border-radius:var(--radius-sm);">
+ <input type="checkbox" id="editRegDuplicateCheckbox" style="width:18px; height:18px; cursor:pointer; accent-color:#ff9494;">
+ <label for="editRegDuplicateCheckbox" style="font-size:12.5px; color:var(--text); cursor:pointer; display:flex; flex-direction:column; line-height:1.3; flex:1;">
+ <span style="font-weight:600; display:flex; align-items:center; gap:6px;">
+ <span>Als Duplikat markieren</span>
+ <span id="editRegDupAutoHint" style="display:none; font-size:10px; padding:1px 6px; border-radius:4px; background:rgba(255,100,100,0.2); color:#ff9494; border:1px solid rgba(255,100,100,0.4);">System: 1:1 Name</span>
+ </span>
+ <span style="font-size:11px; color:var(--text-dim); margin-top:2px;">Schließt diese Bestellung aus dem potenziellen Gesamtumsatz &amp; offenen Betrag aus.</span>
+ </label>
+ </div>
+
  <div id="editRegHint" style="font-size:11.5px; color:var(--text-dim); margin:12px 0 4px;"></div>
  <div class="cash-modal-actions" style="margin-top:14px;">
  <button type="button" class="secondary" id="editRegCancelBtn">Abbrechen</button>
@@ -3780,7 +3830,8 @@
  clearTimeout(statsSyncTimer);
  statsSyncTimer = setTimeout(async () => {
  try {
- await setDoc(doc(db, 'settings', 'stats'), { ticketCount: allTickets.length }, { merge: true });
+ const activeTicketsCount = typeof getActiveTickets === 'function' ? getActiveTickets().length : allTickets.length;
+ await setDoc(doc(db, 'settings', 'stats'), { ticketCount: activeTicketsCount }, { merge: true });
  } catch (err) {
  console.error('Ticketzähler konnte nicht synchronisiert werden:', err.message || err.code || 'Unbekannter Fehler');
  }
@@ -3851,11 +3902,142 @@
 		return Math.round(getTicketPrice(category) * 100);
 	}
 
+	// =========================================================================
+	// DUPLIKAT-ERKENNUNG (1:1 NAMENS-ABGLEICH & MANUELLE MARKIERUNG)
+	// =========================================================================
+
+	function normalizePersonName(name) {
+		return (name || '').toLowerCase().trim().replace(/\s+/g, ' ');
+	}
+
+	function getRegCreatedAtMs(r) {
+		if (!r || !r.createdAt) return 0;
+		const d = tsToDate(r.createdAt);
+		return d && !isNaN(d.getTime()) ? d.getTime() : 0;
+	}
+
+	// Berechnet ein Mapping aller Registrierungen auf ihren Duplikat-Status:
+	// - Automatische 1:1 Erkennung bei identischem Vor- und Nachnamen (case-insensitive & whitespace-normalisiert)
+	// - Das primäre/ursprüngliche Ticket (Priorität: bezahlt > frühestes Erstelldatum) bleibt regulär
+	// - Spätere, unbezahlte Mehrfachanmeldungen werden als System-Duplikat markiert
+	// - Manuelle Übersteuerung per Klick (isDuplicate: true/false) hat stets Vorrang
+	function computeDuplicateMap() {
+		const dupMap = new Map();
+		const nameGroups = new Map();
+
+		// 1. Nach normalisiertem Besteller-Namen gruppieren
+		(allRegs || []).forEach(r => {
+			if (!r || !r.id) return;
+			const normName = normalizePersonName(r.name);
+			if (!normName) return;
+			if (!nameGroups.has(normName)) nameGroups.set(normName, []);
+			nameGroups.get(normName).push(r);
+		});
+
+		// 2. 1:1 Namens-Duplikate in Gruppen >= 2 identifizieren
+		nameGroups.forEach((group) => {
+			if (group.length <= 1) return;
+
+			// Sortierung der Gruppe:
+			// 1) Explizit manuell freigegeben (isDuplicate === false) ganz nach oben
+			// 2) Bereits bezahlt (paid === true) vor unbezahlt
+			// 3) Frühestes Erstelldatum (createdAt)
+			// 4) ID als stabiler Tiebreaker
+			const sorted = [...group].sort((a, b) => {
+				const aCleared = a.isDuplicate === false ? 1 : 0;
+				const bCleared = b.isDuplicate === false ? 1 : 0;
+				if (aCleared !== bCleared) return bCleared - aCleared;
+
+				const aPaid = a.paid ? 1 : 0;
+				const bPaid = b.paid ? 1 : 0;
+				if (aPaid !== bPaid) return bPaid - aPaid;
+
+				const aTime = getRegCreatedAtMs(a);
+				const bTime = getRegCreatedAtMs(b);
+				if (aTime !== bTime) return aTime - bTime;
+
+				return String(a.id || '').localeCompare(String(b.id || ''));
+			});
+
+			const original = sorted[0];
+
+			// Falls das erste Element manuell als Duplikat markiert wurde
+			if (original.isDuplicate === true) {
+				dupMap.set(original.id, {
+					isDuplicate: true,
+					isManual: true,
+					reason: 'Manuell als Duplikat markiert'
+				});
+			}
+
+			// Nachfolgende Einträge sind Duplikate (sofern nicht explizit isDuplicate === false)
+			for (let i = 1; i < sorted.length; i++) {
+				const candidate = sorted[i];
+				if (candidate.isDuplicate === false) {
+					// Admin hat die Markierung für diese Person explizit aufgehoben
+					continue;
+				}
+				if (candidate.isDuplicate === true) {
+					dupMap.set(candidate.id, {
+						isDuplicate: true,
+						isManual: true,
+						reason: 'Manuell als Duplikat markiert',
+						originalReg: original
+					});
+				} else {
+					// Automatische System-Erkennung
+					const origDateStr = formatTimestamp(original.createdAt);
+					dupMap.set(candidate.id, {
+						isDuplicate: true,
+						isManual: false,
+						reason: `1:1 Namens-Duplikat von ${original.name}${origDateStr && origDateStr !== '–' ? ` (${origDateStr})` : ''}`,
+						originalReg: original
+					});
+				}
+			}
+		});
+
+		// 3. Bestellungen, die manuell als Duplikat markiert wurden, obwohl der Name einzigartig ist
+		(allRegs || []).forEach(r => {
+			if (!r || !r.id) return;
+			if (r.isDuplicate === true && !dupMap.has(r.id)) {
+				dupMap.set(r.id, {
+					isDuplicate: true,
+					isManual: true,
+					reason: 'Manuell als Duplikat markiert'
+				});
+			}
+		});
+
+		return dupMap;
+	}
+
+	function isTicketExcludedAsDuplicate(ticket, dupMap, regMap) {
+		if (!ticket) return false;
+		const parentReg = regMap
+			? regMap.get(ticket.registrationId)
+			: (allRegs || []).find(r => r && r.id === ticket.registrationId);
+		if (!parentReg) return false;
+		const isDup = !!(dupMap && dupMap.get(parentReg.id)?.isDuplicate);
+		if (!isDup) return false;
+		const isPaid = (ticket.paid === true) || (parentReg.paid === true);
+		return !isPaid;
+	}
+
+	function getActiveTickets(dupMapInput) {
+		const dupMap = dupMapInput || computeDuplicateMap();
+		const regMap = new Map();
+		(allRegs || []).forEach(r => { if (r && r.id) regMap.set(r.id, r); });
+		return (allTickets || []).filter(t => !isTicketExcludedAsDuplicate(t, dupMap, regMap));
+	}
+
 	// Berechnet konsistente Umsatz- & Spendenzahlen über alle Widgets hinweg
+	// WICHTIG: Unbezahlte Duplikate (automatisch oder manuell) werden vollständig aus dem potenziellen Umsatz ausgeschlossen!
 	function calculateRevenueStats() {
 		const pU18 = getTicketPrice('u18');
 		const pUe18 = getTicketPrice('ue18');
 
+		const dupMap = computeDuplicateMap();
 		const regMap = new Map();
 		(allRegs || []).forEach(r => { if (r && r.id) regMap.set(r.id, r); });
 
@@ -3870,6 +4052,9 @@
 		let ue18Count = 0;
 		let ue18PaidCount = 0;
 
+		let duplicateTicketCount = 0;
+		let duplicateProjectedCents = 0;
+
 		(allTickets || []).forEach(t => {
 			if (!t) return;
 			const defaultPrice = (t.category === 'u18' ? pU18 : pUe18);
@@ -3879,10 +4064,18 @@
 			const c = Math.round(price * 100);
 			if (isNaN(c) || !isFinite(c)) return;
 
-			projectedTicketCents += c;
-
 			const parentReg = regMap.get(t.registrationId);
+			const isDup = parentReg && dupMap.get(parentReg.id)?.isDuplicate;
 			const isPaid = (t.paid === true) || (parentReg && parentReg.paid === true);
+
+			// Unbezahlte Duplikate werden NICHT in den potenziellen / voraussichtlichen Umsatz eingerechnet!
+			if (isDup && !isPaid) {
+				duplicateTicketCount++;
+				duplicateProjectedCents += c;
+				return;
+			}
+
+			projectedTicketCents += c;
 
 			if (t.category === 'u18') {
 				u18Count++;
@@ -3909,11 +4102,18 @@
 		let actualDonationCents = 0;
 		let donationCount = 0;
 		let donationPaidCount = 0;
+		let duplicateDonationCents = 0;
 
 		(allRegs || []).forEach(r => {
 			if (!r) return;
 			const d = parseMoneyCents(r.donation, 0);
 			if (d > 0) {
+				const isDup = dupMap.get(r.id)?.isDuplicate;
+				// Unbezahlte Duplikate aus der Spendenvorschau ausschließen
+				if (isDup && !r.paid) {
+					duplicateDonationCents += d;
+					return;
+				}
 				projectedDonationCents += d;
 				donationCount++;
 				if (r.paid) {
@@ -3926,6 +4126,12 @@
 		const totalProjectedCents = projectedTicketCents + projectedDonationCents;
 		const totalActualCents = actualTicketCents + actualDonationCents;
 		const openCents = Math.max(0, totalProjectedCents - totalActualCents);
+		const totalDuplicateProjectedCents = duplicateProjectedCents + duplicateDonationCents;
+
+		let duplicateRegsCount = 0;
+		dupMap.forEach(v => {
+			if (v.isDuplicate) duplicateRegsCount++;
+		});
 
 		return {
 			projectedTicketCents: isNaN(projectedTicketCents) ? 0 : projectedTicketCents,
@@ -3944,7 +4150,10 @@
 			projectedUe18Cents: isNaN(projectedUe18Cents) ? 0 : projectedUe18Cents,
 			actualUe18Cents: isNaN(actualUe18Cents) ? 0 : actualUe18Cents,
 			donationCount,
-			donationPaidCount
+			donationPaidCount,
+			duplicateRegsCount,
+			duplicateTicketCount,
+			totalDuplicateProjectedCents
 		};
 	}
 
@@ -3953,8 +4162,10 @@
 		const classMap = new Map();
 		const regMap = new Map();
 		allRegs.forEach(r => regMap.set(r.id, r));
+		const dupMap = computeDuplicateMap();
+		const activeTickets = getActiveTickets(dupMap);
 
-		allTickets.forEach(t => {
+		activeTickets.forEach(t => {
 			const reg = regMap.get(t.registrationId);
 			let cl = (t.schoolClass || (reg && reg.schoolClass) || '').trim();
 			if (!cl && reg && reg.email) {
@@ -3990,12 +4201,13 @@
 
 	// Berechnet Hochrechnungskennzahlen für Saal-Kapazität & Verkaufstempo
 	function getForecastMetrics(hallCapacity) {
-		const currentTickets = allTickets.length;
+		const activeTickets = getActiveTickets();
+		const currentTickets = activeTickets.length;
 		const remainingSeats = Math.max(0, hallCapacity - currentTickets);
 		const capPercent = Math.min(100, Math.round((currentTickets / hallCapacity) * 100));
 
 		const ticketsByDay = {};
-		allTickets.forEach(t => {
+		activeTickets.forEach(t => {
 			const d = tsToDate(t.createdAt);
 			if (!d) return;
 			const k = d.toISOString().slice(0, 10);
@@ -4043,10 +4255,14 @@
 			return (now - d.getTime()) <= cutoff;
 		};
 
+		const dupMap = computeDuplicateMap();
+		const regMap = new Map();
+		(allRegs || []).forEach(r => { if (r && r.id) regMap.set(r.id, r); });
+
 		const filteredViews = allPageviews.filter(filterByTime);
 		const filteredPolls = allPolls.filter(filterByTime);
-		const filteredRegs = allRegs.filter(filterByTime);
-		const filteredTickets = allTickets.filter(filterByTime);
+		const filteredRegs = allRegs.filter(r => filterByTime(r) && !(dupMap.get(r.id)?.isDuplicate && !r.paid));
+		const filteredTickets = allTickets.filter(t => filterByTime(t) && !isTicketExcludedAsDuplicate(t, dupMap, regMap));
 
 		const homeViewsRaw = filteredViews.filter(p => !p.path || p.path === '/' || p.path.includes('index')).length;
 		const anmeldeViewsRaw = filteredViews.filter(p => p.path && p.path.includes('anmeldung')).length;
@@ -4201,10 +4417,13 @@ function updateCharts(){
 		if (elWTopOS) elWTopOS.textContent = topOS ? `${topOS} (${topOSPct}%)` : '–';
 		const elWOSCount = document.getElementById('widgetOSCount');
 		if (elWOSCount) elWOSCount.textContent = sortedOSKeys.length > 0 ? `${sortedOSKeys.length} System${sortedOSKeys.length !== 1 ? 'e' : ''} erkannt` : 'Warte auf Daten';
+		const dupMapChart = computeDuplicateMap();
+		const activeTicketsChart = getActiveTickets(dupMapChart);
+		const activeRegsCountChart = allRegs.filter(r => !(dupMapChart.get(r.id)?.isDuplicate && !r.paid)).length;
 		const elWOrders = document.getElementById('widgetOrdersCount');
-		if (elWOrders) elWOrders.textContent = allRegs.length;
+		if (elWOrders) elWOrders.textContent = activeRegsCountChart;
 		const elWTickets = document.getElementById('widgetTicketsCount');
-		if (elWTickets) elWTickets.textContent = allTickets.length;
+		if (elWTickets) elWTickets.textContent = activeTicketsChart.length;
 
 		// --- 1) Website-Aufrufe im Zeitverlauf (Line-Chart) ---
 		const viewsDailyCanvas = document.getElementById('chartViewsDaily');
@@ -5251,9 +5470,11 @@ function updateCharts(){
 			titleEl.textContent = 'Ticket-Bestellungen im Zeitverlauf';
 			subEl.textContent = 'Entwicklung der Buchungseingänge je Kalendertag';
 
-			const totalRegs = allRegs.length;
-			const totalTickets = allTickets.length;
-			const paidRegs = allRegs.filter(r => r.paid).length;
+			const dupMapModal = computeDuplicateMap();
+			const activeRegsModal = allRegs.filter(r => !(dupMapModal.get(r.id)?.isDuplicate && !r.paid));
+			const totalRegs = activeRegsModal.length;
+			const totalTickets = getActiveTickets(dupMapModal).length;
+			const paidRegs = activeRegsModal.filter(r => r.paid).length;
 			const paidPct = totalRegs > 0 ? Math.round((paidRegs / totalRegs) * 100) : 0;
 			const avgTickets = totalRegs > 0 ? (totalTickets / totalRegs).toFixed(1) : '0';
 
@@ -7791,6 +8012,7 @@ let allRatings = [];
  onSnapshot(query(collection(db, 'registrations'), orderBy('createdAt', 'desc')), (snap) => {
  allRegs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
  scheduleRender();
+ syncStatsCounter();
  scheduleCharts();
  }, onErr('registrations'));
 
@@ -7949,9 +8171,16 @@ let allRatings = [];
  clearBtn.style.display = term ? 'flex' : 'none';
  }
 
+ const dupMap = computeDuplicateMap();
+ const activeTickets = getActiveTickets(dupMap);
+ const dupTicketsCount = Math.max(0, allTickets.length - activeTickets.length);
+
  // Filter computation
  const rows = allRegs.filter(r => {
  const tickets = ticketsFor(r.id);
+ const dupInfo = dupMap.get(r.id);
+ const isDup = !!(dupInfo && dupInfo.isDuplicate);
+
  const matchesSearch = !term ||
  (r.name || '').toLowerCase().includes(term) ||
  (r.email || '').toLowerCase().includes(term) ||
@@ -7966,7 +8195,8 @@ let allRatings = [];
 
  if (!matchesSearch) return false;
 
- if (activeFilter === 'unpaid') return !r.paid;
+ if (activeFilter === 'duplicate') return isDup;
+ if (activeFilter === 'unpaid') return !r.paid && !isDup;
  if (activeFilter === 'paid') return !!r.paid;
  if (activeFilter === 'checkedin') return tickets.some(t => t.checkedIn);
  if (activeFilter === 'notcheckedin') return tickets.some(t => !t.checkedIn);
@@ -7975,16 +8205,18 @@ let allRatings = [];
 
  // Update Filter Chip counts
  const countAll = allRegs.length;
- const countUnpaid = allRegs.filter(r => !r.paid).length;
+ const countDuplicates = allRegs.filter(r => dupMap.get(r.id)?.isDuplicate).length;
+ const countUnpaid = allRegs.filter(r => !r.paid && !dupMap.get(r.id)?.isDuplicate).length;
  const countPaid = allRegs.filter(r => r.paid).length;
- const countCheckedIn = allTickets.filter(t => t.checkedIn).length;
- const countNotCheckedIn = allTickets.filter(t => !t.checkedIn).length;
+ const countCheckedIn = activeTickets.filter(t => t.checkedIn).length;
+ const countNotCheckedIn = activeTickets.filter(t => !t.checkedIn).length;
 
  if (document.getElementById('chipCountAll')) document.getElementById('chipCountAll').textContent = countAll;
  if (document.getElementById('chipCountUnpaid')) document.getElementById('chipCountUnpaid').textContent = countUnpaid;
  if (document.getElementById('chipCountPaid')) document.getElementById('chipCountPaid').textContent = countPaid;
  if (document.getElementById('chipCountCheckedIn')) document.getElementById('chipCountCheckedIn').textContent = countCheckedIn;
  if (document.getElementById('chipCountNotCheckedIn')) document.getElementById('chipCountNotCheckedIn').textContent = countNotCheckedIn;
+ if (document.getElementById('chipCountDuplicate')) document.getElementById('chipCountDuplicate').textContent = countDuplicates;
 
  // Results badge
  const resBadge = document.getElementById('resultsBadge');
@@ -8002,7 +8234,7 @@ let allRatings = [];
  const mobOrdersBadge = document.getElementById('mobileBadgeOrders');
  if (mobOrdersBadge) mobOrdersBadge.textContent = allRegs.length;
  const mobGuestsBadge = document.getElementById('mobileBadgeGuests');
- if (mobGuestsBadge) mobGuestsBadge.textContent = allTickets.length;
+ if (mobGuestsBadge) mobGuestsBadge.textContent = activeTickets.length;
 
  // 1) Desktop Table View
  const tbody = document.getElementById('tableBody');
@@ -8017,6 +8249,8 @@ let allRatings = [];
  const isPartial = hasExplicitlyPaid && hasUnpaid;
  const dueCents = ticketsDueCents(r.id);
  const paidCount = tickets.filter(t => t.paid).length;
+ const dupInfo = dupMap.get(r.id);
+ const isDup = !!(dupInfo && dupInfo.isDuplicate);
 
  const salutationBadge = (r.salutation === 'sie' || r.anrede === 'Sie')
  ? '<span class="badge out" style="color:#c4b5fd; border-color:rgba(196,181,253,0.35); background:rgba(196,181,253,0.12); font-weight:700;" title="Anrede: Sie (formell)">Sie</span>'
@@ -8025,6 +8259,12 @@ let allRatings = [];
  const ordererClassBadge = (r.category === 'u18' && r.schoolClass)
  ? `<span class="badge out" style="color:var(--accent-glow); border-color:rgba(143,180,255,0.35); background:rgba(143,180,255,0.12);" title="Klasse: ${escapeHtml(r.schoolClass)}">Kl. ${escapeHtml(r.schoolClass)}</span>`
  : '';
+
+ const dupBadge = isDup ? `
+ <span class="dup-badge ${dupInfo.isManual ? 'manual' : ''}" title="${escapeHtml(dupInfo.reason || 'Duplikat')}">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px; height:10px;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+ <span>${dupInfo.isManual ? 'Duplikat (Manuell)' : 'Duplikat (1:1 Name)'}</span>
+ </span>` : '';
 
  const companionsHtml = (r.companions||[]).length
  ? `<ul class="attendee-list">${r.companions.map(c => `<li>${escapeHtml(c.name)} <span class="badge out">${categoryLabel(c.category)}</span>${c.category === 'u18' && c.schoolClass ? ` <span class="badge out" style="color:var(--accent-glow); border-color:rgba(143,180,255,0.35); background:rgba(143,180,255,0.12);">Kl. ${escapeHtml(c.schoolClass)}</span>` : ''}</li>`).join('')}</ul>`
@@ -8047,8 +8287,13 @@ let allRatings = [];
  : '<span style="color:var(--text-dim)">—</span>';
 
  return `
- <tr>
- <td><span class="attendee-list orderer">${escapeHtml(r.name||'')} ${salutationBadge} <span class="badge out">${categoryLabel(r.category)}</span> ${ordererClassBadge}</span></td>
+ <tr class="${isDup ? 'is-duplicate-row' : ''}">
+ <td>
+ <div style="display:flex; flex-direction:column; gap:4px;">
+ <span class="attendee-list orderer">${escapeHtml(r.name||'')} ${salutationBadge} <span class="badge out">${categoryLabel(r.category)}</span> ${ordererClassBadge}</span>
+ ${dupBadge ? `<div>${dupBadge}</div>` : ''}
+ </div>
+ </td>
  <td>
  ${companionsHtml}
  <button class="add-companion-btn" data-id="${r.id}" title="Nachträglich eine Begleitung hinzufügen" style="display:inline-flex; align-items:center; gap:4px;">
@@ -8067,7 +8312,10 @@ let allRatings = [];
  ? `<span class="badge in"> Bezahlt</span>${r.donation > 0 ? ` <span class="badge in" style="background:rgba(255,210,127,0.18); color:#ffd27f; border-color:rgba(255,210,127,0.4); font-size:11px;" title="Freiwillige Spende"><svg viewBox="0 0 24 24" fill="currentColor" style="width:11px; height:11px; vertical-align:middle; margin-right:2px;"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>+${formatCents(Math.round(r.donation * 100))} Spende</span>` : ''}`
  : (isPartial
  ? `<span class="badge out" style="background:rgba(255,210,127,0.15); color:#ffd27f; border:1px solid rgba(255,210,127,0.35); font-size:11px;" title="${paidCount} von ${tickets.length} Tickets bezahlt">${paidCount}/${tickets.length} bezahlt</span>`
+ : (isDup
+ ? `<span class="badge out" style="background:rgba(255,100,100,0.12); color:#ff9494; border:1px solid rgba(255,100,100,0.3); text-decoration:line-through;" title="Duplikat – nicht im pot. Umsatz eingerechnet">Offen (${formatCents(dueCents)})</span>`
  : `<span class="badge out" style="background:rgba(255,100,100,0.12); color:#ff9494; border:1px solid rgba(255,100,100,0.3);">Offen (${formatCents(dueCents)})</span>`
+ )
  )
  }
  ${(r.paid || isPartial) ? `<button class="pdf-btn" data-id="${r.id}" title="Tickets als PDF herunterladen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px; height:12px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>PDF</span></button>` : ''}
@@ -8080,6 +8328,9 @@ let allRatings = [];
  </td>
  <td>
  <div style="display:inline-flex; align-items:center; gap:4px;">
+ <button class="toggle-dup-btn ${isDup ? 'is-dup' : ''}" data-id="${r.id}" title="${isDup ? 'Duplikat-Markierung aufheben (wieder als reguläre Bestellung werten)' : 'Als Duplikat markieren (vom pot. Umsatz ausschließen)'}">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px; height:13px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+ </button>
  <button class="edit-reg-btn" data-id="${r.id}" title="Bestellung bearbeiten">
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px; height:13px;"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
  </button>
@@ -8107,6 +8358,9 @@ let allRatings = [];
  const dueCents = ticketsDueCents(r.id);
  const paidCount = tickets.filter(t => t.paid).length;
  const checkedCount = tickets.filter(t => t.checkedIn).length;
+ const dupInfo = dupMap.get(r.id);
+ const isDup = !!(dupInfo && dupInfo.isDuplicate);
+
  const attendeesList = tickets.map(t => {
  const tClass = t.schoolClass || (t.name === r.name ? r.schoolClass : null);
  return `
@@ -8132,16 +8386,23 @@ let allRatings = [];
  ? '<span class="badge out" style="color:#c4b5fd; border-color:rgba(196,181,253,0.35); background:rgba(196,181,253,0.12); font-weight:700;" title="Anrede: Sie (formell)">Sie</span>'
  : '<span class="badge out" style="color:var(--text-dim); border-color:rgba(255,255,255,0.12); background:rgba(255,255,255,0.03);" title="Anrede: Du (persönlich)">Du</span>';
 
+ const dupBadge = isDup ? `
+ <span class="dup-badge ${dupInfo.isManual ? 'manual' : ''}" title="${escapeHtml(dupInfo.reason || 'Duplikat')}">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px; height:10px;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+ <span>${dupInfo.isManual ? 'Duplikat (Manuell)' : 'Duplikat (1:1 Name)'}</span>
+ </span>` : '';
+
  return `
- <div class="order-card" data-id="${r.id}">
+ <div class="order-card ${isDup ? 'is-duplicate-card' : ''}" data-id="${r.id}">
  <div class="order-card-header">
  <div>
- <div class="order-card-title">
+ <div class="order-card-title" style="flex-wrap:wrap; gap:6px;">
  <span>${escapeHtml(r.name || '')}</span>
  ${salutationBadge}
  <span class="badge out">${categoryLabel(r.category)}</span>
  ${r.category === 'u18' && r.schoolClass ? `<span class="badge out" style="color:var(--accent-glow); border-color:rgba(143,180,255,0.35); background:rgba(143,180,255,0.12);">Kl. ${escapeHtml(r.schoolClass)}</span>` : ''}
- <span class="badge ${r.paid ? 'in' : 'out'}" style="${!r.paid ? 'background:rgba(255,210,127,0.15); color:var(--warn); border:1px solid rgba(255,210,127,0.3);' : ''}">
+ ${dupBadge}
+ <span class="badge ${r.paid ? 'in' : 'out'}" style="${!r.paid ? (isDup ? 'background:rgba(255,100,100,0.15); color:#ff9494; border:1px solid rgba(255,100,100,0.3); text-decoration:line-through;' : 'background:rgba(255,210,127,0.15); color:var(--warn); border:1px solid rgba(255,210,127,0.3);') : ''}">
  ${r.paid ? ' Bezahlt' : (isPartial ? `${paidCount}/${tickets.length} bezahlt` : `Unbezahlt (${formatCents(dueCents)})`)}
  </span>
  </div>
@@ -8169,6 +8430,9 @@ let allRatings = [];
  <div class="order-card-actions">
  ${(r.paid || isPartial) ? `<button class="pdf-btn" data-id="${r.id}" title="Tickets als PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px; height:12px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>PDF</span></button>` : ''}
  ${(r.paid || isPartial) ? `<button class="invoice-btn" data-id="${r.id}" title="Quittung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px; height:12px;"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/></svg><span>Quittung</span></button>` : ''}
+ <button class="toggle-dup-btn ${isDup ? 'is-dup' : ''}" data-id="${r.id}" title="${isDup ? 'Duplikat-Markierung aufheben' : 'Als Duplikat markieren'}" style="margin-right:0;">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px; height:13px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+ </button>
  <button class="edit-reg-btn" data-id="${r.id}" title="Bearbeiten" style="margin-right:0;">
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px; height:13px;"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
  </button>
@@ -8185,7 +8449,17 @@ let allRatings = [];
 
  // Stats calculations
  document.getElementById('statOrders').textContent = allRegs.length;
- document.getElementById('statTickets').textContent = allTickets.length;
+ document.getElementById('statTickets').textContent = activeTickets.length;
+ const elTicketsSub = document.getElementById('statTicketsSub');
+ if (elTicketsSub) {
+ if (dupTicketsCount > 0) {
+ elTicketsSub.textContent = `exkl. ${dupTicketsCount} Duplikat-Ticket${dupTicketsCount === 1 ? '' : 's'}`;
+ elTicketsSub.style.color = '#ff9494';
+ } else {
+ elTicketsSub.textContent = 'Inkl. Begleitungen';
+ elTicketsSub.style.color = '';
+ }
+ }
  document.getElementById('statPaid').textContent = countPaid;
  if (document.getElementById('statPaidSub')) {
  document.getElementById('statPaidSub').textContent = `${countUnpaid} noch unbezahlt`;
@@ -8193,11 +8467,11 @@ let allRatings = [];
  document.getElementById('statCheckedIn').textContent = countCheckedIn;
 
  // Checkin progress bar & percentage
- const checkinPct = allTickets.length > 0 ? Math.round((countCheckedIn / allTickets.length) * 100) : 0;
+ const checkinPct = activeTickets.length > 0 ? Math.round((countCheckedIn / activeTickets.length) * 100) : 0;
  const progressFill = document.getElementById('checkinProgressFill');
  if (progressFill) progressFill.style.width = checkinPct + '%';
  const progressTxt = document.getElementById('checkinProgressText');
- if (progressTxt) progressTxt.textContent = `${checkinPct}% da (${countCheckedIn}/${allTickets.length})`;
+ if (progressTxt) progressTxt.textContent = `${checkinPct}% da (${countCheckedIn}/${activeTickets.length})`;
 
  const revStats = calculateRevenueStats();
  document.getElementById('statRevenue').textContent = formatCents(revStats.totalActualCents);
@@ -8205,9 +8479,19 @@ let allRatings = [];
  if (elProjected) {
  elProjected.textContent = formatCents(revStats.totalProjectedCents);
  }
+ const elProjectedSub = document.getElementById('statProjectedRevenueSub');
+ if (elProjectedSub) {
+ if (revStats.duplicateRegsCount > 0) {
+ elProjectedSub.textContent = `exkl. ${revStats.duplicateRegsCount} Duplikat(e) (${formatCents(revStats.totalDuplicateProjectedCents)})`;
+ elProjectedSub.style.color = '#ff9494';
+ } else {
+ elProjectedSub.textContent = 'Alle Reservierungen';
+ elProjectedSub.style.color = '';
+ }
+ }
 
- const u18Count = allTickets.filter(t => t.category === 'u18').length;
- const ue18Count = allTickets.filter(t => t.category === 'ue18').length;
+ const u18Count = activeTickets.filter(t => t.category === 'u18').length;
+ const ue18Count = activeTickets.filter(t => t.category === 'ue18').length;
  document.getElementById('statU18Ratio').textContent = `${u18Count} / ${ue18Count}`;
 
  // Always update cashier search results view
@@ -8224,6 +8508,12 @@ let allRatings = [];
  });
  container.querySelectorAll('.edit-reg-btn').forEach(btn => {
  btn.addEventListener('click', () => openEditRegModal(btn.dataset.id));
+ });
+ container.querySelectorAll('.toggle-dup-btn').forEach(btn => {
+ btn.addEventListener('click', (e) => {
+ e.stopPropagation();
+ toggleDuplicateRegistration(btn.dataset.id);
+ });
  });
  container.querySelectorAll('.checkin-toggle').forEach(btn => {
  btn.addEventListener('click', () => toggleCheckIn(btn.dataset.ticketId, btn.dataset.state === '1', btn.dataset.name));
@@ -8247,6 +8537,31 @@ let allRatings = [];
  btn.addEventListener('click', () => openManualLernSaxModal(btn.dataset.id));
  });
  });
+ }
+
+ async function toggleDuplicateRegistration(regId){
+ const reg = allRegs.find(r => r.id === regId);
+ if (!reg) return;
+ const dupMap = computeDuplicateMap();
+ const currentlyDup = !!dupMap.get(regId)?.isDuplicate;
+ const nextDup = !currentlyDup;
+
+ try {
+ showAdminToast(nextDup ? 'Wird als Duplikat markiert...' : 'Duplikat-Markierung wird aufgehoben...');
+ await updateDoc(doc(db, 'registrations', regId), {
+ isDuplicate: nextDup,
+ duplicateUpdatedAt: serverTimestamp(),
+ duplicateUpdatedBy: (auth.currentUser && auth.currentUser.email) || 'admin'
+ });
+ reg.isDuplicate = nextDup;
+ scheduleRender();
+ syncStatsCounter();
+ scheduleCharts();
+ showAdminToast(nextDup ? 'Bestellung als Duplikat markiert (vom pot. Umsatz ausgeschlossen)' : 'Duplikat-Markierung aufgehoben');
+ } catch (err) {
+ console.error('Fehler beim Aktualisieren des Duplikat-Status:', err);
+ alert('Fehler beim Ändern des Duplikat-Status: ' + (err.message || err));
+ }
  }
 
  async function toggleCheckIn(ticketId, currentlyCheckedIn, attendeeName){
@@ -9132,6 +9447,7 @@ let allRatings = [];
 
 	// --- Bestellung vollständig bearbeiten (Name, E-Mail, Kategorie, Begleitungen) ---
  let editRegId = null;
+ let editRegDupInitialChecked = false;
 
  const editRegCatEl = document.getElementById('editRegCategory');
  if (editRegCatEl) {
@@ -9227,6 +9543,15 @@ let allRatings = [];
  list.appendChild(makeEditCompanionRow(c, match ? match.id : ''));
  });
 
+ const dupMap = computeDuplicateMap();
+ const dupInfo = dupMap.get(regId);
+ const isDup = !!(dupInfo && dupInfo.isDuplicate);
+ editRegDupInitialChecked = isDup;
+ const dupCb = document.getElementById('editRegDuplicateCheckbox');
+ const dupHint = document.getElementById('editRegDupAutoHint');
+ if (dupCb) dupCb.checked = isDup;
+ if (dupHint) dupHint.style.display = (isDup && !dupInfo.isManual) ? 'inline-block' : 'none';
+
  document.getElementById('editRegHint').textContent = reg.paid
  ? 'Bestellung ist bezahlt. Werden neue Begleitungen hinzugefügt, gelten diese als unbezahlt und müssen erst an der Vorverkaufskasse bezahlt werden.'
  : 'Bestellung ist noch nicht bezahlt: Beim Speichern wird eine aktualisierte Bestätigungs-E-Mail verschickt.';
@@ -9311,16 +9636,26 @@ let allRatings = [];
  const anrede = salutation === 'sie' ? 'Sie' : 'Du';
  const rawMailMethod = normalizeMailMethod(document.getElementById('editRegMailMethod')?.value || reg.mailMethod);
  const mailMethod = isLernSaxEmail(email) ? rawMailMethod : 'auto';
+ const isDuplicateVal = !!document.getElementById('editRegDuplicateCheckbox')?.checked;
+ const dupChanged = isDuplicateVal !== editRegDupInitialChecked;
 
- batch.update(doc(db, 'registrations', regId), {
+ const updatePayload = {
  name, email, salutation, anrede, category, mailMethod,
  schoolClass: schoolClass || null,
  companions: companionEntries.map(c => ({ name: c.name, category: c.category, schoolClass: c.schoolClass || null })),
  paid: updatedPaidStatus
- });
+ };
+ if (dupChanged) {
+ updatePayload.isDuplicate = isDuplicateVal;
+ updatePayload.duplicateUpdatedAt = serverTimestamp();
+ updatePayload.duplicateUpdatedBy = (auth.currentUser && auth.currentUser.email) || 'admin';
+ }
+
+ batch.update(doc(db, 'registrations', regId), updatePayload);
  reg.salutation = salutation;
  reg.anrede = anrede;
  reg.mailMethod = mailMethod;
+ if (dupChanged) reg.isDuplicate = isDuplicateVal;
 
  // 2) Ticket des Bestellers mitziehen (umbenennen/Kategorie ändern), oder
  // anlegen, falls aus irgendeinem Grund noch keins existiert
@@ -9364,6 +9699,7 @@ let allRatings = [];
  });
 
  await batch.commit();
+ syncStatsCounter();
 
  // 4) E-Mail mit den aktualisierten Daten verschicken
  if (updatedPaidStatus) {
@@ -10353,7 +10689,10 @@ let allRatings = [];
  const paidCount = tickets.filter(t => t.paid).length;
  const totalTickets = tickets.length;
  const donationCents = parseMoneyCents(r.donation, 0);
-		const totalCents = tickets.reduce((sum, t) => sum + getTicketPriceCents(t.category), 0) + donationCents;
+ const totalCents = tickets.reduce((sum, t) => sum + getTicketPriceCents(t.category), 0) + donationCents;
+ const dupMap = computeDuplicateMap();
+ const dupInfo = dupMap.get(r.id);
+ const isDup = !!(dupInfo && dupInfo.isDuplicate);
 
  const salutationBadge = (r.salutation === 'sie' || r.anrede === 'Sie')
  ? '<span class="badge out" style="color:#c4b5fd; border-color:rgba(196,181,253,0.35); background:rgba(196,181,253,0.12); font-weight:700;">Sie</span>'
@@ -10363,10 +10702,16 @@ let allRatings = [];
  ? `<span class="badge out" style="color:var(--accent-glow); border-color:rgba(143,180,255,0.35); background:rgba(143,180,255,0.12);">Kl. ${escapeHtml(r.schoolClass)}</span>`
  : '';
 
+ const dupBadge = isDup ? `
+ <span class="dup-badge ${dupInfo.isManual ? 'manual' : ''}" style="margin-left:6px;" title="${escapeHtml(dupInfo.reason || 'Duplikat')}">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px; height:10px;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+ <span>${dupInfo.isManual ? 'Duplikat (Manuell)' : 'Duplikat (1:1 Name)'}</span>
+ </span>` : '';
+
  const attendeesBadges = tickets.map(t => {
  const tClass = t.schoolClass || (t.name === r.name ? r.schoolClass : null);
  return `
- <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:6px; margin-bottom:5px;">
+ <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 10px; background:rgba(255,255,254,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:6px; margin-bottom:5px;">
  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
  <span style="font-weight:600; color:#fff; font-size:13.5px;">${escapeHtml(t.name)}</span>
  <span class="badge out" style="font-size:10px;">${categoryLabel(t.category)}</span>
@@ -10391,6 +10736,7 @@ let allRatings = [];
  ${salutationBadge}
  <span class="badge out">${categoryLabel(r.category)}</span>
  ${ordererClassBadge}
+ ${dupBadge}
  </div>
  <div class="cashier-card-meta">
  <span>E-Mail: <strong style="color:var(--text);">${escapeHtml(r.email || '–')}</strong></span>
@@ -10534,8 +10880,11 @@ let allRatings = [];
  }
 
  function exportCsv(filename){
-  const header = ['Besteller','Anrede','Altersgruppe','Klasse','Begleitungen','E-Mail','Tickets gesamt','Bezahlt','Spende (€)','Gesamtbetrag (€)','Angemeldet am','Bezahlt am'];
+  const dupMap = computeDuplicateMap();
+  const header = ['Besteller','Anrede','Altersgruppe','Klasse','Begleitungen','E-Mail','Tickets gesamt','Bezahlt','Duplikat','Duplikat-Grund','Spende (€)','Gesamtbetrag (€)','Angemeldet am','Bezahlt am'];
   const rows = allRegs.map(r => {
+    const dupInfo = dupMap.get(r.id);
+    const isDup = !!(dupInfo && dupInfo.isDuplicate);
     const don = parseMoneyNumber(r.donation, 0);
     const tkts = ticketsFor(r.id);
     const ticketCost = tkts.reduce((sum, t) => sum + getTicketPrice(t.category), 0);
@@ -10549,6 +10898,8 @@ let allRatings = [];
       r.email,
       tkts.length,
       r.paid ? 'ja':'nein',
+      isDup ? (dupInfo.isManual ? 'ja (manuell)' : 'ja (1:1 Name)') : 'nein',
+      isDup ? (dupInfo.reason || '') : '',
       don > 0 ? don.toFixed(2).replace('.', ',') : '0,00',
       r.paid ? total.toFixed(2).replace('.', ',') : '0,00',
       formatTimestamp(r.createdAt),
@@ -10574,12 +10925,15 @@ let allRatings = [];
 
  function buildAllGuestsList(){
  const list = [];
+ const dupMap = computeDuplicateMap();
  allTickets.forEach(t => {
  const reg = allRegs.find(r => r.id === t.registrationId);
  const isOrderer = reg && reg.name && (t.name.trim().toLowerCase() === reg.name.trim().toLowerCase());
  const role = isOrderer ? 'Besteller' : (reg && reg.name ? `Begleitung von ${reg.name}` : 'Begleitung');
  const isPaid = t.paid === true || (reg && reg.paid === true);
  const schoolClass = t.schoolClass || (isOrderer && reg ? reg.schoolClass : null);
+ const dupInfo = reg ? dupMap.get(reg.id) : null;
+ const isDup = !!(dupInfo && dupInfo.isDuplicate);
  list.push({
  ticket: t,
  reg,
@@ -10591,7 +10945,9 @@ let allRatings = [];
  paid: isPaid,
  checkedIn: !!t.checkedIn,
  checkedInAt: t.checkedInAt,
- ticketId: t.ticketId || t.id
+ ticketId: t.ticketId || t.id,
+ isDuplicate: isDup,
+ dupInfo
  });
  });
  return list;
@@ -10629,7 +10985,8 @@ let allRatings = [];
  }
 
  function renderGuestList(){
- const guests = buildAllGuestsList();
+ const allGuests = buildAllGuestsList();
+ const guests = allGuests.filter(g => !(g.isDuplicate && !g.paid));
  const searchInput = document.getElementById('guestSearch');
  const term = (searchInput ? searchInput.value : '').trim().toLowerCase();
  const clearBtn = document.getElementById('guestSearchClearBtn');
@@ -10715,11 +11072,19 @@ let allRatings = [];
  : `<span class="badge out" style="color:#ff8080; background:rgba(255,128,128,0.14); border-color:rgba(255,128,128,0.4); font-weight:700;">Unbezahlt</span>`;
 
  const timeStr = g.checkedInAt ? formatCheckinTime(g.checkedInAt) : '';
+ const dupBadge = g.isDuplicate ? `
+ <span class="dup-badge ${g.dupInfo?.isManual ? 'manual' : ''}" style="margin-left:6px;" title="${escapeHtml(g.dupInfo?.reason || 'Duplikat')}">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px; height:10px;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+ <span>${g.dupInfo?.isManual ? 'Duplikat (Manuell)' : 'Duplikat (1:1 Name)'}</span>
+ </span>` : '';
 
  return `
  <tr>
  <td>
- <div style="font-weight:700; color:#fff; font-size:14px;">${escapeHtml(g.name)}</div>
+ <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+ <span style="font-weight:700; color:#fff; font-size:14px;">${escapeHtml(g.name)}</span>
+ ${dupBadge}
+ </div>
  ${g.reg && g.reg.email ? `<div style="font-size:11px; color:var(--text-dim); margin-top:2px;">${escapeHtml(g.reg.email)}</div>` : ''}
  </td>
  <td>${roleBadge}</td>
@@ -10747,11 +11112,20 @@ let allRatings = [];
  } else {
  mobileWrap.innerHTML = filtered.map(g => {
  const timeStr = g.checkedInAt ? formatCheckinTime(g.checkedInAt) : '';
+ const dupBadge = g.isDuplicate ? `
+ <span class="dup-badge ${g.dupInfo?.isManual ? 'manual' : ''}" style="margin-left:6px;" title="${escapeHtml(g.dupInfo?.reason || 'Duplikat')}">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px; height:10px;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+ <span>${g.dupInfo?.isManual ? 'Duplikat (Manuell)' : 'Duplikat (1:1 Name)'}</span>
+ </span>` : '';
+
  return `
  <div style="background:linear-gradient(145deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.03) 100%); border:1px solid var(--glass-border); border-radius:var(--radius); padding:16px; margin-bottom:12px; display:flex; flex-direction:column; gap:10px;">
  <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
  <div>
- <div style="font-size:16px; font-weight:700; color:#fff;">${escapeHtml(g.name)}</div>
+ <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+ <span style="font-size:16px; font-weight:700; color:#fff;">${escapeHtml(g.name)}</span>
+ ${dupBadge}
+ </div>
  <div style="font-size:11.5px; color:var(--text-dim); margin-top:2px;">${escapeHtml(g.role)}</div>
  </div>
  <div>
