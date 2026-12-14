@@ -331,6 +331,7 @@
  .add-row{display:flex; gap:10px; flex-wrap:wrap;}
  .add-row input{flex:1; min-width:160px;}
  .add-row select{flex:0 0 100px; padding:11px 10px; background:rgba(255,255,255,0.05); border:1px solid var(--glass-border); border-radius:var(--radius-sm); color:var(--text); font-size:13px;}
+ .add-row .cs-wrap{flex:0 0 130px; min-width:110px;}
  .companions-block{display:flex; flex-direction:column; gap:8px;}
  .add-companion-btn{
  display:inline-flex; align-items:center; gap:6px; margin-top:6px; padding:5px 12px;
@@ -343,6 +344,7 @@
  .companion-add-row input{flex:1; min-width:130px;}
  .companion-add-row .companion-class-input{flex:0 0 110px; min-width:90px;}
  .companion-add-row select{flex:0 0 90px; padding:10px 8px; background:rgba(255,255,255,0.05); border:1px solid var(--glass-border); border-radius:var(--radius-sm); color:var(--text); font-size:13px;}
+ .companion-add-row .cs-wrap{flex:0 0 105px; min-width:95px;}
  .companion-add-row button{
  width:36px; height:38px; border-radius:var(--radius-sm); border:1px solid rgba(255,128,128,0.3);
  background:rgba(255,128,128,0.1); color:var(--error); cursor:pointer; font-size:16px; flex-shrink:0;
@@ -2215,6 +2217,37 @@
  </button>
  </div>
 
+ <!-- Gemeinsames Anlegeformular (sowohl in „Bestellungen“ als auch in „Kasse“ nutzbar, inkl. Mobil) -->
+ <div class="add-form" id="addForm">
+ <div style="font-size:14px; font-weight:700; color:#fff; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+ <span> Neue Bestellung im Admin erfassen</span>
+ </div>
+ <div class="add-row">
+ <input type="text" id="addName" placeholder="Name des Bestellers (Vorname Nachname)">
+ <input type="text" id="addKlasse" placeholder="Klasse (z.B. 10b)" style="max-width:125px;" autocomplete="off">
+ <button type="button" id="suggestEmailBtn" style="background:rgba(143,180,255,0.12); border:1px solid rgba(143,180,255,0.35); color:var(--accent-glow); border-radius:var(--radius-sm); padding:10px 14px; font-size:12px; cursor:pointer; white-space:nowrap;">LernSax-Adresse vorschlagen</button>
+ </div>
+ <div class="add-row">
+ <input type="email" id="addEmail" placeholder="E-Mail des Bestellers">
+ <select id="addCategory">
+ <option value="">Alter?</option>
+ <option value="u18">U18</option>
+ <option value="ue18">Ü18</option>
+ </select>
+ <select id="addSalutation" style="max-width:130px;">
+ <option value="du">Anrede: Du</option>
+ <option value="sie">Anrede: Sie</option>
+ </select>
+ </div>
+ <div class="companions-block" id="companionsBlock"></div>
+ <button type="button" id="addCompanionFieldBtn">+ Begleitung hinzufügen</button>
+ <div class="add-form-actions">
+ <button type="button" id="addSaveBtn">Anlegen</button>
+ <button type="button" id="addPayNowBtn" style="background:var(--success); color:#0a0e1a; font-weight:700;">Anlegen &amp; gleich bar kassieren</button>
+ <button type="button" id="addCancelBtn" class="secondary">Abbrechen</button>
+ </div>
+ </div>
+
  <!-- Tab: Kasse (Intuitive POS-Oberfläche) -->
  <div class="tab-content" data-tab-content="cashier">
  <div class="toolbar-container" style="margin-bottom:18px;">
@@ -2239,37 +2272,6 @@
  </div>
  </div>
 
- <!-- Anlegeformular an der Kasse (eingeklappt standardmäßig) -->
- <div class="add-form" id="addForm">
- <div style="font-size:14px; font-weight:700; color:#fff; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
- <span> Neue Bestellung an der Kasse erfassen</span>
- </div>
- <div class="add-row">
- <input type="text" id="addName" placeholder="Name des Bestellers (Vorname Nachname)">
- <input type="number" id="addKlasse" placeholder="Klasse" min="5" max="12" style="max-width:90px;">
- <button type="button" id="suggestEmailBtn" style="background:rgba(143,180,255,0.12); border:1px solid rgba(143,180,255,0.35); color:var(--accent-glow); border-radius:var(--radius-sm); padding:10px 14px; font-size:12px; cursor:pointer; white-space:nowrap;">LernSax-Adresse vorschlagen</button>
- </div>
- <div class="add-row">
- <input type="email" id="addEmail" placeholder="E-Mail des Bestellers">
- <select id="addCategory">
- <option value="">Alter?</option>
- <option value="u18">U18</option>
- <option value="ue18">Ü18</option>
- </select>
- <select id="addSalutation" style="max-width:130px;">
- <option value="du">Anrede: Du</option>
- <option value="sie">Anrede: Sie</option>
- </select>
- </div>
- <div class="companions-block" id="companionsBlock"></div>
- <button type="button" id="addCompanionFieldBtn">+ Begleitung hinzufügen</button>
- <div class="add-form-actions">
- <button id="addSaveBtn">Anlegen</button>
- <button id="addPayNowBtn" style="background:var(--success); color:#0a0e1a; font-weight:700;">Anlegen &amp; gleich bar kassieren</button>
- <button id="addCancelBtn" class="secondary">Abbrechen</button>
- </div>
- </div>
-
  <!-- Ausgangszustand: Keine Liste zu sehen! -->
  <div class="cashier-empty-state" id="cashierEmptyState">
  <div class="cashier-empty-icon">
@@ -2283,7 +2285,7 @@
  <div class="cashier-results-wrap" id="cashierResultsWrap" style="display:none;"></div>
  </div>
 
- <!-- Tab: Bestellungen (Reine Übersicht & Audit, ohne Neuanlage und ohne Schnellbezahlung) -->
+ <!-- Tab: Bestellungen -->
  <div class="tab-content active" data-tab-content="orders">
  <div class="toolbar-container">
  <div class="toolbar-top">
@@ -2295,6 +2297,10 @@
  </button>
  </div>
  <div class="toolbar-actions">
+ <button type="button" class="primary" id="addBtn" style="white-space:nowrap;">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px; height:14px; flex-shrink:0;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+ <span>Neue Bestellung</span>
+ </button>
  <button type="button" id="kassensturzToolbarBtn" style="border:1px solid rgba(255,210,127,0.4); background:rgba(255,210,127,0.12); color:#ffd27f; font-weight:700;">
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 6v12"/></svg>
  <span>Kassensturz</span>
@@ -7311,10 +7317,12 @@ let allRatings = [];
  // nachname + erste 2 Buchstaben vorname + einschulungsjahr@gymwilsdruff.lernsax.de
  function suggestLernsaxEmail(fullName, klasse){
  const parts = fullName.trim().split(/\s+/);
- if (parts.length < 2 || !klasse) return '';
+ const m = String(klasse || '').match(/(\d+)/);
+ const gradeNum = m ? Number(m[1]) : NaN;
+ if (parts.length < 2 || !gradeNum || isNaN(gradeNum)) return '';
  const vorname = parts[0];
  const nachname = parts.slice(1).join('');
- const enrollYear = 2031 - Number(klasse); // Umkehrung von gradeFromEmail()
+ const enrollYear = 2031 - gradeNum; // Umkehrung von gradeFromEmail()
  const localPart = transliterateForLernSax(nachname) + transliterateForLernSax(vorname).slice(0, 2) + enrollYear;
  return `${localPart}@gymwilsdruff.lernsax.de`;
  }
@@ -7802,6 +7810,14 @@ let allRatings = [];
 		document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
 		document.querySelectorAll('.mobile-nav-item[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
 		document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.dataset.tabContent === tabName));
+
+		if (tabName !== 'orders' && tabName !== 'cashier') {
+			const addFormEl = document.getElementById('addForm');
+			if (addFormEl && addFormEl.classList.contains('show')) {
+				addFormEl.classList.remove('show');
+				if (typeof setAddFormOpen === 'function') setAddFormOpen(false);
+			}
+		}
 		
 		// Am Handy: Schnellstatistiken NUR im Insights-Tab sichtbar
 		document.body.classList.toggle('mobile-tab-insights', isMobile && tabName === 'insights');
@@ -8793,8 +8809,10 @@ let allRatings = [];
  }
 
  function formatTimestamp(ts){
- if (!ts || !ts.toDate) return '–';
- return ts.toDate().toLocaleString('de-DE', {
+ if (!ts) return '–';
+ const d = ts instanceof Date ? ts : (typeof ts.toDate === 'function' ? ts.toDate() : (ts.seconds ? new Date(ts.seconds * 1000) : new Date(ts)));
+ if (!d || isNaN(d.getTime())) return '–';
+ return d.toLocaleString('de-DE', {
  day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
  });
  }
@@ -9561,6 +9579,8 @@ let allRatings = [];
 
  function closeEditRegModal(){
  document.getElementById('editRegModalOverlay').classList.remove('show');
+ const list = document.getElementById('editRegCompanionsList');
+ if (list) list.innerHTML = '';
  editRegId = null;
  }
 
@@ -10138,6 +10158,10 @@ let allRatings = [];
  if (form) {
  form.classList.toggle('show');
  setAddFormOpen(form.classList.contains('show'));
+ if (form.classList.contains('show')) {
+ form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+ setTimeout(() => document.getElementById('addName')?.focus(), 50);
+ }
  }
  });
  }
@@ -10150,6 +10174,7 @@ let allRatings = [];
  form.classList.toggle('show');
  setAddFormOpen(form.classList.contains('show'));
  if (form.classList.contains('show')) {
+ form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
  setTimeout(() => document.getElementById('addName')?.focus(), 50);
  }
  }
@@ -10170,8 +10195,9 @@ let allRatings = [];
  alert('Bitte zuerst Vor- und Nachname eintragen.');
  return;
  }
- if (!klasse) {
- alert('Bitte zuerst die Klassenstufe eintragen.');
+ const gradeMatch = String(klasse || '').match(/(\d+)/);
+ if (!gradeMatch) {
+ alert('Bitte zuerst die Klassenstufe eintragen (z.B. 10b).');
  return;
  }
  const suggested = suggestLernsaxEmail(name, klasse);
@@ -10191,19 +10217,27 @@ let allRatings = [];
  // Registrations-ID zurück, oder null bei einem Validierungsfehler.
 
 	async function createManualRegistration(options = {}){
-		const name = document.getElementById('addName').value.trim();
-		const klasse = document.getElementById('addKlasse').value.trim();
-		const email = sanitizeEmail(document.getElementById('addEmail').value.trim());
-		const category = document.getElementById('addCategory').value;
-		const companionRows = Array.from(document.querySelectorAll('.companion-add-row'));
+		const name = (document.getElementById('addName')?.value || '').trim();
+		const klasse = (document.getElementById('addKlasse')?.value || '').trim();
+		const email = sanitizeEmail((document.getElementById('addEmail')?.value || '').trim());
+		const category = document.getElementById('addCategory')?.value || '';
+		const companionsContainer = companionsBlock || document.getElementById('companionsBlock');
+		const companionRows = companionsContainer
+			? Array.from(companionsContainer.querySelectorAll('.companion-add-row'))
+			: [];
 		const companions = companionRows.map(row => ({
-			name: row.querySelector('.add-companion-name').value.trim(),
-			category: row.querySelector('.add-companion-category').value,
+			name: (row.querySelector('.add-companion-name')?.value || '').trim(),
+			category: row.querySelector('.add-companion-category')?.value || '',
 			schoolClass: (row.querySelector('.add-companion-class')?.value || '').trim() || null
 		})).filter(c => c.name.length > 0);
 
 		if(!name || !email || !category){
 			alert('Bitte Name, E-Mail und Altersgruppe des Bestellers ausfüllen.');
+			return null;
+		}
+		if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+			alert('Bitte eine gültige E-Mail-Adresse eingeben.');
+			document.getElementById('addEmail')?.focus();
 			return null;
 		}
 		if(companions.some(c => !c.category)){
@@ -10221,12 +10255,13 @@ let allRatings = [];
 
 		const attendees = [{ name, category, schoolClass: schoolClassVal }, ...companions];
 		const ticketRefs = attendees.map(() => doc(collection(db, 'tickets')));
+		const generatedTicketIds = attendees.map(() => genTicketId());
 		const batch = writeBatch(db);
 		attendees.forEach((attendee, i) => {
 			batch.set(ticketRefs[i], {
 				registrationId: regRef.id, name: attendee.name, category: attendee.category, schoolClass: attendee.schoolClass || null, email,
 				salutation, anrede,
-				ticketId: genTicketId(), paid: false, checkedIn: false, createdAt: serverTimestamp()
+				ticketId: generatedTicketIds[i], paid: false, checkedIn: false, createdAt: serverTimestamp()
 			});
 		});
 		await batch.commit();
@@ -10241,12 +10276,13 @@ let allRatings = [];
 			if (!allTickets.some(t => t.id === ticketDocId)) {
 				allTickets.push({
 					id: ticketDocId, registrationId: regRef.id, name: attendee.name, category: attendee.category, schoolClass: attendee.schoolClass || null,
-					email, salutation, anrede, ticketId: null, paid: false, checkedIn: false, createdAt: now
+					email, salutation, anrede, ticketId: generatedTicketIds[i], paid: false, checkedIn: false, createdAt: now
 				});
 			}
 		});
 		render();
 		renderCashier();
+		syncStatsCounter();
 		updateCharts();
 
 		let mailNotice = '';
@@ -10265,33 +10301,14 @@ let allRatings = [];
 					useLernSax: expectedLernSax
 				};
 
-				let sent = false;
-				let resData = {};
-				try {
-					const proxyRes = await fetch('/api/send-confirmation', {
-						method: 'POST',
-						headers: { 'Content-Type': 'application/json' },
-						body: JSON.stringify(mailPayload)
-					});
-					if (proxyRes.ok) {
-						sent = true;
-						resData = await proxyRes.json().catch(() => ({}));
-					}
-				} catch(e) {}
+				const mailRes = await workerFetch('/send-confirmation', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(mailPayload)
+				});
+				const resData = await mailRes.json().catch(() => ({}));
 
-				if (!sent) {
-					const workerRes = await fetch(WORKER_URL + '/send-confirmation', {
-						method: 'POST',
-						headers: { 'Content-Type': 'application/json' },
-						body: JSON.stringify(mailPayload)
-					});
-					if (workerRes.ok) {
-						sent = true;
-						resData = await workerRes.json().catch(() => ({}));
-					}
-				}
-
-				if (sent) {
+				if (mailRes.ok) {
 					const via = resData.via || (expectedLernSax ? 'lernsax' : 'brevo');
 					if (via === 'lernsax') {
 						mailNotice = ' (Bestätigung über LernSax ✉️ gesendet)';
@@ -10333,7 +10350,7 @@ let allRatings = [];
 			resetCustomSelectVisual(addSalEl);
 		}
 		document.getElementById('addKlasse').value = '';
-		companionsBlock.innerHTML = '';
+		if (companionsContainer) companionsContainer.innerHTML = '';
 
 		return { regId: regRef.id, mailNotice, name };
 	}
@@ -10349,15 +10366,19 @@ let allRatings = [];
 			if (!res) return;
 			document.getElementById('addForm').classList.remove('show');
 			setAddFormOpen(false);
-			const cInp = document.getElementById('cashierSearch');
-			if (cInp && nameVal) {
-				cInp.value = nameVal;
+			const activeTab = document.querySelector('.tab-content.active')?.dataset?.tabContent;
+			if (activeTab === 'cashier') {
+				const cInp = document.getElementById('cashierSearch');
+				if (cInp && nameVal) {
+					cInp.value = nameVal;
+				}
 			}
+			render();
 			renderCashier();
 			showAdminToast(`Bestellung für ${nameVal} erfolgreich angelegt!${res.mailNotice}`);
 		} catch(err) {
 			console.error(err);
-			alert('Fehler beim Anlegen: ' + err.message);
+			alert('Fehler beim Anlegen: ' + (err.message || err));
 		} finally {
 			btn.disabled = false;
 			btn.textContent = prevText;
@@ -10375,16 +10396,20 @@ let allRatings = [];
 			if (!res) return;
 			document.getElementById('addForm').classList.remove('show');
 			setAddFormOpen(false);
-			const cInp = document.getElementById('cashierSearch');
-			if (cInp && nameVal) {
-				cInp.value = nameVal;
+			const activeTab = document.querySelector('.tab-content.active')?.dataset?.tabContent;
+			if (activeTab === 'cashier') {
+				const cInp = document.getElementById('cashierSearch');
+				if (cInp && nameVal) {
+					cInp.value = nameVal;
+				}
 			}
+			render();
 			renderCashier();
 			showAdminToast(`Bestellung für ${nameVal} angelegt – Kassenfenster geöffnet!`);
 			openCashModal(res.regId);
 		} catch(err) {
 			console.error(err);
-			alert('Fehler beim Anlegen: ' + err.message);
+			alert('Fehler beim Anlegen: ' + (err.message || err));
 		} finally {
 			btn.disabled = false;
 			btn.textContent = prevText;
