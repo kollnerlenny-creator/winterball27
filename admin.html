@@ -564,6 +564,315 @@
  .manual-lernsax-btn:hover{
   background:rgba(143,180,255,0.24); border-color:rgba(143,180,255,0.72); color:#fff; transform:translateY(-1px);
  }
+
+	/* =========================================================================
+	   OPTIMIERTE BESTELLUNGEN-TABELLE (KLAR, MODERN & OHNE HORIZONTALES SCROLLEN)
+	   ========================================================================= */
+	.orders-table-wrap {
+		overflow-x: auto;
+		border-radius: var(--radius);
+		width: 100%;
+	}
+	.orders-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 13px;
+	}
+	.orders-table thead th {
+		padding: 13px 14px;
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.6px;
+		text-transform: uppercase;
+		color: var(--text-dim);
+		border-bottom: 1px solid var(--glass-border);
+		background: rgba(255, 255, 255, 0.03);
+		white-space: nowrap;
+	}
+	.orders-table tbody tr {
+		border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+		transition: background 0.15s ease;
+	}
+	.orders-table tbody tr:hover {
+		background: rgba(143, 180, 255, 0.045);
+		box-shadow: inset 3px 0 0 var(--accent);
+	}
+	.orders-table tbody td {
+		padding: 14px 14px;
+		vertical-align: top;
+	}
+
+	/* Spalte 1: Besteller & Kontakt */
+	.order-col-main {
+		min-width: 200px;
+	}
+	.order-person-header {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		flex-wrap: wrap;
+		margin-bottom: 4px;
+	}
+	.order-person-name {
+		font-weight: 700;
+		color: #fff;
+		font-size: 13.5px;
+		letter-spacing: -0.1px;
+	}
+	.order-meta-pill {
+		display: inline-flex;
+		align-items: center;
+		padding: 1px 6px;
+		border-radius: 4px;
+		font-size: 10.5px;
+		font-weight: 600;
+		line-height: 1.3;
+	}
+	.order-meta-pill.sie {
+		background: rgba(196, 181, 253, 0.12);
+		color: #c4b5fd;
+		border: 1px solid rgba(196, 181, 253, 0.3);
+	}
+	.order-meta-pill.du {
+		background: rgba(255, 255, 255, 0.04);
+		color: var(--text-dim);
+		border: 1px solid rgba(255, 255, 255, 0.1);
+	}
+	.order-meta-pill.category {
+		background: rgba(255, 255, 255, 0.06);
+		color: var(--text);
+		border: 1px solid rgba(255, 255, 255, 0.12);
+	}
+	.order-meta-pill.class {
+		background: rgba(143, 180, 255, 0.12);
+		color: var(--accent-glow);
+		border: 1px solid rgba(143, 180, 255, 0.3);
+	}
+	.order-email-row {
+		display: flex;
+		align-items: center;
+		gap: 5px;
+		margin-top: 5px;
+		font-size: 12px;
+		color: #9fb0cc;
+		word-break: break-all;
+	}
+	.order-email-row svg {
+		width: 12px;
+		height: 12px;
+		flex-shrink: 0;
+		color: var(--text-dim);
+	}
+	.order-email-text {
+		color: #9fb0cc;
+		text-decoration: none;
+		transition: color 0.15s;
+	}
+	.order-email-text:hover {
+		color: #fff;
+		text-decoration: underline;
+	}
+	.order-date-row {
+		margin-top: 6px;
+		font-size: 11px;
+		color: var(--text-dim);
+		display: flex;
+		align-items: center;
+		gap: 4px;
+	}
+
+	/* Spalte 2: Tickets & Einlass */
+	.order-col-tickets {
+		min-width: 250px;
+	}
+	.order-tickets-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		margin-bottom: 6px;
+	}
+	.order-tickets-badge {
+		font-size: 11px;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.5px;
+		color: #fff;
+	}
+	.order-checkin-summary {
+		font-size: 10.5px;
+		font-weight: 600;
+		color: var(--text-dim);
+	}
+	.order-checkin-summary.all-in {
+		color: var(--success);
+		font-weight: 700;
+	}
+	.order-tickets-list {
+		display: flex;
+		flex-direction: column;
+		gap: 5px;
+	}
+	.order-ticket-item {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		padding: 5px 8px;
+		background: rgba(255, 255, 255, 0.035);
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: var(--radius-sm);
+		transition: border-color 0.15s, background 0.15s;
+	}
+	.order-ticket-item.is-checked-in {
+		background: rgba(127, 224, 168, 0.05);
+		border-color: rgba(127, 224, 168, 0.22);
+	}
+	.order-ticket-name-line {
+		display: flex;
+		align-items: center;
+		gap: 5px;
+		flex-wrap: wrap;
+		line-height: 1.25;
+	}
+	.order-ticket-name {
+		font-size: 12px;
+		font-weight: 600;
+		color: #fff;
+	}
+	.order-ticket-cat {
+		font-size: 9.5px;
+		font-weight: 700;
+		padding: 1px 4px;
+		border-radius: 3px;
+		background: rgba(255, 255, 255, 0.06);
+		color: var(--text-dim);
+	}
+	.order-ticket-class {
+		font-size: 9.5px;
+		font-weight: 700;
+		padding: 1px 4px;
+		border-radius: 3px;
+		background: rgba(143, 180, 255, 0.12);
+		color: var(--accent-glow);
+		border: 1px solid rgba(143, 180, 255, 0.25);
+	}
+	.order-ticket-code {
+		font-family: monospace;
+		font-size: 10px;
+		color: var(--text-dim);
+		margin-top: 2px;
+		display: block;
+	}
+	.order-ticket-unpaid-tag {
+		font-size: 9px;
+		font-weight: 700;
+		color: #ffd27f;
+		background: rgba(255, 210, 127, 0.15);
+		padding: 1px 4px;
+		border-radius: 3px;
+	}
+	.orders-table .checkin-toggle {
+		padding: 3px 8px;
+		font-size: 11px;
+		border-radius: 6px;
+		flex-shrink: 0;
+	}
+	.orders-table .add-companion-btn {
+		margin-top: 6px;
+		padding: 3px 9px;
+		font-size: 11px;
+		border-radius: 6px;
+		border: 1px dashed rgba(143, 180, 255, 0.35);
+		background: rgba(143, 180, 255, 0.05);
+	}
+
+	/* Spalte 3: Zahlung & Belege */
+	.order-col-payment {
+		min-width: 180px;
+	}
+	.order-payment-box {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+	.order-payment-status-row {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		flex-wrap: wrap;
+	}
+	.order-payment-amount {
+		font-weight: 800;
+		font-size: 12.5px;
+		color: #fff;
+	}
+	.order-unpaid-amount {
+		font-weight: 800;
+		font-size: 12px;
+		color: #ffd27f;
+	}
+	.order-donation-line {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		font-size: 11px;
+		font-weight: 700;
+		color: #ffd27f;
+		background: rgba(255, 210, 127, 0.12);
+		border: 1px solid rgba(255, 210, 127, 0.3);
+		padding: 2px 7px;
+		border-radius: 5px;
+		width: fit-content;
+	}
+	.order-paid-timestamp {
+		font-size: 10.5px;
+		color: var(--text-dim);
+	}
+	.order-receipt-buttons {
+		display: flex;
+		align-items: center;
+		gap: 5px;
+		flex-wrap: wrap;
+		margin-top: 2px;
+	}
+	.orders-table .pay-btn {
+		padding: 4px 10px;
+		font-size: 11px;
+		border-radius: 6px;
+		width: fit-content;
+	}
+	.orders-table .pdf-btn, .orders-table .invoice-btn {
+		padding: 3px 8px;
+		font-size: 11px;
+		border-radius: 6px;
+	}
+
+	/* Spalte 4: Aktionen */
+	.order-col-actions {
+		min-width: 105px;
+		text-align: right;
+	}
+	.order-actions-wrap {
+		display: inline-flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 4px;
+	}
+	.orders-table .delete-btn,
+	.orders-table .edit-reg-btn,
+	.orders-table .toggle-dup-btn {
+		width: 30px;
+		height: 30px;
+		border-radius: 6px;
+	}
+	.orders-table .delete-btn svg,
+	.orders-table .edit-reg-btn svg,
+	.orders-table .toggle-dup-btn svg {
+		width: 13px;
+		height: 13px;
+	}
+
  .manual-lernsax-modal{
   background:#11192e; border:1px solid rgba(143,180,255,0.28); border-radius:20px;
   width:min(620px, 95vw); max-height:90vh; overflow-y:auto; padding:22px 22px 20px;
@@ -2349,11 +2658,16 @@
  </div>
  </div>
 
- <!-- Desktop Table View -->
- <div class="table-wrap desktop-table-wrap">
- <table>
+ <!-- Desktop Table View (Optimiert für Übersichtlichkeit ohne horizontales Scrollen) -->
+ <div class="table-wrap desktop-table-wrap orders-table-wrap">
+ <table class="orders-table">
  <thead>
- <tr><th>Besteller</th><th>Begleitungen</th><th>E-Mail</th><th>Tickets / Check-in</th><th>Bezahlt</th><th>Zeiten</th><th></th></tr>
+ <tr>
+  <th style="width:28%; min-width:210px;">Besteller &amp; Kontakt</th>
+  <th style="width:36%; min-width:260px;">Tickets &amp; Einlass</th>
+  <th style="width:24%; min-width:180px;">Zahlung &amp; Belege</th>
+  <th style="width:12%; min-width:110px; text-align:right;">Aktionen</th>
+ </tr>
  </thead>
  <tbody id="tableBody"></tbody>
  </table>
@@ -7462,7 +7776,7 @@ let allRatings = [];
  </select>
  <button type="button" class="resend-lernsax-btn" data-id="${r.id}" title="Aktuelle E-Mail (Bestätigung oder Tickets) jetzt direkt über LernSax senden und in Gesendet speichern">
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
- <span>Über LernSax senden</span>
+ <span>LernSax senden</span>
  </button>
  <button type="button" class="manual-lernsax-btn" data-id="${r.id}" title="Empfänger, Betreff, Text & PDFs für manuellen Versand im LernSax-Webmail öffnen">📋 Manuell</button>
  </div>`;
@@ -7487,7 +7801,7 @@ let allRatings = [];
  }
  }
 
- const RESEND_LERNSAX_BTN_CONTENT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span>Über LernSax senden</span>';
+ const RESEND_LERNSAX_BTN_CONTENT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span>LernSax senden</span>';
 
  async function sendOrderMailViaChannel(regId, channel = 'lernsax', btnEl = null){
  const reg = allRegs.find(r => r.id === regId);
@@ -8326,7 +8640,7 @@ let allRatings = [];
  const tbody = document.getElementById('tableBody');
  if (tbody) {
  if (rows.length === 0) {
- tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:32px 16px; color:var(--text-dim);">Keine passenden Bestellungen gefunden.</td></tr>`;
+ tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:36px 16px; color:var(--text-dim);">Keine passenden Bestellungen gefunden.</td></tr>`;
  } else {
  tbody.innerHTML = rows.map(r => {
  const tickets = ticketsFor(r.id);
@@ -8335,15 +8649,18 @@ let allRatings = [];
  const isPartial = hasExplicitlyPaid && hasUnpaid;
  const dueCents = ticketsDueCents(r.id);
  const paidCount = tickets.filter(t => t.paid).length;
+ const checkedCount = tickets.filter(t => t.checkedIn).length;
  const dupInfo = dupMap.get(r.id);
  const isDup = !!(dupInfo && dupInfo.isDuplicate);
+ const donCents = parseMoneyCents(r.donation, 0);
+ const totalCents = tickets.reduce((sum, t) => sum + getTicketPriceCents(t.category), 0) + donCents;
 
  const salutationBadge = (r.salutation === 'sie' || r.anrede === 'Sie')
- ? '<span class="badge out" style="color:#c4b5fd; border-color:rgba(196,181,253,0.35); background:rgba(196,181,253,0.12); font-weight:700;" title="Anrede: Sie (formell)">Sie</span>'
- : '<span class="badge out" style="color:var(--text-dim); border-color:rgba(255,255,255,0.12); background:rgba(255,255,255,0.03);" title="Anrede: Du (persönlich)">Du</span>';
+ ? '<span class="order-meta-pill sie" title="Anrede: Sie (formell)">Sie</span>'
+ : '<span class="order-meta-pill du" title="Anrede: Du (persönlich)">Du</span>';
 
  const ordererClassBadge = (r.category === 'u18' && r.schoolClass)
- ? `<span class="badge out" style="color:var(--accent-glow); border-color:rgba(143,180,255,0.35); background:rgba(143,180,255,0.12);" title="Klasse: ${escapeHtml(r.schoolClass)}">Kl. ${escapeHtml(r.schoolClass)}</span>`
+ ? `<span class="order-meta-pill class" title="Klasse: ${escapeHtml(r.schoolClass)}">Kl. ${escapeHtml(r.schoolClass)}</span>`
  : '';
 
  const dupBadge = isDup ? `
@@ -8352,68 +8669,130 @@ let allRatings = [];
  <span>${dupInfo.isManual ? 'Duplikat (Manuell)' : 'Duplikat (1:1 Name)'}</span>
  </span>` : '';
 
- const companionsHtml = (r.companions||[]).length
- ? `<ul class="attendee-list">${r.companions.map(c => `<li>${escapeHtml(c.name)} <span class="badge out">${categoryLabel(c.category)}</span>${c.category === 'u18' && c.schoolClass ? ` <span class="badge out" style="color:var(--accent-glow); border-color:rgba(143,180,255,0.35); background:rgba(143,180,255,0.12);">Kl. ${escapeHtml(c.schoolClass)}</span>` : ''}</li>`).join('')}</ul>`
- : '<span style="color:var(--text-dim)">—</span>';
-
- const ticketsHtml = tickets.length
- ? `<ul class="ticket-checkin-list">${tickets.map(t => `
- <li>
- <span style="display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap;">
- <span>${escapeHtml(t.name)}</span>
- ${t.category === 'u18' && (t.schoolClass || (t.name === r.name ? r.schoolClass : null)) ? `<span class="badge out" style="font-size:9.5px; padding:1px 5px; color:var(--accent-glow); border-color:rgba(143,180,255,0.3); background:rgba(143,180,255,0.1);">Kl. ${escapeHtml(t.schoolClass || r.schoolClass)}</span>` : ''}
- ${!t.paid && hasExplicitlyPaid ? '<span class="badge out" style="font-size:9.5px; padding:1px 5px; color:#ffd27f; border-color:rgba(255,210,127,0.3); background:rgba(255,210,127,0.12);">Offen</span>' : ''}
- </span>
- <button class="checkin-toggle ${t.checkedIn ? 'in' : ''}" data-ticket-id="${t.id}" data-name="${escapeHtml(t.name)}" data-state="${t.checkedIn ? '1' : '0'}">
- ${t.checkedIn
- ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:11px; height:11px; margin-right:4px;"><polyline points="20 6 9 17 4 12"/></svg><span>Eingecheckt</span>'
- : '<span>Einchecken</span>'}
- </button>
- </li>`).join('')}</ul>`
- : '<span style="color:var(--text-dim)">—</span>';
-
  return `
  <tr class="${isDup ? 'is-duplicate-row' : ''}">
- <td>
- <div style="display:flex; flex-direction:column; gap:4px;">
- <span class="attendee-list orderer">${escapeHtml(r.name||'')} ${salutationBadge} <span class="badge out">${categoryLabel(r.category)}</span> ${ordererClassBadge}</span>
- ${dupBadge ? `<div>${dupBadge}</div>` : ''}
+ <!-- 1. Besteller & Kontakt -->
+ <td class="order-col-main">
+ <div class="order-person-header">
+ <span class="order-person-name">${escapeHtml(r.name || '—')}</span>
+ ${salutationBadge}
+ <span class="order-meta-pill category">${categoryLabel(r.category)}</span>
+ ${ordererClassBadge}
+ </div>
+ ${dupBadge ? `<div style="margin: 4px 0 2px;">${dupBadge}</div>` : ''}
+ <div class="order-email-row">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+ <a href="mailto:${escapeHtml(r.email || '')}" class="order-email-text" title="E-Mail schreiben">${escapeHtml(r.email || '—')}</a>
+ </div>
+ ${renderMailChannelControls(r)}
+ <div class="order-date-row" title="Registrierungszeitpunkt">
+ <span>Angemeldet: ${formatTimestamp(r.createdAt)}</span>
  </div>
  </td>
- <td>
- ${companionsHtml}
+
+ <!-- 2. Tickets & Einlass -->
+ <td class="order-col-tickets">
+ <div class="order-tickets-header">
+ <span class="order-tickets-badge">${tickets.length} ${tickets.length === 1 ? 'Ticket' : 'Tickets'}</span>
+ <span class="order-checkin-summary ${checkedCount === tickets.length && tickets.length > 0 ? 'all-in' : ''}">
+ ${checkedCount}/${tickets.length} da
+ </span>
+ </div>
+ <div class="order-tickets-list">
+ ${tickets.length > 0 ? tickets.map(t => {
+ const isOrderer = t.name === r.name;
+ const tClass = t.schoolClass || (isOrderer ? r.schoolClass : null);
+ return `
+ <div class="order-ticket-item ${t.checkedIn ? 'is-checked-in' : ''}">
+ <div class="order-ticket-info">
+ <div class="order-ticket-name-line">
+ <span class="order-ticket-name">${escapeHtml(t.name)}</span>
+ <span class="order-ticket-cat">${categoryLabel(t.category)}</span>
+ ${t.category === 'u18' && tClass ? `<span class="order-ticket-class">Kl. ${escapeHtml(tClass)}</span>` : ''}
+ ${!t.paid && hasExplicitlyPaid ? `<span class="order-ticket-unpaid-tag">Offen</span>` : ''}
+ </div>
+ ${t.ticketId ? `<span class="order-ticket-code">${escapeHtml(t.ticketId)}</span>` : ''}
+ </div>
+ <button class="checkin-toggle ${t.checkedIn ? 'in' : ''}" data-ticket-id="${t.id}" data-name="${escapeHtml(t.name)}" data-state="${t.checkedIn ? '1' : '0'}" title="${t.checkedIn ? 'Gast ist eingecheckt (Klicken zum Zurücksetzen)' : 'Gast jetzt einchecken'}">
+ ${t.checkedIn
+ ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:11px; height:11px;"><polyline points="20 6 9 17 4 12"/></svg><span>Da</span>'
+ : '<span>Einchecken</span>'}
+ </button>
+ </div>`;
+ }).join('') : '<span style="color:var(--text-dim); font-size:12px; font-style:italic;">Keine Tickets erfasst</span>'}
+ </div>
  <button class="add-companion-btn" data-id="${r.id}" title="Nachträglich eine Begleitung hinzufügen" style="display:inline-flex; align-items:center; gap:4px;">
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:11px; height:11px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
- <span>Begleitung</span>
+ <span>Begleitung hinzufügen</span>
  </button>
  </td>
- <td>
- <div>${escapeHtml(r.email||'')}</div>
- ${renderMailChannelControls(r)}
- </td>
- <td>${ticketsHtml}</td>
- <td>
- <div class="paid-cell">
+
+ <!-- 3. Zahlung & Belege -->
+ <td class="order-col-payment">
+ <div class="order-payment-box">
  ${r.paid
- ? `<span class="badge in"> Bezahlt</span>${parseMoneyCents(r.donation, 0) > 0 ? ` <span class="badge in" style="background:rgba(255,210,127,0.18); color:#ffd27f; border-color:rgba(255,210,127,0.4); font-size:11px;" title="Freiwillige Spende"><svg viewBox="0 0 24 24" fill="currentColor" style="width:11px; height:11px; vertical-align:middle; margin-right:2px;"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>+${formatCents(parseMoneyCents(r.donation, 0))} Spende</span>` : ''}`
+ ? `
+ <div class="order-payment-status-row">
+ <span class="badge in">✓ Bezahlt</span>
+ <span class="order-payment-amount">${formatCents(totalCents)}</span>
+ </div>
+ ${donCents > 0 ? `
+ <div class="order-donation-line" title="Freiwillige Spende an den Abiturjahrgang 12">
+ <svg viewBox="0 0 24 24" fill="currentColor" style="width:11px; height:11px; color:#ffd27f; flex-shrink:0;"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+ <span>+${formatCents(donCents)} Spende</span>
+ </div>` : ''}
+ <div class="order-paid-timestamp">Bezahlt am ${formatTimestamp(r.paidAt)}</div>
+ `
  : (isPartial
- ? `<span class="badge out" style="background:rgba(255,210,127,0.15); color:#ffd27f; border:1px solid rgba(255,210,127,0.35); font-size:11px;" title="${paidCount} von ${tickets.length} Tickets bezahlt">${paidCount}/${tickets.length} bezahlt</span>`
+ ? `
+ <div class="order-payment-status-row">
+ <span class="badge out" style="background:rgba(255,210,127,0.15); color:#ffd27f; border:1px solid rgba(255,210,127,0.35);">${paidCount}/${tickets.length} bezahlt</span>
+ <span class="order-unpaid-amount">Rest: ${formatCents(dueCents)}</span>
+ </div>
+ <button type="button" class="pay-btn" data-id="${r.id}" title="Restbetrag an der Kasse bar einnehmen">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:11px; height:11px; margin-right:4px;"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+ <span>Rest bar kassieren</span>
+ </button>
+ `
  : (isDup
- ? `<span class="badge out" style="background:rgba(255,100,100,0.12); color:#ff9494; border:1px solid rgba(255,100,100,0.3); text-decoration:line-through;" title="Duplikat – nicht im pot. Umsatz eingerechnet">Offen (${formatCents(dueCents)})</span>`
- : `<span class="badge out" style="background:rgba(255,100,100,0.12); color:#ff9494; border:1px solid rgba(255,100,100,0.3);">Offen (${formatCents(dueCents)})</span>`
+ ? `
+ <div class="order-payment-status-row">
+ <span class="badge out" style="background:rgba(255,100,100,0.12); color:#ff9494; border:1px solid rgba(255,100,100,0.3); text-decoration:line-through;" title="Duplikat – nicht im pot. Umsatz eingerechnet">Offen (${formatCents(dueCents)})</span>
+ </div>
+ <button type="button" class="pay-btn" data-id="${r.id}" title="Als bezahlt verbuchen">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:11px; height:11px; margin-right:4px;"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+ <span>Bar kassieren</span>
+ </button>
+ `
+ : `
+ <div class="order-payment-status-row">
+ <span class="badge out" style="background:rgba(255,100,100,0.12); color:#ff9494; border:1px solid rgba(255,100,100,0.3);">Offen: ${formatCents(dueCents)}</span>
+ </div>
+ <button type="button" class="pay-btn" data-id="${r.id}" title="Jetzt bar kassieren & Tickets versenden">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:11px; height:11px; margin-right:4px;"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+ <span>Bar kassieren</span>
+ </button>
+ `
  )
  )
  }
- ${(r.paid || isPartial) ? `<button class="pdf-btn" data-id="${r.id}" title="Tickets als PDF herunterladen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px; height:12px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>PDF</span></button>` : ''}
- ${(r.paid || isPartial) ? `<button class="invoice-btn" data-id="${r.id}" title="Quittung als PDF herunterladen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px; height:12px;"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/></svg><span>Quittung</span></button>` : ''}
+ ${(r.paid || isPartial) ? `
+ <div class="order-receipt-buttons">
+ <button class="pdf-btn" data-id="${r.id}" title="Tickets als PDF herunterladen">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px; height:12px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+ <span>Tickets</span>
+ </button>
+ <button class="invoice-btn" data-id="${r.id}" title="Quittung als PDF herunterladen">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px; height:12px;"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/></svg>
+ <span>Quittung</span>
+ </button>
+ </div>` : ''}
  </div>
  </td>
- <td style="font-size:11px; color:var(--text-dim); white-space:nowrap;">
- <div>Angemeldet:<br>${formatTimestamp(r.createdAt)}</div>
- ${r.paid ? `<div style="margin-top:6px;">Bezahlt:<br>${formatTimestamp(r.paidAt)}</div>` : ''}
- </td>
- <td>
- <div style="display:inline-flex; align-items:center; gap:4px;">
+
+ <!-- 4. Aktionen -->
+ <td class="order-col-actions">
+ <div class="order-actions-wrap">
  <button class="toggle-dup-btn ${isDup ? 'is-dup' : ''}" data-id="${r.id}" title="${isDup ? 'Duplikat-Markierung aufheben (wieder als reguläre Bestellung werten)' : 'Als Duplikat markieren (vom pot. Umsatz ausschließen)'}">
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px; height:13px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
  </button>
