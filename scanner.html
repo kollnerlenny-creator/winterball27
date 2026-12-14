@@ -335,6 +335,7 @@
 
  // Persistenter Offline-Cache (IndexedDB): Funktioniert auch ohne Internetverbindung
  const db = initializeFirestore(app, {
+ experimentalAutoDetectLongPolling: true,
  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
  });
  const auth = getAuth(app);

@@ -2143,7 +2143,7 @@
  </div>
  </div>
  <div class="num success" id="statPaid">0</div>
- <div class="stat-sub" id="statPaidSub">0 noch unbezahlt</div>
+ <div class="stat-sub" id="statPaidSub">0 Tickets noch unbezahlt</div>
  </div>
  <div class="stat">
  <div class="stat-header">
@@ -2308,6 +2308,10 @@
  <button type="button" id="emergencyPrintToolbarBtn" style="border:1px solid rgba(143,180,255,0.4); background:rgba(143,180,255,0.12); color:var(--accent-glow); font-weight:600;">
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
  <span>Notfall-Liste (PDF)</span>
+ </button>
+ <button type="button" id="emailListToolbarBtn" style="border:1px solid rgba(127,224,168,0.4); background:rgba(127,224,168,0.12); color:#7fe0a8; font-weight:600;">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+ <span>E-Mail-Liste</span>
  </button>
  <button type="button" id="exportBtn">
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -3441,6 +3445,55 @@
  </div>
 </div>
 
+<!-- E-Mail-Liste Modal (Semikolon-getrennt zum direkten Kopieren) -->
+<div class="modal-overlay" id="emailListModalOverlay">
+ <div class="manual-lernsax-modal" style="max-width:640px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+   <div>
+    <div style="font-size:17px; font-weight:700; color:#fff;">E-Mail-Adressen kopieren</div>
+    <div style="font-size:12px; color:var(--text-dim); margin-top:2px;">Mit Semikolon (;) getrennt – direkt für Empfänger / BCC</div>
+   </div>
+   <button type="button" id="emailListCloseTopBtn" class="widget-modal-close-btn">✕ Schließen</button>
+  </div>
+
+  <div class="filter-chips" id="emailListFilterChips" style="margin-bottom:12px;">
+   <button type="button" class="chip active" data-email-filter="unpaid">
+    <span>Noch nicht bezahlt</span> <span class="chip-count" id="emailChipCountUnpaid">0</span>
+   </button>
+   <button type="button" class="chip" data-email-filter="paid">
+    <span>Bereits bezahlt</span> <span class="chip-count" id="emailChipCountPaid">0</span>
+   </button>
+   <button type="button" class="chip" data-email-filter="all">
+    <span>Alle</span> <span class="chip-count" id="emailChipCountAll">0</span>
+   </button>
+  </div>
+
+  <label style="display:flex; align-items:center; gap:8px; margin-bottom:12px; padding:8px 11px; background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); border-radius:var(--radius-sm); cursor:pointer; font-size:12.5px; color:var(--text);">
+   <input type="checkbox" id="emailListExcludeDupCb" checked style="width:16px; height:16px; cursor:pointer; accent-color:var(--accent);">
+   <span>Unbezahlte Duplikate ausschließen (empfohlen)</span>
+   <span id="emailListCountBadge" style="margin-left:auto; font-size:11.5px; font-weight:700; color:var(--accent-glow);">0 Adressen</span>
+  </label>
+
+  <div style="margin-bottom:12px;">
+   <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+    <label for="emailListOutput" style="font-size:12px; color:var(--text-dim); font-weight:600;">Empfänger-Liste (; getrennt)</label>
+    <button type="button" id="emailListCopyBtn" style="padding:7px 14px; border-radius:var(--radius-sm); border:none; background:linear-gradient(135deg,#7fe0a8,#59c68a); color:#07130d; font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width:14px; height:14px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+     <span>Alle kopieren (; getrennt)</span>
+    </button>
+   </div>
+   <textarea id="emailListOutput" readonly rows="4" style="width:100%; box-sizing:border-box; padding:11px 12px; background:rgba(7,11,22,0.65); border:1px solid var(--glass-border); border-radius:var(--radius-sm); color:#fff; font-family:monospace; font-size:12.5px; line-height:1.5; resize:vertical;" placeholder="Keine passenden E-Mail-Adressen gefunden."></textarea>
+  </div>
+
+  <div style="font-size:11.5px; font-weight:600; color:var(--text-dim); margin-bottom:6px;">Enthaltene Empfänger</div>
+  <div id="emailListPreview" style="max-height:220px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding-right:4px;"></div>
+
+  <div class="cash-modal-actions" style="margin-top:16px;">
+   <button type="button" class="secondary" id="emailListCloseBtn">Schließen</button>
+  </div>
+ </div>
+</div>
+
 <!-- Kassensturz-Modal (Pausen-Filter, Stückelung U18/Ü18, Einnahmen ohne Klassenfilter) -->
 <div class="modal-overlay" id="kassensturzModalOverlay">
  <div class="kassensturz-modal">
@@ -3689,7 +3742,7 @@
 
 <script type="module">
  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
- import { getFirestore, collection, addDoc, doc, getDoc, writeBatch, onSnapshot, query, where, orderBy, updateDoc, deleteDoc, setDoc, serverTimestamp, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+ import { initializeFirestore, collection, addDoc, doc, getDoc, writeBatch, onSnapshot, query, where, orderBy, updateDoc, deleteDoc, setDoc, serverTimestamp, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
  const firebaseConfig = {
@@ -3702,7 +3755,7 @@
  };
 
  const app = initializeApp(firebaseConfig);
- const db = getFirestore(app);
+ const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
  const auth = getAuth(app);
 
  const WORKER_URL = "https://winterball-worker.kollnerlenny.workers.dev";
@@ -8220,15 +8273,21 @@ let allRatings = [];
  });
 
  // Update Filter Chip counts
+ const regById = new Map();
+ (allRegs || []).forEach(r => { if (r && r.id) regById.set(r.id, r); });
+ const unpaidTicketsCount = activeTickets.filter(t => {
+ const parentReg = regById.get(t.registrationId);
+ return !(t.paid === true || (parentReg && parentReg.paid === true));
+ }).length;
+
  const countAll = allRegs.length;
  const countDuplicates = allRegs.filter(r => dupMap.get(r.id)?.isDuplicate).length;
- const countUnpaid = allRegs.filter(r => !r.paid && !dupMap.get(r.id)?.isDuplicate).length;
  const countPaid = allRegs.filter(r => r.paid).length;
  const countCheckedIn = activeTickets.filter(t => t.checkedIn).length;
  const countNotCheckedIn = activeTickets.filter(t => !t.checkedIn).length;
 
  if (document.getElementById('chipCountAll')) document.getElementById('chipCountAll').textContent = countAll;
- if (document.getElementById('chipCountUnpaid')) document.getElementById('chipCountUnpaid').textContent = countUnpaid;
+ if (document.getElementById('chipCountUnpaid')) document.getElementById('chipCountUnpaid').textContent = `${unpaidTicketsCount} ${unpaidTicketsCount === 1 ? 'Ticket' : 'Tickets'}`;
  if (document.getElementById('chipCountPaid')) document.getElementById('chipCountPaid').textContent = countPaid;
  if (document.getElementById('chipCountCheckedIn')) document.getElementById('chipCountCheckedIn').textContent = countCheckedIn;
  if (document.getElementById('chipCountNotCheckedIn')) document.getElementById('chipCountNotCheckedIn').textContent = countNotCheckedIn;
@@ -8478,7 +8537,7 @@ let allRatings = [];
  }
  document.getElementById('statPaid').textContent = countPaid;
  if (document.getElementById('statPaidSub')) {
- document.getElementById('statPaidSub').textContent = `${countUnpaid} noch unbezahlt`;
+ document.getElementById('statPaidSub').textContent = `${unpaidTicketsCount} ${unpaidTicketsCount === 1 ? 'Ticket' : 'Tickets'} noch unbezahlt`;
  }
  document.getElementById('statCheckedIn').textContent = countCheckedIn;
 
@@ -10941,6 +11000,162 @@ let allRatings = [];
 
  document.getElementById('exportBtn').addEventListener('click', () => {
  exportCsv('winterball-bestellungen.csv');
+ });
+
+ // =========================================================================
+ // E-MAIL-LISTEN-MODAL (Mit Semikolon getrennt kopierbar, inkl. Unbezahlt-Filter)
+ // =========================================================================
+ let activeEmailListFilter = 'unpaid';
+
+ function collectUniqueEmailsForFilter(filterMode, excludeDuplicates) {
+  const dupMap = computeDuplicateMap();
+  const byEmail = new Map();
+
+  (allRegs || []).forEach(r => {
+   if (!r) return;
+   const email = sanitizeEmail(r.email || '');
+   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+
+   const dupInfo = dupMap.get(r.id);
+   const isDup = !!(dupInfo && dupInfo.isDuplicate);
+   const tickets = ticketsFor(r.id);
+   const hasUnpaidTickets = tickets.length > 0 ? tickets.some(t => !t.paid) : !r.paid;
+   const isUnpaidOrder = !r.paid || hasUnpaidTickets;
+
+   if (excludeDuplicates && isDup && !r.paid) return;
+
+   if (filterMode === 'unpaid' && !isUnpaidOrder) return;
+   if (filterMode === 'paid' && isUnpaidOrder) return;
+
+   if (!byEmail.has(email)) {
+    byEmail.set(email, {
+     email,
+     names: [],
+     dueCents: 0,
+     ticketCount: 0,
+     anyUnpaid: false
+    });
+   }
+   const entry = byEmail.get(email);
+   if (r.name && !entry.names.includes(r.name)) entry.names.push(r.name);
+   entry.ticketCount += tickets.length;
+   if (isUnpaidOrder) {
+    entry.anyUnpaid = true;
+    entry.dueCents += ticketsDueCents(r.id);
+   }
+  });
+
+  return Array.from(byEmail.values()).sort((a, b) => a.email.localeCompare(b.email, 'de'));
+ }
+
+ function renderEmailListModal() {
+  const excludeDups = document.getElementById('emailListExcludeDupCb')?.checked !== false;
+
+  const unpaidItems = collectUniqueEmailsForFilter('unpaid', excludeDups);
+  const paidItems = collectUniqueEmailsForFilter('paid', excludeDups);
+  const allItems = collectUniqueEmailsForFilter('all', excludeDups);
+
+  const elUnpaidCnt = document.getElementById('emailChipCountUnpaid');
+  const elPaidCnt = document.getElementById('emailChipCountPaid');
+  const elAllCnt = document.getElementById('emailChipCountAll');
+  if (elUnpaidCnt) elUnpaidCnt.textContent = unpaidItems.length;
+  if (elPaidCnt) elPaidCnt.textContent = paidItems.length;
+  if (elAllCnt) elAllCnt.textContent = allItems.length;
+
+  const items = activeEmailListFilter === 'unpaid'
+   ? unpaidItems
+   : (activeEmailListFilter === 'paid' ? paidItems : allItems);
+
+  const badge = document.getElementById('emailListCountBadge');
+  if (badge) {
+   badge.textContent = `${items.length} ${items.length === 1 ? 'Adresse' : 'Adressen'}`;
+  }
+
+  const textarea = document.getElementById('emailListOutput');
+  if (textarea) {
+   textarea.value = items.map(item => item.email).join('; ');
+  }
+
+  const preview = document.getElementById('emailListPreview');
+  if (preview) {
+   if (items.length === 0) {
+    preview.innerHTML = '<div style="text-align:center; padding:18px; color:var(--text-dim); font-size:12.5px; background:rgba(255,255,255,0.02); border-radius:8px;">Keine passenden E-Mail-Adressen vorhanden.</div>';
+   } else {
+    preview.innerHTML = items.map(item => `
+     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 10px; background:rgba(255,255,255,0.035); border:1px solid rgba(255,255,255,0.07); border-radius:8px;">
+      <div style="min-width:0;">
+       <div style="font-size:12.5px; font-weight:600; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.email)}</div>
+       <div style="font-size:11px; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.names.join(', ') || '–')} · ${item.ticketCount} Ticket${item.ticketCount === 1 ? '' : 's'}</div>
+      </div>
+      <div style="flex-shrink:0;">
+       ${item.anyUnpaid
+        ? `<span class="badge out" style="font-size:10.5px; background:rgba(255,100,100,0.12); color:#ff9494; border-color:rgba(255,100,100,0.3);">Offen (${formatCents(item.dueCents)})</span>`
+        : `<span class="badge in" style="font-size:10.5px;">Bezahlt</span>`
+       }
+      </div>
+     </div>
+    `).join('');
+   }
+  }
+ }
+
+ function openEmailListModal() {
+  renderEmailListModal();
+  document.getElementById('emailListModalOverlay')?.classList.add('show');
+ }
+
+ function closeEmailListModal() {
+  document.getElementById('emailListModalOverlay')?.classList.remove('show');
+ }
+
+ document.getElementById('emailListToolbarBtn')?.addEventListener('click', openEmailListModal);
+ document.getElementById('emailListCloseTopBtn')?.addEventListener('click', closeEmailListModal);
+ document.getElementById('emailListCloseBtn')?.addEventListener('click', closeEmailListModal);
+ document.getElementById('emailListModalOverlay')?.addEventListener('click', (e) => {
+  if (e.target.id === 'emailListModalOverlay') closeEmailListModal();
+ });
+
+ document.querySelectorAll('#emailListFilterChips .chip[data-email-filter]').forEach(chip => {
+  chip.addEventListener('click', () => {
+   document.querySelectorAll('#emailListFilterChips .chip').forEach(c => c.classList.remove('active'));
+   chip.classList.add('active');
+   activeEmailListFilter = chip.dataset.emailFilter || 'unpaid';
+   renderEmailListModal();
+  });
+ });
+
+ document.getElementById('emailListExcludeDupCb')?.addEventListener('change', renderEmailListModal);
+
+ document.getElementById('emailListCopyBtn')?.addEventListener('click', async () => {
+  const textarea = document.getElementById('emailListOutput');
+  const text = textarea ? textarea.value : '';
+  if (!text) {
+   showAdminToast('Keine E-Mail-Adressen zum Kopieren vorhanden.');
+   return;
+  }
+  let copied = false;
+  try {
+   if (navigator.clipboard && navigator.clipboard.writeText) {
+    await navigator.clipboard.writeText(text);
+    copied = true;
+   }
+  } catch (e) {}
+  if (!copied && textarea) {
+   textarea.focus();
+   textarea.select();
+   try {
+    copied = document.execCommand('copy');
+   } catch (e) {}
+  }
+  const btn = document.getElementById('emailListCopyBtn');
+  if (copied && btn) {
+   const prevHtml = btn.innerHTML;
+   btn.textContent = '✓ Kopiert!';
+   setTimeout(() => { btn.innerHTML = prevHtml; }, 1800);
+   showAdminToast('E-Mail-Adressen (mit Semikolon getrennt) kopiert ✓');
+  } else {
+   alert('Kopieren fehlgeschlagen – bitte den Text im Feld manuell markieren und kopieren.');
+  }
  });
 
  // =========================================================================

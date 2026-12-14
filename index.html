@@ -2013,7 +2013,7 @@
 
 <script type="module">
  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
- import { getFirestore, doc, getDoc, onSnapshot, addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+ import { initializeFirestore, doc, getDoc, onSnapshot, addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
  const firebaseConfig = {
  apiKey: "AIzaSyDQaRxga3bFrNkyU6E_sQpp5_0G4ApInOg",
@@ -2025,7 +2025,7 @@
  };
 
  const app = initializeApp(firebaseConfig);
- const db = getFirestore(app);
+ const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
 
  // --- DSGVO-freundliches Live-Präsenz & Besuchs-Tracking ---
  (function initLivePresenceAndTracking(){
