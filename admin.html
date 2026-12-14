@@ -2137,7 +2137,7 @@
  </div>
  <div class="stat">
  <div class="stat-header">
- <span class="stat-lbl">Bezahlt</span>
+ <span class="stat-lbl">Tickets bezahlt</span>
  <div class="stat-icon-wrap success">
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
  </div>
@@ -8286,6 +8286,10 @@ let allRatings = [];
  const parentReg = regById.get(t.registrationId);
  return !(t.paid === true || (parentReg && parentReg.paid === true));
  }).length;
+ const paidTicketsCount = activeTickets.filter(t => {
+ const parentReg = regById.get(t.registrationId);
+ return (t.paid === true || (parentReg && parentReg.paid === true));
+ }).length;
 
  const countAll = allRegs.length;
  const countDuplicates = allRegs.filter(r => dupMap.get(r.id)?.isDuplicate).length;
@@ -8295,7 +8299,7 @@ let allRatings = [];
 
  if (document.getElementById('chipCountAll')) document.getElementById('chipCountAll').textContent = countAll;
  if (document.getElementById('chipCountUnpaid')) document.getElementById('chipCountUnpaid').textContent = `${unpaidTicketsCount} ${unpaidTicketsCount === 1 ? 'Ticket' : 'Tickets'}`;
- if (document.getElementById('chipCountPaid')) document.getElementById('chipCountPaid').textContent = countPaid;
+ if (document.getElementById('chipCountPaid')) document.getElementById('chipCountPaid').textContent = `${paidTicketsCount} ${paidTicketsCount === 1 ? 'Ticket' : 'Tickets'}`;
  if (document.getElementById('chipCountCheckedIn')) document.getElementById('chipCountCheckedIn').textContent = countCheckedIn;
  if (document.getElementById('chipCountNotCheckedIn')) document.getElementById('chipCountNotCheckedIn').textContent = countNotCheckedIn;
  if (document.getElementById('chipCountDuplicate')) document.getElementById('chipCountDuplicate').textContent = countDuplicates;
@@ -8542,7 +8546,7 @@ let allRatings = [];
  elTicketsSub.style.color = '';
  }
  }
- document.getElementById('statPaid').textContent = countPaid;
+ document.getElementById('statPaid').textContent = paidTicketsCount;
  if (document.getElementById('statPaidSub')) {
  document.getElementById('statPaidSub').textContent = `${unpaidTicketsCount} ${unpaidTicketsCount === 1 ? 'Ticket' : 'Tickets'} noch unbezahlt`;
  }
