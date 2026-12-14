@@ -3929,7 +3929,16 @@
 			return (isNaN(val) || !isFinite(val)) ? fallback : val;
 		}
 		if (typeof val === 'string') {
-			const cleaned = val.replace(/[^0-9.,-]/g, '').replace(',', '.');
+			let cleaned = val.replace(/[^0-9.,-]/g, '');
+			if (cleaned.includes(',') && cleaned.includes('.')) {
+				if (cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')) {
+					cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+				} else {
+					cleaned = cleaned.replace(/,/g, '');
+				}
+			} else {
+				cleaned = cleaned.replace(',', '.');
+			}
 			const num = parseFloat(cleaned);
 			return (isNaN(num) || !isFinite(num)) ? fallback : num;
 		}
@@ -3937,13 +3946,11 @@
 		return (isNaN(num) || !isFinite(num)) ? fallback : num;
 	}
 
-	// Robustes Parsen in Cent (Cent-Ganzzahl)
+	// Robustes Parsen von Euro-Beträgen (Zahl oder String) in Cent-Ganzzahl
 	function parseMoneyCents(val, fallbackCents = 0) {
 		if (val === null || val === undefined || val === '') return fallbackCents;
-		if (typeof val === 'number') {
-			return (isNaN(val) || !isFinite(val)) ? fallbackCents : Math.round(val);
-		}
-		const euro = parseMoneyNumber(val, fallbackCents / 100);
+		const euro = parseMoneyNumber(val, NaN);
+		if (isNaN(euro) || !isFinite(euro)) return fallbackCents;
 		const cents = Math.round(euro * 100);
 		return (isNaN(cents) || !isFinite(cents)) ? fallbackCents : cents;
 	}
@@ -7535,7 +7542,7 @@ let allRatings = [];
  })),
  useLernSax,
  strictLernSax,
- donation: Number(reg.donation || 0)
+ donation: parseMoneyNumber(reg.donation, 0)
  })
  });
  } else {
@@ -8384,7 +8391,7 @@ let allRatings = [];
  <td>
  <div class="paid-cell">
  ${r.paid
- ? `<span class="badge in"> Bezahlt</span>${r.donation > 0 ? ` <span class="badge in" style="background:rgba(255,210,127,0.18); color:#ffd27f; border-color:rgba(255,210,127,0.4); font-size:11px;" title="Freiwillige Spende"><svg viewBox="0 0 24 24" fill="currentColor" style="width:11px; height:11px; vertical-align:middle; margin-right:2px;"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>+${formatCents(Math.round(r.donation * 100))} Spende</span>` : ''}`
+ ? `<span class="badge in"> Bezahlt</span>${parseMoneyCents(r.donation, 0) > 0 ? ` <span class="badge in" style="background:rgba(255,210,127,0.18); color:#ffd27f; border-color:rgba(255,210,127,0.4); font-size:11px;" title="Freiwillige Spende"><svg viewBox="0 0 24 24" fill="currentColor" style="width:11px; height:11px; vertical-align:middle; margin-right:2px;"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>+${formatCents(parseMoneyCents(r.donation, 0))} Spende</span>` : ''}`
  : (isPartial
  ? `<span class="badge out" style="background:rgba(255,210,127,0.15); color:#ffd27f; border:1px solid rgba(255,210,127,0.35); font-size:11px;" title="${paidCount} von ${tickets.length} Tickets bezahlt">${paidCount}/${tickets.length} bezahlt</span>`
  : (isDup
@@ -8710,7 +8717,7 @@ let allRatings = [];
 				? { u18: Number(priceSnap.data().u18 || 0), ue18: Number(priceSnap.data().ue18 || 0) }
 				: { u18: 0, ue18: 0 };
 
-			const donationAmount = Number(reg.donation || 0);
+			const donationAmount = parseMoneyNumber(reg.donation, 0);
 			const invoiceItems = ticketsToInvoice.map(t => ({
 				name: t.name,
 				category: t.category,
@@ -8754,7 +8761,7 @@ let allRatings = [];
 			const freshPrices = (priceSnap && priceSnap.exists())
 				? { u18: Number(priceSnap.data().u18 || 0), ue18: Number(priceSnap.data().ue18 || 0) }
 				: { u18: 0, ue18: 0 };
-			const donationAmount = Number(reg.donation || 0);
+			const donationAmount = parseMoneyNumber(reg.donation, 0);
 			printDirectReceipt(reg, ticketsToInvoice, freshPrices, donationAmount);
 		} finally {
 			btnEl.disabled = false;
@@ -9805,7 +9812,7 @@ let allRatings = [];
  price: freshPrices[t.category] || 0
  })),
  useLernSax: expectedLernSax,
- donation: Number(reg.donation || 0)
+ donation: parseMoneyNumber(reg.donation, 0)
  })
  });
  const resData = await res.json().catch(() => ({}));
@@ -9888,7 +9895,7 @@ let allRatings = [];
 
 		try {
 			const batch = writeBatch(db);
-			const donationEuro = (donationCents > 0) ? (Math.round(donationCents) / 100) : (Number(reg.donation) || 0);
+			const donationEuro = (donationCents > 0) ? (Math.round(donationCents) / 100) : parseMoneyNumber(reg.donation, 0);
 			const cleanOverride = String(overrideEmail || '').trim().toLowerCase();
 			const emailChanged = !!(cleanOverride && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanOverride) && cleanOverride !== String(reg.email || '').trim().toLowerCase());
 			const cleanName = String(nameEdits?.name || '').trim();
@@ -11472,7 +11479,7 @@ let allRatings = [];
  price: freshPrices[t.category] || 0
  })),
  useLernSax: expectedLernSax,
- donation: Number(reg.donation || 0)
+ donation: parseMoneyNumber(reg.donation, 0)
  })
  });
  const resData = await res.json().catch(() => ({}));
