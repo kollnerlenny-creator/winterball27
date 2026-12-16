@@ -101,6 +101,7 @@ service cloud.firestore {
     match /planning_lists/{listId} {
       allow read, write: if isAdmin();
     }
+
     match /contact_messages/{id} {
       allow create: if request.resource.data.name is string
                     && request.resource.data.name.size() > 0
