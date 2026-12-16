@@ -550,8 +550,28 @@
 
       setLoading(true);
 
+      let sent = false;
+      let lastErrMsg = '';
+
+      // 1. Zuerst an den Express Server-Endpunkt senden
       try {
-        // 1. Speichern in Firestore (contact_messages)
+        const resp = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, subject, message, honeypot })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (resp.ok && data.ok) {
+          sent = true;
+        } else if (data.error) {
+          lastErrMsg = data.error;
+        }
+      } catch (apiErr) {
+        console.warn('API /api/contact nicht erreichbar:', apiErr);
+      }
+
+      // 2. Parallel oder als Backup in Firestore (contact_messages) eintragen
+      try {
         await addDoc(collection(db, 'contact_messages'), {
           name,
           email,
@@ -560,31 +580,29 @@
           createdAt: serverTimestamp(),
           read: false
         });
+        sent = true;
+      } catch (fireErr) {
+        console.warn('Firestore contact_messages konnte nicht geschrieben werden:', fireErr);
+        if (!sent && !lastErrMsg) {
+          lastErrMsg = fireErr?.message || 'Fehler beim Übermitteln der Nachricht.';
+        }
+      }
 
-        // 2. Zusätzlich an Server-Endpunkt senden (optional/Backup)
-        try {
-          await fetch('/api/contact', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, email, subject, message })
-          });
-        } catch (_) {}
-
+      if (sent) {
         form.style.display = 'none';
         statusBox.className = 'form-status success';
         statusBox.style.display = 'block';
         statusTitle.innerHTML = '✓ Vielen Dank! Deine Nachricht wurde gesendet.';
         statusBody.innerHTML = `Wir haben deine Anfrage zum Thema <em>„${escapeHtml(subject)}“</em> erhalten und melden uns schnellstmöglich unter <strong>${escapeHtml(email)}</strong> bei dir.`;
         btnNewMsg.style.display = 'inline-block';
-      } catch (err) {
-        console.error('Kontaktformular Fehler:', err);
+      } else {
+        const mailtoHref = `mailto:info@winterball27.de?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent("Name: " + name + "\nE-Mail: " + email + "\n\n" + message)}`;
         statusBox.className = 'form-status error';
         statusBox.style.display = 'block';
         statusTitle.innerHTML = '⚠ Übermittlung fehlgeschlagen';
-        statusBody.innerHTML = `${escapeHtml(err.message || 'Die Nachricht konnte leider nicht gespeichert werden.')} Bitte versuche es in wenigen Augenblicken noch einmal oder schreibe uns direkt an <strong>info@winterball27.de</strong>.`;
-      } finally {
-        setLoading(false);
+        statusBody.innerHTML = `${escapeHtml(lastErrMsg || 'Die Nachricht konnte leider nicht übermittelt werden.')}<br><br>Alternativ kannst du uns direkt per E-Mail kontaktieren: <a href="${mailtoHref}" style="color:#fff; text-decoration:underline; font-weight:600;">Hier klicken, um dein E-Mail-Programm zu öffnen</a> oder schreibe an <strong>info@winterball27.de</strong>.`;
       }
+      setLoading(false);
     });
 
     function setLoading(isLoading) {

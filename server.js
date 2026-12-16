@@ -1,13 +1,14 @@
 import express from 'express';
 import path from 'path';
 import crypto from 'crypto';
+import fs from 'fs';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 const HOST = '0.0.0.0';
 
 app.use(express.json({ limit: '512kb' }));
@@ -67,7 +68,17 @@ app.get('/api/presence', (req, res) => {
 });
 
 // ---------- Interaktives Kontaktformular ----------
-const contactMessages = [];
+const CONTACT_MESSAGES_FILE = path.join(__dirname, 'contact_messages.json');
+let contactMessages = [];
+try {
+  if (fs.existsSync(CONTACT_MESSAGES_FILE)) {
+    const raw = fs.readFileSync(CONTACT_MESSAGES_FILE, 'utf-8');
+    contactMessages = JSON.parse(raw);
+    if (!Array.isArray(contactMessages)) contactMessages = [];
+  }
+} catch {
+  contactMessages = [];
+}
 
 app.post('/api/contact', (req, res) => {
   try {
@@ -109,6 +120,12 @@ app.post('/api/contact', (req, res) => {
     contactMessages.push(entry);
     if (contactMessages.length > 500) {
       contactMessages.shift();
+    }
+
+    try {
+      fs.writeFileSync(CONTACT_MESSAGES_FILE, JSON.stringify(contactMessages.slice(-500), null, 2), 'utf-8');
+    } catch (saveErr) {
+      console.warn('Fehler beim Speichern der Kontakt-Nachricht auf Festplatte:', saveErr);
     }
 
     console.log(`[Kontaktformular] Neue Nachricht von ${cleanName} <${cleanEmail}>: "${cleanSubject}"`);
