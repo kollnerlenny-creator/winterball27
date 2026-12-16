@@ -130,6 +130,19 @@ app.post('/api/contact', (req, res) => {
 
     console.log(`[Kontaktformular] Neue Nachricht von ${cleanName} <${cleanEmail}>: "${cleanSubject}"`);
 
+    // E-Mail-Versand anstoßen (über Cloudflare Worker / Brevo)
+    try {
+      fetch(`${WORKER_BASE}/send-contact`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Origin': 'https://winterball27.de',
+          'User-Agent': 'Winterball-Server-Proxy/1.0'
+        },
+        body: JSON.stringify({ name: cleanName, email: cleanEmail, subject: cleanSubject, message: cleanMessage })
+      }).catch(err => console.warn('Worker send-contact dispatch fehlschlag (Worker noch nicht aktualisiert?):', err?.message || err));
+    } catch (_) {}
+
     return res.json({
       ok: true,
       message: 'Vielen Dank! Deine Nachricht wurde erfolgreich an das Winterball-Team übermittelt.',
@@ -190,7 +203,9 @@ const ALLOWED_WORKER_ENDPOINTS = new Set([
   'generate-pdf',
   'generate-invoice',
   'check-status',
-  'check-email'
+  'check-email',
+  'send-contact',
+  'contact'
 ]);
 
 app.all('/api/worker/:endpoint', (req, res) => {
@@ -201,7 +216,7 @@ app.all('/api/worker/:endpoint', (req, res) => {
   proxyToWorker(endpoint, req, res);
 });
 
-app.all(['/api/send-confirmation', '/api/send-tickets', '/api/generate-pdf', '/api/generate-invoice', '/api/check-status', '/api/check-email'], (req, res) => {
+app.all(['/api/send-confirmation', '/api/send-tickets', '/api/generate-pdf', '/api/generate-invoice', '/api/check-status', '/api/check-email', '/api/send-contact'], (req, res) => {
   const endpoint = req.path.replace(/^\/api\//, '');
   proxyToWorker(endpoint, req, res);
 });

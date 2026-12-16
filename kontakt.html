@@ -588,6 +588,15 @@
         }
       }
 
+      // 3. E-Mail-Versand anstoßen (über Cloudflare Worker / Brevo)
+      try {
+        fetch('https://winterball-worker.kollnerlenny.workers.dev/send-contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, subject, message })
+        }).catch(() => {});
+      } catch (_) {}
+
       if (sent) {
         form.style.display = 'none';
         statusBox.className = 'form-status success';

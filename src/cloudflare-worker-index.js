@@ -849,6 +849,47 @@ ${signoffText(plural, formal)}
 ${wrongRecipientText(formal)}`;
 }
 
+// ---------- Kontaktformular-E-Mails ----------
+
+function buildContactAdminEmailHtml({ name, email, subject, message }) {
+  return `
+  <div style="background:#0a0e1a;padding:40px 16px;font-family:'Segoe UI',system-ui,sans-serif;color:#eef2fb;">
+    <div style="max-width:560px;margin:0 auto;background:linear-gradient(180deg,#131c30,#1c2a45);border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,0.1);padding:32px 28px;">
+      <div style="color:#8fb4ff;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;">Winterball 2027 · Kontaktanfrage</div>
+      <h2 style="margin:0 0 16px;font-size:20px;color:#fff;font-weight:600;">Neue Nachricht über das Kontaktformular</h2>
+      <div style="background:rgba(255,255,255,0.05);border-radius:12px;padding:16px;margin-bottom:20px;font-size:14px;line-height:1.6;">
+        <div><strong>Absender:</strong> ${escapeHtml(name)}</div>
+        <div><strong>E-Mail:</strong> <a href="mailto:${escapeHtml(email)}" style="color:#8fb4ff;">${escapeHtml(email)}</a></div>
+        <div><strong>Betreff:</strong> ${escapeHtml(subject)}</div>
+      </div>
+      <div style="font-size:11px;color:#9aa7c2;margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:1px;">Nachricht:</div>
+      <div style="background:rgba(0,0,0,0.25);border-radius:12px;padding:18px;font-size:14px;line-height:1.7;color:#eef2fb;white-space:pre-wrap;border:1px solid rgba(255,255,255,0.06);">${escapeHtml(message)}</div>
+      <div style="margin-top:24px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.08);font-size:12px;color:#7c8aa3;">
+        Du kannst direkt auf diese E-Mail antworten, um an ${escapeHtml(name)} (${escapeHtml(email)}) zu schreiben.
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildContactSenderConfirmationHtml({ name, subject, message }) {
+  return `
+  <div style="background:#0a0e1a;padding:40px 16px;font-family:'Segoe UI',system-ui,sans-serif;color:#eef2fb;">
+    <div style="max-width:500px;margin:0 auto;background:linear-gradient(180deg,#131c30,#1c2a45);border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,0.1);padding:32px 28px;text-align:center;">
+      <div style="color:#8fb4ff;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;">Winterball 2027</div>
+      <h2 style="margin:0 0 16px;font-size:22px;color:#fff;font-weight:600;">Nachricht erhalten!</h2>
+      <p style="color:#9aa7c2;font-size:14px;line-height:1.7;text-align:left;">
+        Hallo ${escapeHtml(name)},<br><br>
+        vielen Dank für deine Kontaktaufnahme zum Thema <strong>„${escapeHtml(subject)}“</strong>! Wir haben deine Nachricht erhalten und melden uns so schnell wie möglich bei dir.
+      </p>
+      <div style="background:rgba(0,0,0,0.25);border-radius:12px;padding:16px;margin:20px 0;text-align:left;font-size:13px;line-height:1.6;color:#cfd9eb;border:1px solid rgba(255,255,255,0.06);white-space:pre-wrap;">${escapeHtml(message)}</div>
+      <div style="color:#7c8aa3;font-size:12px;margin-top:20px;">
+        Winter Ball 2027 · Klassenstufe 12 Gymnasium Wilsdruff<br>
+        <a href="https://winterball27.de" style="color:#8fb4ff;text-decoration:none;">winterball27.de</a>
+      </div>
+    </div>
+  </div>`;
+}
+
 // ---------- Ticket-Mail (nach Bezahlung) ----------
 
 function buildTicketCardHtml({ name, ticketId }) {
@@ -1780,6 +1821,63 @@ export default {
       } catch (err) {
         console.error(err);
         return json({ error: "Serverfehler" }, 500);
+      }
+    }
+
+    // 1x. KONTAKTFORMULAR E-MAIL VERSAND
+    if (url.pathname === "/send-contact" || url.pathname === "/contact") {
+      try {
+        const payload = await request.json();
+        const name = String(payload?.name || "").trim().slice(0, 150);
+        const email = String(payload?.email || "").trim().toLowerCase();
+        const subject = String(payload?.subject || "Allgemeine Anfrage").trim().slice(0, 200);
+        const message = String(payload?.message || "").trim().slice(0, 5000);
+
+        if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message) {
+          return json({ error: "Ungültige oder unvollständige Eingaben." }, 400);
+        }
+
+        const sender = parseSender(env.SENDER_EMAIL || "Winter Ball <info@winterball27.de>");
+        const adminHtml = buildContactAdminEmailHtml({ name, email, subject, message });
+        const senderHtml = buildContactSenderConfirmationHtml({ name, subject, message });
+
+        // 1. E-Mail an das Organisationsteam / Admin senden
+        const adminDestEmail = (env.ADMIN_NOTIFICATION_EMAIL || "info@winterball27.de").trim();
+        await fetch("https://api.brevo.com/v3/smtp/email", {
+          method: "POST",
+          headers: { "api-key": env.BREVO_API_KEY, "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({
+            sender,
+            to: [{ email: adminDestEmail, name: "Winterball Team" }],
+            replyTo: { email, name },
+            subject: `[Winterball Anfrage] ${subject} - ${name}`,
+            htmlContent: adminHtml,
+            textContent: `Neue Nachricht von ${name} (${email}):\n\nBetreff: ${subject}\n\n${message}`
+          })
+        }).catch(err => console.error("Team-Mail Fehler:", err));
+
+        // 2. Bestätigung an den Absender
+        const userRes = await fetch("https://api.brevo.com/v3/smtp/email", {
+          method: "POST",
+          headers: { "api-key": env.BREVO_API_KEY, "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({
+            sender,
+            to: [{ email, name }],
+            subject: `Deine Anfrage beim Winterball-Team: ${subject}`,
+            htmlContent: senderHtml,
+            textContent: `Hallo ${name},\n\nvielen Dank für deine Nachricht an das Winterball-Team zum Thema "${subject}". Wir melden uns so schnell wie möglich bei dir!\n\nDeine Nachricht:\n${message}\n\nWinter Ball 2027\nhttps://winterball27.de`
+          })
+        });
+
+        if (!userRes.ok) {
+          const errMsg = await describeBrevoError(userRes);
+          console.warn("User-Mail Brevo-Antwort:", errMsg);
+        }
+
+        return json({ success: true });
+      } catch (err) {
+        console.error("send-contact error:", err);
+        return json({ error: "Fehler beim E-Mail-Versand" }, 500);
       }
     }
 

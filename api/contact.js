@@ -51,6 +51,15 @@ export default async function handler(req, res) {
 
     console.log(`[Kontaktformular] Neue Nachricht von ${cleanName} <${cleanEmail}>: "${cleanSubject}"`);
 
+    // E-Mail-Versand anstoßen (über Cloudflare Worker / Brevo)
+    try {
+      fetch('https://winterball-worker.kollnerlenny.workers.dev/send-contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: cleanName, email: cleanEmail, subject: cleanSubject, message: cleanMessage })
+      }).catch(err => console.warn('Worker email dispatch warning:', err));
+    } catch (_) {}
+
     return res.status(200).json({
       ok: true,
       message: 'Vielen Dank! Deine Nachricht wurde erfolgreich an das Winterball-Team übermittelt.',
