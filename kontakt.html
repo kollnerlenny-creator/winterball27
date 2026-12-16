@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<script>
+  (function(){
+    const _orig = JSON.stringify;
+    JSON.stringify = function(val, replacer, space) {
+      const seen = new WeakSet();
+      function safeReplacer(k, v) {
+        if (typeof v === 'object' && v !== null) {
+          if (seen.has(v)) return '[Circular]';
+          seen.add(v);
+        }
+        return typeof replacer === 'function' ? replacer.call(this, k, v) : v;
+      }
+      try {
+        return _orig.call(JSON, val, replacer, space);
+      } catch (err) {
+        if (err && err.message && err.message.includes('circular')) {
+          try { return _orig.call(JSON, val, safeReplacer, space); } catch (_) { return '"{}"'; }
+        }
+        throw err;
+      }
+    };
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Winter Ball 2027 · Kontakt</title>
+<meta name="description" content="Kontaktiere das Organisationskomitee des Winterballs 2027 am Gymnasium Wilsdruff für Fragen zu Tickets, Bezahlung oder Programm.">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Winter Ball 2027 · Kontakt">
+<meta property="og:description" content="Kontaktiere das Organisationskomitee des Winterballs 2027 am Gymnasium Wilsdruff für Fragen zu Tickets, Bezahlung oder Programm.">
+<meta property="og:image" content="https://winterball27.de/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://winterball27.de/kontakt.html">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://winterball27.de/og-image.jpg">
+
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-1:#0a0e1a; --bg-2:#131c30; --bg-3:#1c2a45;
+    --glass:rgba(255,255,255,0.07); --glass-border:rgba(255,255,255,0.14);
+    --text:#eef2fb; --text-dim:#9aa7c2;
+    --accent:#dfe9ff; --accent-glow:#8fb4ff;
+    --radius:20px; --radius-sm:12px;
+  }
+  @media (hover:hover) and (pointer:fine){
+    html{ cursor:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgdmlld0JveD0iMCAwIDIyIDIyIj4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZGZlOWZmIiBzdHJva2Utd2lkdGg9IjEuMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjk1Ij4KPGxpbmUgeDE9IjExLjAiIHkxPSIxMS4wIiB4Mj0iMTEuMCIgeTI9IjIuOCIvPgo8bGluZSB4MT0iMTEuMCIgeTE9IjYuOSIgeDI9IjkuNyIgeTI9IjQuOSIvPgo8bGluZSB4MT0iMTEuMCIgeTE9IjYuOSIgeDI9IjEyLjMiIHkyPSI0LjkiLz4KPGxpbmUgeDE9IjExLjAiIHkxPSI0LjQiIHgyPSI5LjciIHkyPSIyLjQiLz4KPGxpbmUgeDE9IjExLjAiIHkxPSI0LjQiIHgyPSIxMi4zIiB5Mj0iMi40Ii8+CjxsaW5lIHgxPSIxMS4wIiB5MT0iMTEuMCIgeDI9IjE4LjEiIHkyPSI2LjkiLz4KPGxpbmUgeDE9IjE0LjYiIHkxPSI5LjAiIHgyPSIxNS43IiB5Mj0iNi44Ii8+CjxsaW5lIHgxPSIxNC42IiB5MT0iOS4wIiB4Mj0iMTYuOSIgeTI9IjkuMCIvPgo8bGluZSB4MT0iMTYuNyIgeTE9IjcuNyIgeDI9IjE3LjgiIHkyPSI1LjYiLz4KPGxpbmUgeDE9IjE2LjciIHkxPSI3LjciIHgyPSIxOS4xIiB5Mj0iNy44Ii8+CjxsaW5lIHgxPSIxMS4wIiB5MT0iMTEuMCIgeDI9IjE4LjEiIHkyPSIxNS4xIi8+CjxsaW5lIHgxPSIxNC42IiB5MT0iMTMuMCIgeDI9IjE2LjkiIHkyPSIxMy4wIi8+CjxsaW5lIHgxPSIxNC42IiB5MT0iMTMuMCIgeDI9IjE1LjciIHkyPSIxNS4yIi8+CjxsaW5lIHgxPSIxNi43IiB5MT0iMTQuMyIgeDI9IjE5LjEiIHkyPSIxNC4yIi8+CjxsaW5lIHgxPSIxNi43IiB5MT0iMTQuMyIgeDI9IjE3LjgiIHkyPSIxNi40Ii8+CjxsaW5lIHgxPSIxMS4wIiB5MT0iMTEuMCIgeDI9IjExLjAiIHkyPSIxOS4yIi8+CjxsaW5lIHgxPSIxMS4wIiB5MT0iMTUuMSIgeDI9IjEyLjMiIHkyPSIxNy4xIi8+CjxsaW5lIHgxPSIxMS4wIiB5MT0iMTUuMSIgeDI9IjkuNyIgeTI9IjE3LjEiLz4KPGxpbmUgeDE9IjExLjAiIHkxPSIxNy42IiB4Mj0iMTIuMyIgeTI9IjE5LjYiLz4KPGxpbmUgeDE9IjExLjAiIHkxPSIxNy42IiB4Mj0iOS43IiB5Mj0iMTkuNiIvPgo8bGluZSB4MT0iMTEuMCIgeTE9IjExLjAiIHgyPSIzLjkiIHkyPSIxNS4xIi8+CjxsaW5lIHgxPSI3LjQiIHkxPSIxMy4wIiB4Mj0iNi4zIiB5Mj0iMTUuMiIvPgo8bGluZSB4MT0iNy40IiB5MT0iMTMuMCIgeDI9IjUuMSIgeTI9IjEzLjAiLz4KPGxpbmUgeDE9IjUuMyIgeTE9IjE0LjMiIHgyPSI0LjIiIHkyPSIxNi40Ii8+CjxsaW5lIHgxPSI1LjMiIHkxPSIxNC4zIiB4Mj0iMi45IiB5Mj0iMTQuMiIvPgo8bGluZSB4MT0iMTEuMCIgeTE9IjExLjAiIHgyPSIzLjkiIHkyPSI2LjkiLz4KPGxpbmUgeDE9IjcuNCIgeTE9IjguOSIgeDI9IjUuMSIgeTI9IjkuMCIvPgo8bGluZSB4MT0iNy40IiB5MT0iOC45IiB4Mj0iNi4zIiB5Mj0iNi44Ii8+CjxsaW5lIHgxPSI1LjMiIHkxPSI3LjciIHgyPSIyLjkiIHkyPSI3LjgiLz4KPGxpbmUgeDE9IjUuMyIgeTE9IjcuNyIgeDI9IjQuMiIgeTI9IjUuNiIvPgo8L2c+CjxjaXJjbGUgY3g9IjExLjAiIGN5PSIxMS4wIiByPSIxIiBmaWxsPSIjZGZlOWZmIi8+Cjwvc3ZnPg==") 11 11, auto; }
+    a, button, .cta, .route-btn{ cursor:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgdmlld0JveD0iMCAwIDIyIDIyIj4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZGZlOWZmIiBzdHJva2Utd2lkdGg9IjEuMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjk1Ij4KPGxpbmUgeDE9IjExLjAiIHkxPSIxMS4wIiB4Mj0iMTEuMCIgeTI9IjIuOCIvPgo8bGluZSB4MT0iMTEuMCIgeTE9IjYuOSIgeDI9IjkuNyIgeTI9IjQuOSIvPgo8bGluZSB4MT0iMTEuMCIgeTE9IjYuOSIgeDI9IjEyLjMiIHkyPSI0LjkiLz4KPGxpbmUgeDE9IjExLjAiIHkxPSI0LjQiIHgyPSI5LjciIHkyPSIyLjQiLz4KPGxpbmUgeDE9IjExLjAiIHkxPSI0LjQiIHgyPSIxMi4zIiB5Mj0iMi40Ii8+CjxsaW5lIHgxPSIxMS4wIiB5MT0iMTEuMCIgeDI9IjE4LjEiIHkyPSI2LjkiLz4KPGxpbmUgeDE9IjE0LjYiIHkxPSI5LjAiIHgyPSIxNS43IiB5Mj0iNi44Ii8+CjxsaW5lIHgxPSIxNC42IiB5MT0iOS4wIiB4Mj0iMTYuOSIgeTI9IjkuMCIvPgo8bGluZSB4MT0iMTYuNyIgeTE9IjcuNyIgeDI9IjE3LjgiIHkyPSI1LjYiLz4KPGxpbmUgeDE9IjE2LjciIHkxPSI3LjciIHgyPSIxOS4xIiB5Mj0iNy44Ii8+CjxsaW5lIHgxPSIxMS4wIiB5MT0iMTEuMCIgeDI9IjE4LjEiIHkyPSIxNS4xIi8+CjxsaW5lIHgxPSIxNC42IiB5MT0iMTMuMCIgeDI9IjE2LjkiIHkyPSIxMy4wIi8+CjxsaW5lIHgxPSIxNC42IiB5MT0iMTMuMCIgeDI9IjE1LjciIHkyPSIxNS4yIi8+CjxsaW5lIHgxPSIxNi43IiB5MT0iMTQuMyIgeDI9IjE5LjEiIHkyPSIxNC4yIi8+CjxsaW5lIHgxPSIxNi43IiB5MT0iMTQuMyIgeDI9IjE3LjgiIHkyPSIxNi40Ii8+CjxsaW5lIHgxPSIxMS4wIiB5MT0iMTEuMCIgeDI9IjExLjAiIHkyPSIxOS4yIi8+CjxsaW5lIHgxPSIxMS4wIiB5MT0iMTUuMSIgeDI9IjEyLjMiIHkyPSIxNy4xIi8+CjxsaW5lIHgxPSIxMS4wIiB5MT0iMTUuMSIgeDI9IjkuNyIgeTI9IjE3LjEiLz4KPGxpbmUgeDE9IjExLjAiIHkxPSIxNy42IiB4Mj0iMTIuMyIgeTI9IjE5LjYiLz4KPGxpbmUgeDE9IjExLjAiIHkxPSIxNy42IiB4Mj0iOS43IiB5Mj0iMTkuNiIvPgo8bGluZSB4MT0iMTEuMCIgeTE9IjExLjAiIHgyPSIzLjkiIHkyPSIxNS4xIi8+CjxsaW5lIHgxPSI3LjQiIHkxPSIxMy4wIiB4Mj0iNi4zIiB5Mj0iMTUuMiIvPgo8bGluZSB4MT0iNy40IiB5MT0iMTMuMCIgeDI9IjUuMSIgeTI9IjEzLjAiLz4KPGxpbmUgeDE9IjUuMyIgeTE9IjE0LjMiIHgyPSI0LjIiIHkyPSIxNi40Ii8+CjxsaW5lIHgxPSI1LjMiIHkxPSIxNC4zIiB4Mj0iMi45IiB5Mj0iMTQuMiIvPgo8bGluZSB4MT0iMTEuMCIgeTE9IjExLjAiIHgyPSIzLjkiIHkyPSI2LjkiLz4KPGxpbmUgeDE9IjcuNCIgeTE9IjguOSIgeDI9IjUuMSIgeTI9IjkuMCIvPgo8bGluZSB4MT0iNy40IiB5MT0iOC45IiB4Mj0iNi4zIiB5Mj0iNi44Ii8+CjxsaW5lIHgxPSI1LjMiIHkxPSI3LjciIHgyPSIyLjkiIHkyPSI3LjgiLz4KPGxpbmUgeDE9IjUuMyIgeTE9IjcuNyIgeDI9IjQuMiIgeTI9IjUuNiIvPgo8L2c+CjxjaXJjbGUgY3g9IjExLjAiIGN5PSIxMS4wIiByPSIxIiBmaWxsPSIjZGZlOWZmIi8+Cjwvc3ZnPg==") 11 11, pointer; }
+    html:active{ cursor:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgdmlld0JveD0iMCAwIDIyIDIyIj4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTEsMTEpIHNjYWxlKDAuNjgpIHRyYW5zbGF0ZSgtMTEsLTExKSI+CjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhmYjRmZiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMSI+CjxsaW5lIHgxPSIxMS4wIiB5MT0iMTEuMCIgeDI9IjExLjAiIHkyPSIyLjgiLz4KPGxpbmUgeDE9IjExLjAiIHkxPSI2LjkiIHgyPSI5LjciIHkyPSI0LjkiLz4KPGxpbmUgeDE9IjExLjAiIHkxPSI2LjkiIHgyPSIxMi4zIiB5Mj0iNC45Ii8+CjxsaW5lIHgxPSIxMS4wIiB5MT0iNC40IiB4Mj0iOS43IiB5Mj0iMi40Ii8+CjxsaW5lIHgxPSIxMS4wIiB5MT0iNC40IiB4Mj0iMTIuMyIgeTI9IjIuNCIvPgo8bGluZSB4MT0iMTEuMCIgeTE9IjExLjAiIHgyPSIxOC4xIiB5Mj0iNi45Ii8+CjxsaW5lIHgxPSIxNC42IiB5MT0iOS4wIiB4Mj0iMTUuNyIgeTI9IjYuOCIvPgo8bGluZSB4MT0iMTQuNiIgeTE9IjkuMCIgeDI9IjE2LjkiIHkyPSI5LjAiLz4KPGxpbmUgeDE9IjE2LjciIHkxPSI3LjciIHgyPSIxNy44IiB5Mj0iNS42Ii8+CjxsaW5lIHgxPSIxNi43IiB5MT0iNy43IiB4Mj0iMTkuMSIgeTI9IjcuOCIvPgo8bGluZSB4MT0iMTEuMCIgeTE9IjExLjAiIHgyPSIxOC4xIiB5Mj0iMTUuMSIvPgo8bGluZSB4MT0iMTQuNiIgeTE9IjEzLjAiIHgyPSIxNi45IiB5Mj0iMTMuMCIvPgo8bGluZSB4MT0iMTQuNiIgeTE9IjEzLjAiIHgyPSIxNS43IiB5Mj0iMTUuMiIvPgo8bGluZSB4MT0iMTYuNyIgeTE9IjE0LjMiIHgyPSIxOS4xIiB5Mj0iMTQuMiIvPgo8bGluZSB4MT0iMTYuNyIgeTE9IjE0LjMiIHgyPSIxNy44IiB5Mj0iMTYuNCIvPgo8bGluZSB4MT0iMTEuMCIgeTE9IjExLjAiIHgyPSIxMS4wIiB5Mj0iMTkuMiIvPgo8bGluZSB4MT0iMTEuMCIgeTE9IjE1LjEiIHgyPSIxMi4zIiB5Mj0iMTcuMSIvPgo8bGluZSB4MT0iMTEuMCIgeTE9IjE1LjEiIHgyPSI5LjciIHkyPSIxNy4xIi8+CjxsaW5lIHgxPSIxMS4wIiB5MT0iMTcuNiIgeDI9IjEyLjMiIHkyPSIxOS42Ii8+CjxsaW5lIHgxPSIxMS4wIiB5MT0iMTcuNiIgeDI9iOS43IiB5Mj0iMTkuNiIvPgo8bGluZSB4MT0iMTEuMCIgeTE9IjExLjAiIHgyPSIzLjkiIHkyPSIxNS4xIi8+CjxsaW5lIHgxPSI3LjQiIHkxPSIxMy4wIiB4Mj0iNi4zIiB5Mj0iMTUuMiIvPgo8bGluZSB4MT0iNy40IiB5MT0iMTMuMCIgeDI9IjUuMSIgeTI9IjEzLjAiLz4KPGxpbmUgeDE9IjUuMyIgeTE9IjE0LjMiIHgyPSI0LjIiIHkyPSIxNi40Ii8+CjxsaW5lIHgxPSI1LjMiIHkxPSIxNC4zIiB4Mj0iMi45IiB5Mj0iMTQuMiIvPgo8bGluZSB4MT0iMTEuMCIgeTE9IjExLjAiIHgyPSIzLjkiIHkyPSI2LjkiLz4KPGxpbmUgeDE9IjcuNCIgeTE9IjguOSIgeDI9IjUuMSIgeTI9IjkuMCIvPgo8bGluZSB4MT0iNy40IiB5MT0iOC45IiB4Mj0iNi4zIiB5Mj0iNi44Ii8+CjxsaW5lIHgxPSI1LjMiIHkxPSI3LjciIHgyPSIyLjkiIHkyPSI3LjgiLz4KPGxpbmUgeDE9IjUuMyIgeTE9IjcuNyIgeDI9IjQuMiIgeTI9IjUuNiIvPgo8L2c+CjxjaXJjbGUgY3g9IjExLjAiIGN5PSIxMS4wIiByPSIxLjMiIGZpbGw9IiM4ZmI0ZmYiLz4KPC9nPgo8L3N2Zz4=") 11 11, auto; }
+    a:active, button:active, .cta:active, .route-btn:active{ cursor:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgdmlld0JveD0iMCAwIDIyIDIyIj4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTEsMTEpIHNjYWxlKDAuNjgpIHRyYW5zbGF0ZSgtMTEsLTExKSI+CjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhmYjRmZiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMSI+CjxsaW5lIHgxPSIxMS4wIiB5MT0iMTEuMCIgeDI9IjExLjAiIHkyPSIyLjgiLz4KPGxpbmUgeDE9IjExLjAiIHkxPSI2LjkiIHgyPSI5LjciIHkyPSI0LjkiLz4KPGxpbmUgeDE9IjExLjAiIHkxPSI2LjkiIHgyPSIxMi4zIiB5Mj0iNC45Ii8+CjxsaW5lIHgxPSIxMS4wIiB5MT0iNC40IiB4Mj0iOS43IiB5Mj0iMi40Ii8+CjxsaW5lIHgxPSIxMS4wIiB5MT0iNC40IiB4Mj0iMTIuMyIgeTI9IjIuNCIvPgo8bGluZSB4MT0iMTEuMCIgeTE9IjExLjAiIHgyPSIxOC4xIiB5Mj0iNi45Ii8+CjxsaW5lIHgxPSIxNC42IiB5MT0iOS4wIiB4Mj0iMTUuNyIgeTI9IjYuOCIvPgo8bGluZSB4MT0iMTQuNiIgeTE9IjkuMCIgeDI9IjE2LjkiIHkyPSI5LjAiLz4KPGxpbmUgeDE9IjE2LjciIHkxPSI3LjciIHgyPSIxNy44IiB5Mj0iNS42Ii8+CjxsaW5lIHgxPSIxNi43IiB5MT0iNy43IiB4Mj0iMTkuMSIgeTI9IjcuOCIvPgo8bGluZSB4MT0iMTEuMCIgeTE9IjExLjAiIHgyPSIxOC4xIiB5Mj0iMTUuMSIvPgo8bGluZSB4MT0iMTQuNiIgeTE9IjEzLjAiIHgyPSIxNi45IiB5Mj0iMTMuMCIvPgo8bGluZSB4MT0iMTQuNiIgeTE9IjEzLjAiIHgyPSIxNS43IiB5Mj0iMTUuMiIvPgo8bGluZSB4MT0iMTYuNyIgeTE9IjE0LjMiIHgyPSIxOS4xIiB5Mj0iMTQuMiIvPgo8bGluZSB4MT0iMTYuNyIgeTE9IjE0LjMiIHgyPSIxNy44IiB5Mj0iMTYuNCIvPgo8bGluZSB4MT0iMTEuMCIgeTE9IjExLjAiIHgyPSIxMS4wIiB5Mj0iMTkuMiIvPgo8bGluZSB4MT0iMTEuMCIgeTE9IjE1LjEiIHgyPSIxMi4zIiB5Mj0iMTcuMSIvPgo8bGluZSB4MT0iMTEuMCIgeTE9IjE1LjEiIHgyPSI5LjciIHkyPSIxNy4xIi8+CjxsaW5lIHgxPSIxMS4wIiB5MT0iMTcuNiIgeDI9IjEyLjMiIHkyPSIxOS42Ii8+CjxsaW5lIHgxPSIxMS4wIiB5MT0iMTcuNiIgeDI9iOS43IiB5Mj0iMTkuNiIvPgo8bGluZSB4MT0iMTEuMCIgeTE9IjExLjAiIHgyPSIzLjkiIHkyPSIxNS4xIi8+CjxsaW5lIHgxPSI3LjQiIHkxPSIxMy4wIiB4Mj0iNi4zIiB5Mj0iMTUuMiIvPgo8bGluZSB4MT0iNy40IiB5MT0iMTMuMCIgeDI9IjUuMSIgeTI9IjEzLjAiLz4KPGxpbmUgeDE9IjUuMyIgeTE9IjE0LjMiIHgyPSI0LjIiIHkyPSIxNi40Ii8+CjxsaW5lIHgxPSI1LjMiIHkxPSIxNC4zIiB4Mj0iMi45IiB5Mj0iMTQuMiIvPgo8bGluZSB4MT0iMTEuMCIgeTE9IjExLjAiIHgyPSIzLjkiIHkyPSI2LjkiLz4KPGxpbmUgeDE9IjcuNCIgeTE9IjguOSIgeDI9IjUuMSIgeTI9IjkuMCIvPgo8bGluZSB4MT0iNy40IiB5MT0iOC45IiB4Mj0iNi4zIiB5Mj0iNi44Ii8+CjxsaW5lIHgxPSI1LjMiIHkxPSI3LjciIHgyPSIyLjkiIHkyPSI3LjgiLz4KPGxpbmUgeDE9IjUuMyIgeTE9IjcuNyIgeDI9IjQuMiIgeTI9IjUuNiIvPgo8L2c+CjxjaXJjbGUgY3g9IjExLjAiIGN5PSIxMS4wIiByPSIxLjMiIGZpbGw9IiM4ZmI0ZmYiLz4KPC9nPgo8L3N2Zz4=") 11 11, pointer; }
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse 900px 500px at 50% 0%, rgba(150,180,255,0.12), transparent 70%),
+      linear-gradient(180deg,var(--bg-1),var(--bg-2) 50%,var(--bg-3));
+    color:var(--text);
+    padding:0;
+  }
+  .wrap{
+    width:100%;
+    max-width:100%;
+    margin:0;
+    padding:clamp(28px, 4vw, 56px) clamp(18px, 4vw, 64px) 96px;
+    box-sizing:border-box;
+  }
+  a.back{
+    display:inline-flex; align-items:center; gap:6px; color:var(--accent-glow);
+    font-size:13px; font-weight:500; text-decoration:none; margin-bottom:28px;
+    padding:7px 14px; border-radius:8px; background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.1); transition:background 0.2s, color 0.2s;
+  }
+  a.back:hover{background:rgba(255,255,255,0.1); color:#fff; text-decoration:none;}
+  h1{font-weight:300; font-size:28px; margin-bottom:4px;}
+  h1 span{display:block; font-size:clamp(38px,10vw,72px); font-family:'Great Vibes',cursive; font-weight:400; line-height:1.4; padding:6px 0;
+    background:linear-gradient(115deg, #ffffff 0%, #c9d6f0 22%, #ffffff 42%, #eef4ff 58%, #c9d6f0 78%, #ffffff 100%);
+    background-size:250% auto;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:0 0 60px rgba(200,220,255,0.55), 0 0 20px rgba(255,255,255,0.4);}
+  .subtitle{color:var(--text-dim); font-size:13px; letter-spacing:2px; text-transform:uppercase; margin-bottom:24px;}
+  
+  .intro-text{
+    font-size:16px; line-height:1.75; color:var(--text-dim); margin-bottom:32px; max-width:900px;
+  }
+
+  .quick-cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+    gap:16px;
+    margin-bottom:36px;
+  }
+  .quick-card{
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:14px;
+    padding:20px 22px;
+    transition:border-color 0.2s, background 0.2s;
+  }
+  .quick-card:hover{
+    background:rgba(255,255,255,0.06);
+    border-color:rgba(143,180,255,0.3);
+  }
+  .quick-card-title{
+    font-size:15px; font-weight:600; color:#fff; margin-bottom:6px; display:flex; align-items:center; gap:8px;
+  }
+  .quick-card-desc{
+    font-size:13.5px; line-height:1.6; color:var(--text-dim);
+  }
+  .quick-card-desc a{
+    color:var(--accent-glow); text-decoration:none;
+  }
+  .quick-card-desc a:hover{
+    text-decoration:underline;
+  }
+
+  /* Interaktives Kontaktformular */
+  .contact-section{
+    margin:24px 0 32px;
+    padding:32px clamp(18px, 3vw, 40px);
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.12);
+    border-radius:var(--radius);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    box-shadow:0 12px 36px rgba(0,0,0,0.25);
+  }
+  .contact-section h2{
+    font-size:20px;
+    margin-top:0;
+    margin-bottom:8px;
+    color:#fff;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .contact-intro{
+    font-size:14.5px;
+    color:var(--text-dim);
+    margin-bottom:24px;
+    line-height:1.6;
+  }
+  .form-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+    gap:18px 22px;
+    margin-bottom:18px;
+  }
+  .form-group{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .form-group.full{
+    grid-column:1 / -1;
+  }
+  .form-label{
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:0.4px;
+    color:#d8e4fc;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .form-label .req{
+    color:#8fb4ff;
+  }
+  .form-input, .form-select, .form-textarea{
+    width:100%;
+    background:rgba(10,14,26,0.65);
+    border:1px solid rgba(255,255,255,0.16);
+    border-radius:10px;
+    padding:13px 15px;
+    font-size:14.5px;
+    color:#fff;
+    outline:none;
+    font-family:inherit;
+    transition:border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus{
+    border-color:var(--accent-glow);
+    background:rgba(15,22,38,0.85);
+    box-shadow:0 0 0 3px rgba(143,180,255,0.2);
+  }
+  .form-select option{
+    background:#131c30;
+    color:#eef2fb;
+  }
+  .form-textarea{
+    resize:vertical;
+    min-height:130px;
+    line-height:1.6;
+  }
+  .char-count{
+    font-size:11.5px;
+    color:var(--text-dim);
+    text-align:right;
+    font-weight:normal;
+  }
+  .form-checkbox-row{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    margin-top:8px;
+    margin-bottom:22px;
+  }
+  .form-checkbox-row input[type="checkbox"]{
+    margin-top:3px;
+    width:16px;
+    height:16px;
+    accent-color:#8fb4ff;
+    cursor:pointer;
+  }
+  .form-checkbox-row label{
+    font-size:13px;
+    line-height:1.55;
+    color:var(--text-dim);
+    cursor:pointer;
+  }
+  .form-actions{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .btn-submit{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:13px 30px;
+    background:linear-gradient(135deg, #dfe9ff, #8fb4ff);
+    color:#0a0e1a;
+    font-weight:600;
+    font-size:15px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    box-shadow:0 6px 20px rgba(143,180,255,0.28);
+    transition:transform 0.15s, box-shadow 0.15s, filter 0.15s;
+  }
+  .btn-submit:hover{
+    transform:translateY(-1px);
+    filter:brightness(1.05);
+    box-shadow:0 8px 24px rgba(143,180,255,0.4);
+  }
+  .btn-submit:active{
+    transform:translateY(0);
+  }
+  .btn-submit:disabled{
+    opacity:0.6;
+    cursor:not-allowed;
+    transform:none;
+    box-shadow:none;
+  }
+  .form-status{
+    display:none;
+    padding:16px 20px;
+    border-radius:12px;
+    margin-top:20px;
+    font-size:14.5px;
+    line-height:1.6;
+  }
+  .form-status.success{
+    display:block;
+    background:rgba(34,197,94,0.12);
+    border:1px solid rgba(34,197,94,0.35);
+    color:#a7f3d0;
+  }
+  .form-status.error{
+    display:block;
+    background:rgba(239,68,68,0.12);
+    border:1px solid rgba(239,68,68,0.35);
+    color:#fca5a5;
+  }
+  .status-title{
+    font-weight:700;
+    margin-bottom:4px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .btn-reset{
+    margin-top:12px;
+    display:inline-block;
+    background:transparent;
+    color:var(--accent-glow);
+    border:1px solid rgba(143,180,255,0.35);
+    padding:7px 16px;
+    border-radius:8px;
+    font-size:13px;
+    cursor:pointer;
+    transition:background 0.2s, color 0.2s;
+  }
+  .btn-reset:hover{
+    background:rgba(255,255,255,0.08);
+    color:#fff;
+  }
+  .honeypot-wrap{
+    display:none !important;
+    position:absolute !important;
+    left:-9999px !important;
+  }
+
+  .legal-footer{
+    margin-top:52px; padding-top:24px; border-top:1px solid rgba(255,255,255,0.1);
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+  }
+  .footer-links{
+    display:flex; gap:16px; align-items:center; flex-wrap:wrap;
+  }
+  .footer-links a{
+    color:var(--text-dim); text-decoration:none; font-size:13px;
+  }
+  .footer-links a:hover{
+    color:var(--accent-glow); text-decoration:underline;
+  }
+</style>
+</head>
+<body id="top">
+
+<div class="wrap">
+  <a href="index.html" class="back">← Zurück zur Startseite</a>
+  <h1><span>Winter Ball</span></h1>
+  <div class="subtitle">Kontakt &amp; Organisationsteam</div>
+
+  <p class="intro-text">
+    Hast du Fragen zum Winterball 2027 am Gymnasium Wilsdruff, deiner Ticketreservierung, der Bezahlung oder möchtest du uns eine Anregung mitteilen? Wähle deinen bevorzugten Kontaktweg oder nutze unser direktes Formular:
+  </p>
+
+  <div class="quick-cards">
+    <div class="quick-card">
+      <div class="quick-card-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8fb4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+        Offizielle E-Mail-Adresse
+      </div>
+      <div class="quick-card-desc">
+        Schreibe uns jederzeit eine Nachricht an <a href="mailto:info@winterball27.de">info@winterball27.de</a>. Wir antworten in der Regel innerhalb von 24 Stunden.
+      </div>
+    </div>
+
+    <div class="quick-card">
+      <div class="quick-card-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8fb4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+        Instagram Direktnachricht
+      </div>
+      <div class="quick-card-desc">
+        Folge unserem Abitur-Kanal <a href="https://www.instagram.com/gymwilsdruff.abi27" target="_blank" rel="noopener noreferrer">@gymwilsdruff.abi27</a> für Live-Storys, Abstimmungen und sende uns eine DM.
+      </div>
+    </div>
+
+    <div class="quick-card">
+      <div class="quick-card-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8fb4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        Ticket-Bezahlung vor Ort
+      </div>
+      <div class="quick-card-desc">
+        Reservierte Tickets können beim 2. Ticketverkauf am Montag, 21.12.2026, im Foyer des Gymnasiums in allen Pausen bar bezahlt werden.
+      </div>
+    </div>
+  </div>
+
+  <!-- Interaktives Kontaktformular -->
+  <div class="contact-section" id="kontaktformular">
+    <h2>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8fb4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+      Direktes Kontaktformular
+    </h2>
+    <p class="contact-intro">
+      Fülle einfach die nachfolgenden Felder aus. Deine Nachricht wird unmittelbar an das Organisationsteam übertragen:
+    </p>
+
+    <form id="contactForm" novalidate>
+      <!-- Honeypot Anti-Spam (für normale Nutzer unsichtbar) -->
+      <div class="honeypot-wrap" aria-hidden="true">
+        <label for="contact_hp_website">Website bitte leer lassen</label>
+        <input type="text" id="contact_hp_website" name="website_hp" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="contactName">Name <span class="req">*</span></label>
+          <input type="text" id="contactName" name="name" class="form-input" placeholder="z. B. Max Mustermann" required maxlength="150" autocomplete="name">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="contactEmail">E-Mail-Adresse <span class="req">*</span></label>
+          <input type="email" id="contactEmail" name="email" class="form-input" placeholder="deine@mail.de" required maxlength="254" autocomplete="email">
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="contactSubject">Betreff / Anliegen</label>
+          <select id="contactSubject" name="subject" class="form-select">
+            <option value="Allgemeine Frage zum Winterball">Allgemeine Frage zum Winterball 2027</option>
+            <option value="Ticketreservierung & Bezahlung">Ticketreservierung & Bezahlung im Foyer</option>
+            <option value="Umschreibung eines Tickets">Umschreibung eines Tickets / Weitergabe</option>
+            <option value="Musik- oder Programmwunsch">Musik-, Show- oder Programmwunsch</option>
+            <option value="Sponsoring & Unterstützung">Sponsoring & Unterstützung des Abiturjahrgangs</option>
+            <option value="Sonstiges Anliegen">Sonstiges Anliegen</option>
+          </select>
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="contactMessage">
+            <span>Deine Nachricht <span class="req">*</span></span>
+            <span id="charCount" class="char-count">0 / 5.000</span>
+          </label>
+          <textarea id="contactMessage" name="message" class="form-textarea" rows="4" placeholder="Schreibe uns deine Frage oder dein Anliegen..." required maxlength="5000"></textarea>
+        </div>
+      </div>
+
+      <div class="form-checkbox-row">
+        <input type="checkbox" id="contactConsent" required>
+        <label for="contactConsent">
+          Ich willige ein, dass meine übermittelten Angaben zur Bearbeitung meiner Anfrage und Kontaktaufnahme gemäß der <a href="datenschutz.html" target="_blank" style="color:var(--accent-glow);">Datenschutzerklärung</a> verarbeitet werden. <span class="req">*</span>
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" id="btnSubmitContact" class="btn-submit">
+          <svg id="submitIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          <span id="submitText">Nachricht absenden</span>
+        </button>
+        <span style="font-size:12.5px; color:var(--text-dim);">Pflichtfelder sind mit <span style="color:#8fb4ff;">*</span> markiert.</span>
+      </div>
+    </form>
+
+    <div id="contactStatus" class="form-status" role="alert">
+      <div id="contactStatusTitle" class="status-title"></div>
+      <div id="contactStatusBody"></div>
+      <button type="button" id="btnNewMessage" class="btn-reset" style="display:none;">Weitere Nachricht senden</button>
+    </div>
+  </div>
+
+  <div class="legal-footer">
+    <a href="index.html" class="back" style="margin-bottom:0;">← Zurück zur Startseite</a>
+    <div class="footer-links">
+      <a href="impressum.html">Impressum</a>
+      <a href="datenschutz.html">Datenschutz</a>
+      <a href="#top" style="color:var(--text-dim);">Nach oben ↑</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function(){
+    const form = document.getElementById('contactForm');
+    if (!form) return;
+
+    const nameInput = document.getElementById('contactName');
+    const emailInput = document.getElementById('contactEmail');
+    const subjectSelect = document.getElementById('contactSubject');
+    const messageInput = document.getElementById('contactMessage');
+    const consentBox = document.getElementById('contactConsent');
+    const hpInput = document.getElementById('contact_hp_website');
+    const submitBtn = document.getElementById('btnSubmitContact');
+    const submitText = document.getElementById('submitText');
+    const charCount = document.getElementById('charCount');
+    const statusBox = document.getElementById('contactStatus');
+    const statusTitle = document.getElementById('contactStatusTitle');
+    const statusBody = document.getElementById('contactStatusBody');
+    const btnNewMsg = document.getElementById('btnNewMessage');
+
+    if (messageInput && charCount) {
+      messageInput.addEventListener('input', function(){
+        charCount.textContent = `${this.value.length.toLocaleString('de-DE')} / 5.000`;
+      });
+    }
+
+    if (btnNewMsg) {
+      btnNewMsg.addEventListener('click', function(){
+        form.reset();
+        form.style.display = 'block';
+        statusBox.className = 'form-status';
+        statusBox.style.display = 'none';
+        btnNewMsg.style.display = 'none';
+        if (charCount) charCount.textContent = '0 / 5.000';
+      });
+    }
+
+    form.addEventListener('submit', async function(e){
+      e.preventDefault();
+
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const subject = subjectSelect.value.trim();
+      const message = messageInput.value.trim();
+      const honeypot = hpInput ? hpInput.value.trim() : '';
+
+      if (!name) {
+        showError('Bitte gib deinen Namen an.');
+        nameInput.focus();
+        return;
+      }
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!email || !emailRegex.test(email)) {
+        showError('Bitte gib eine gültige E-Mail-Adresse an.');
+        emailInput.focus();
+        return;
+      }
+      if (!message || message.length < 5) {
+        showError('Bitte gib eine Nachricht mit mindestens 5 Zeichen ein.');
+        messageInput.focus();
+        return;
+      }
+      if (!consentBox.checked) {
+        showError('Bitte bestätige die Einwilligung zur Datenverarbeitung.');
+        consentBox.focus();
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        const resp = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, subject, message, honeypot })
+        });
+
+        const data = await resp.json().catch(() => ({}));
+
+        if (!resp.ok) {
+          throw new Error(data.error || 'Serverfehler beim Übermitteln der Nachricht.');
+        }
+
+        form.style.display = 'none';
+        statusBox.className = 'form-status success';
+        statusBox.style.display = 'block';
+        statusTitle.innerHTML = '✓ Vielen Dank! Deine Nachricht wurde übermittelt.';
+        statusBody.innerHTML = `Wir haben deine Anfrage zum Thema <em>„${escapeHtml(subject)}“</em> erhalten und melden uns schnellstmöglich unter <strong>${escapeHtml(email)}</strong> bei dir.`;
+        btnNewMsg.style.display = 'inline-block';
+      } catch (err) {
+        console.error('Kontaktformular Fehler:', err);
+        const mailtoHref = `mailto:info@winterball27.de?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent("Name: " + name + "\nE-Mail: " + email + "\n\n" + message)}`;
+        statusBox.className = 'form-status error';
+        statusBox.style.display = 'block';
+        statusTitle.innerHTML = '⚠ Übermittlung fehlgeschlagen';
+        statusBody.innerHTML = `${escapeHtml(err.message || 'Die Nachricht konnte leider nicht übermittelt werden.')}<br><br>Alternativ kannst du uns direkt per E-Mail kontaktieren: <a href="${mailtoHref}" style="color:#fff; text-decoration:underline; font-weight:600;">Hier klicken, um dein E-Mail-Programm zu öffnen</a> oder schreibe direkt an <strong>info@winterball27.de</strong>.`;
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    function setLoading(isLoading) {
+      submitBtn.disabled = isLoading;
+      if (isLoading) {
+        submitText.textContent = 'Wird gesendet...';
+      } else {
+        submitText.textContent = 'Nachricht absenden';
+      }
+    }
+
+    function showError(msg) {
+      statusBox.className = 'form-status error';
+      statusBox.style.display = 'block';
+      statusTitle.innerHTML = 'Hinweis';
+      statusBody.innerHTML = escapeHtml(msg);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+  })();
+</script>
+</body>
+</html>

@@ -66,6 +66,69 @@ app.get('/api/presence', (req, res) => {
   res.json({ count: list.length, visitors: list });
 });
 
+// ---------- Interaktives Kontaktformular ----------
+const contactMessages = [];
+
+app.post('/api/contact', (req, res) => {
+  try {
+    const { name, email, subject, message, honeypot } = req.body || {};
+
+    // Anti-Spam: Bot-Falle (stiller Erfolg)
+    if (honeypot) {
+      return res.json({ ok: true, message: 'Nachricht erfolgreich empfangen' });
+    }
+
+    const cleanName = String(name || '').trim();
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const cleanSubject = String(subject || 'Allgemeine Anfrage').trim();
+    const cleanMessage = String(message || '').trim();
+
+    if (!cleanName || cleanName.length > 150) {
+      return res.status(400).json({ error: 'Bitte gib deinen Namen an (max. 150 Zeichen).' });
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!cleanEmail || !emailRegex.test(cleanEmail) || cleanEmail.length > 254) {
+      return res.status(400).json({ error: 'Bitte gib eine gültige E-Mail-Adresse an.' });
+    }
+
+    if (!cleanMessage || cleanMessage.length < 5 || cleanMessage.length > 5000) {
+      return res.status(400).json({ error: 'Bitte gib eine Nachricht ein (5 bis 5.000 Zeichen).' });
+    }
+
+    const entry = {
+      id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+      name: cleanName,
+      email: cleanEmail,
+      subject: cleanSubject.slice(0, 200),
+      message: cleanMessage,
+      receivedAt: new Date().toISOString(),
+      ip: req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown'
+    };
+
+    contactMessages.push(entry);
+    if (contactMessages.length > 500) {
+      contactMessages.shift();
+    }
+
+    console.log(`[Kontaktformular] Neue Nachricht von ${cleanName} <${cleanEmail}>: "${cleanSubject}"`);
+
+    return res.json({
+      ok: true,
+      message: 'Vielen Dank! Deine Nachricht wurde erfolgreich an das Winterball-Team übermittelt.',
+      id: entry.id
+    });
+  } catch (err) {
+    console.error('Fehler bei Kontaktformular-Verarbeitung:', err);
+    return res.status(500).json({ error: 'Interner Serverfehler beim Verarbeiten der Nachricht.' });
+  }
+});
+
+app.get('/api/contact/messages', (req, res) => {
+  res.json({ ok: true, count: contactMessages.length, messages: contactMessages.slice(-50).reverse() });
+});
+
+
 // ---------- Cloudflare Worker Proxy ----------
 const WORKER_BASE = 'https://winterball-worker.kollnerlenny.workers.dev';
 
