@@ -456,7 +456,22 @@
   </div>
 </div>
 
-<script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { initializeFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDQaRxga3bFrNkyU6E_sQpp5_0G4ApInOg",
+    authDomain: "winterball-27.firebaseapp.com",
+    projectId: "winterball-27",
+    storageBucket: "winterball-27.firebasestorage.app",
+    messagingSenderId: "487160103602",
+    appId: "1:487160103602:web:961a10f85bfdf77d3f7fab"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+
   (function(){
     const form = document.getElementById('contactForm');
     if (!form) return;
@@ -501,6 +516,16 @@
       const message = messageInput.value.trim();
       const honeypot = hpInput ? hpInput.value.trim() : '';
 
+      // Anti-Spam: Bot-Falle (stiller Erfolg)
+      if (honeypot) {
+        form.style.display = 'none';
+        statusBox.className = 'form-status success';
+        statusBox.style.display = 'block';
+        statusTitle.innerHTML = '✓ Vielen Dank!';
+        statusBody.innerHTML = 'Deine Nachricht wurde erfolgreich übermittelt.';
+        return;
+      }
+
       if (!name) {
         showError('Bitte gib deinen Namen an.');
         nameInput.focus();
@@ -526,31 +551,37 @@
       setLoading(true);
 
       try {
-        const resp = await fetch('/api/contact', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, email, subject, message, honeypot })
+        // 1. Speichern in Firestore (contact_messages)
+        await addDoc(collection(db, 'contact_messages'), {
+          name,
+          email,
+          subject,
+          message,
+          createdAt: serverTimestamp(),
+          read: false
         });
 
-        const data = await resp.json().catch(() => ({}));
-
-        if (!resp.ok) {
-          throw new Error(data.error || 'Serverfehler beim Übermitteln der Nachricht.');
-        }
+        // 2. Zusätzlich an Server-Endpunkt senden (optional/Backup)
+        try {
+          await fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email, subject, message })
+          });
+        } catch (_) {}
 
         form.style.display = 'none';
         statusBox.className = 'form-status success';
         statusBox.style.display = 'block';
-        statusTitle.innerHTML = '✓ Vielen Dank! Deine Nachricht wurde übermittelt.';
+        statusTitle.innerHTML = '✓ Vielen Dank! Deine Nachricht wurde gesendet.';
         statusBody.innerHTML = `Wir haben deine Anfrage zum Thema <em>„${escapeHtml(subject)}“</em> erhalten und melden uns schnellstmöglich unter <strong>${escapeHtml(email)}</strong> bei dir.`;
         btnNewMsg.style.display = 'inline-block';
       } catch (err) {
         console.error('Kontaktformular Fehler:', err);
-        const mailtoHref = `mailto:info@winterball27.de?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent("Name: " + name + "\nE-Mail: " + email + "\n\n" + message)}`;
         statusBox.className = 'form-status error';
         statusBox.style.display = 'block';
         statusTitle.innerHTML = '⚠ Übermittlung fehlgeschlagen';
-        statusBody.innerHTML = `${escapeHtml(err.message || 'Die Nachricht konnte leider nicht übermittelt werden.')}<br><br>Alternativ kannst du uns direkt per E-Mail kontaktieren: <a href="${mailtoHref}" style="color:#fff; text-decoration:underline; font-weight:600;">Hier klicken, um dein E-Mail-Programm zu öffnen</a> oder schreibe direkt an <strong>info@winterball27.de</strong>.`;
+        statusBody.innerHTML = `${escapeHtml(err.message || 'Die Nachricht konnte leider nicht gespeichert werden.')} Bitte versuche es in wenigen Augenblicken noch einmal oder schreibe uns direkt an <strong>info@winterball27.de</strong>.`;
       } finally {
         setLoading(false);
       }
