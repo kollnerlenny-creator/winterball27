@@ -200,6 +200,7 @@ async function proxyToWorker(endpoint, req, res) {
 const ALLOWED_WORKER_ENDPOINTS = new Set([
   'send-confirmation',
   'send-tickets',
+  'send-reminder',
   'generate-pdf',
   'generate-invoice',
   'check-status',
@@ -216,7 +217,7 @@ app.all('/api/worker/:endpoint', (req, res) => {
   proxyToWorker(endpoint, req, res);
 });
 
-app.all(['/api/send-confirmation', '/api/send-tickets', '/api/generate-pdf', '/api/generate-invoice', '/api/check-status', '/api/check-email', '/api/send-contact'], (req, res) => {
+app.all(['/api/send-confirmation', '/api/send-tickets', '/api/send-reminder', '/api/generate-pdf', '/api/generate-invoice', '/api/check-status', '/api/check-email', '/api/send-contact'], (req, res) => {
   const endpoint = req.path.replace(/^\/api\//, '');
   proxyToWorker(endpoint, req, res);
 });

@@ -849,6 +849,102 @@ ${signoffText(plural, formal)}
 ${wrongRecipientText(formal)}`;
 }
 
+// ---------- Individuelle Erinnerungs- / Info-Mail (Brevo) ----------
+
+function applyReminderPlaceholders(template, vars) {
+  return String(template || "")
+    .replace(/\{name\}/gi, vars.name)
+    .replace(/\{vorname\}/gi, vars.firstName)
+    .replace(/\{tickets\}/gi, vars.ticketsLabel)
+    .replace(/\{anzahl\}/gi, String(vars.ticketCount))
+    .replace(/\{betrag\}/gi, vars.dueAmount)
+    .replace(/\{personen\}/gi, vars.unpaidNames);
+}
+
+function buildCustomReminderEmailHtml({
+  name,
+  badgeLabel = "Zahlungserinnerung",
+  message,
+  formal = false,
+  plural = false,
+  includeGreeting = true,
+  showStatusBadge = true,
+  statusBadgeText = "Zahlung noch offen",
+}) {
+  const greetingLine = formal ? `Guten Tag ${escapeHtml(name)},` : `Hallo ${escapeHtml(name)},`;
+  const greetingHtml = includeGreeting
+    ? `<div style="color:#eef2fb;font-size:16px;margin-top:8px;">${greetingLine}</div>`
+    : "";
+
+  const statusPillHtml = showStatusBadge && statusBadgeText
+    ? `<div style="display:inline-block;padding:8px 16px;border-radius:100px;background:rgba(255,210,127,0.14);border:1px solid rgba(255,210,127,0.4);color:#ffd27f;font-size:13px;font-weight:700;margin:10px 0 6px;">${escapeHtml(statusBadgeText)}</div>`
+    : "";
+
+  const formattedMessageHtml = String(message || "")
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map(line => escapeHtml(line))
+    .join("<br>");
+
+  return `
+  <div style="background:#0a0e1a;padding:40px 16px;font-family:'Segoe UI',system-ui,sans-serif;">
+    <div style="max-width:420px;margin:0 auto;background:linear-gradient(180deg,#131c30,#1c2a45);border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,0.1);">
+      <div style="padding:36px 28px;text-align:center;">
+        <div style="color:#eef2fb;font-size:13px;letter-spacing:2px;text-transform:uppercase;opacity:0.6;margin-bottom:4px;">${escapeHtml(badgeLabel || "Hinweis")}</div>
+        <div style="margin-bottom:12px;">
+          <a href="https://winterball27.de" target="_blank" rel="noopener noreferrer" style="color:#ffffff;text-decoration:none;font-size:30px;font-style:italic;font-family:Georgia,serif;">Winter Ball</a>
+        </div>
+        ${statusPillHtml}
+        ${greetingHtml}
+        <div style="color:#9aa7c2;font-size:14px;margin-top:12px;line-height:1.7;text-align:left;">
+          ${formattedMessageHtml}
+        </div>
+        <div style="margin:26px 0 16px;text-align:center;">
+          <a href="https://winterball27.de" target="_blank" rel="noopener noreferrer"
+             style="background:#8fb4ff;background:linear-gradient(135deg,#8fb4ff,#c2d8ff);color:#0a0e1a;padding:13px 30px;border-radius:100px;text-decoration:none;font-weight:600;font-size:14px;display:inline-block;letter-spacing:0.3px;box-shadow:0 6px 20px rgba(143,180,255,0.35);">
+            winterball27.de besuchen &rarr;
+          </a>
+        </div>
+        <div style="color:#eef2fb;font-size:15px;margin-top:20px;">30. Januar 2027 · 17:30 Uhr</div>
+        ${signoffHtml(plural, formal)}
+        ${wrongRecipientHtml(formal)}
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildCustomReminderEmailText({
+  name,
+  badgeLabel = "Zahlungserinnerung",
+  message,
+  formal = false,
+  plural = false,
+  includeGreeting = true,
+  showStatusBadge = true,
+  statusBadgeText = "Zahlung noch offen",
+}) {
+  const greetingLine = formal ? `Guten Tag ${name},` : `Hallo ${name},`;
+  const parts = [`WINTER BALL — ${badgeLabel || "Hinweis"}`];
+  if (showStatusBadge && statusBadgeText) {
+    parts.push(`Status: ${statusBadgeText}`);
+  }
+  if (includeGreeting) {
+    parts.push("", greetingLine);
+  }
+  parts.push(
+    "",
+    String(message || "").replace(/\r\n/g, "\n"),
+    "",
+    "Website: https://winterball27.de",
+    "",
+    "30. Januar 2027 · 17:30 Uhr",
+    "",
+    signoffText(plural, formal),
+    wrongRecipientText(formal)
+  );
+  return parts.join("\n");
+}
+
 // ---------- Kontaktformular-E-Mails ----------
 
 function buildContactAdminEmailHtml({ name, email, subject, message }) {
@@ -2096,6 +2192,110 @@ export default {
         console.error(err);
         const status = err.message.includes("Token") || err.message.includes("Login") ? 401 : 500;
         return json({ error: status === 401 ? "Nicht eingeloggt" : "Serverfehler: " + (err.message || "") }, status);
+      }
+    }
+
+    // 5. INDIVIDUELLE ZAHLUNGSERINNERUNG / ADMIN-MAIL (AUSSCHLIESSLICH ÜBER BREVO)
+    if (url.pathname === "/send-reminder") {
+      try {
+        await requireAdmin(request);
+        const authHeader = request.headers.get("Authorization") || "";
+        const idToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+        const tokenParts = idToken.split(".");
+        if (tokenParts.length !== 3) {
+          return json({ error: "Ungültiger Login-Token" }, 401);
+        }
+        const claims = JSON.parse(new TextDecoder().decode(base64UrlDecode(tokenParts[1])));
+        const adminEmail = String(claims?.email || "").trim().toLowerCase();
+        const adminUid = String(claims?.user_id || claims?.sub || "").trim();
+        if (!PLANUNG_ADMIN_EMAILS.has(adminEmail) && !PLANUNG_ADMIN_UIDS.has(adminUid)) {
+          return json({ error: "Keine Admin-Berechtigung" }, 403);
+        }
+
+        const payload = await request.json();
+        const email = String(payload?.email || "").trim().toLowerCase();
+        const name = String(payload?.name || "Gast").trim().slice(0, 150) || "Gast";
+        const firstName = String(payload?.firstName || name.split(/\s+/)[0] || name).trim().slice(0, 80) || name;
+        const rawSubject = String(payload?.subject || "").trim().slice(0, 200);
+        const rawMessage = String(payload?.message || "").trim().slice(0, 5000);
+        const badgeLabel = String(payload?.badgeLabel || "Zahlungserinnerung").trim().slice(0, 60) || "Zahlungserinnerung";
+        const statusBadgeText = String(payload?.statusBadgeText || "Zahlung noch offen").trim().slice(0, 60);
+        const ticketCount = Math.max(1, Math.min(50, Number(payload?.ticketCount || 1) || 1));
+        const dueAmount = String(payload?.dueAmount || "").trim().slice(0, 40) || "offen";
+        const unpaidNames = String(payload?.unpaidNames || name).trim().slice(0, 400) || name;
+        const includeGreeting = payload?.includeGreeting !== false;
+        const showStatusBadge = payload?.showStatusBadge !== false;
+
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+          return json({ error: "Ungültige Empfänger-E-Mail-Adresse" }, 400);
+        }
+        if (!rawSubject || !rawMessage) {
+          return json({ error: "Betreff und Nachrichtentext dürfen nicht leer sein" }, 400);
+        }
+
+        const formal = isFormalSalutation(payload);
+        const plural = typeof payload?.plural === "boolean" ? payload.plural : ticketCount > 1;
+        const placeholderVars = {
+          name,
+          firstName,
+          ticketCount,
+          ticketsLabel: `${ticketCount} ${ticketCount === 1 ? "Ticket" : "Tickets"}`,
+          dueAmount,
+          unpaidNames,
+        };
+
+        const subject = applyReminderPlaceholders(rawSubject, placeholderVars).slice(0, 200);
+        const message = applyReminderPlaceholders(rawMessage, placeholderVars).slice(0, 6000);
+
+        const html = buildCustomReminderEmailHtml({
+          name,
+          badgeLabel,
+          message,
+          formal,
+          plural,
+          includeGreeting,
+          showStatusBadge,
+          statusBadgeText,
+        });
+        const text = buildCustomReminderEmailText({
+          name,
+          badgeLabel,
+          message,
+          formal,
+          plural,
+          includeGreeting,
+          showStatusBadge,
+          statusBadgeText,
+        });
+
+        const sender = parseSender(env.SENDER_EMAIL || "Winter Ball <info@winterball27.de>");
+        const brevoRes = await fetch("https://api.brevo.com/v3/smtp/email", {
+          method: "POST",
+          headers: {
+            "api-key": env.BREVO_API_KEY,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+          },
+          body: JSON.stringify({
+            sender,
+            to: [{ email, name }],
+            subject,
+            htmlContent: html,
+            textContent: text,
+          }),
+        });
+
+        if (!brevoRes.ok) {
+          const errMsg = await describeBrevoError(brevoRes);
+          return json({ error: errMsg }, brevoRes.status === 429 ? 429 : 502);
+        }
+
+        return json({ success: true, via: "brevo" });
+      } catch (err) {
+        console.error("send-reminder error:", err);
+        const msg = String(err?.message || "");
+        const status = msg.includes("Token") || msg.includes("Login") ? 401 : 500;
+        return json({ error: status === 401 ? "Nicht eingeloggt" : ("Serverfehler: " + msg) }, status);
       }
     }
 
